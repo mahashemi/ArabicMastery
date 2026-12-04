@@ -8,9 +8,11 @@ const stages = [
   ['02','My day and my home','Week 2 · connected Arabic','Talk about family, familiar objects, and everyday actions.','Open week'],
   ['03','Food and shopping','Week 3 · connected Arabic','Make polite requests, express preferences, and shop simply.','Open week'],
   ['04','Places and directions','Week 4 · connected Arabic','Ask where places are and understand simple directions.','Open week'],
-  ['05','Learn in Arabic','Build Arabic readiness','Understand lesson instructions, ask questions, and explain familiar ideas simply.','Coming next'],
-  ['06','Grammar in Arabic','النَّحْوُ وَالصَّرْفُ','Study formal grammar through accessible Arabic explanations and examples.','Later'],
-  ['07','Hawza mastery','Traditional texts and analysis','Work with traditional terminology, paradigms, and authentic classical material.','Advanced'],
+  ['05','Weather and feelings','Week 5 · connected Arabic','Describe feelings, weather, and simple plans.','Open week'],
+  ['06','Learning in the classroom','Week 6 · connected Arabic','Ask for help, request repetition, and understand instructions.','Open week'],
+  ['07','Learn in Arabic','Build Arabic readiness','Understand lesson instructions, ask questions, and explain familiar ideas simply.','Coming next'],
+  ['08','Grammar in Arabic','النَّحْوُ وَالصَّرْفُ','Study formal grammar through accessible Arabic explanations and examples.','Later'],
+  ['09','Hawza mastery','Traditional texts and analysis','Work with traditional terminology, paradigms, and authentic classical material.','Advanced'],
 ] as const
 
 const phrases = [
@@ -51,7 +53,7 @@ function Home() {
     <main className="language-page language-home-page">
       <section className="language-hero"><div className="eyebrow">YOUR JOURNEY INTO ARABIC</div><h1>Learn to use Arabic.<br/><em>Then learn how it works.</em></h1><p>First understand and use the language in real situations. When Arabic explanations become comfortable, we will study grammar in Arabic itself—and later connect it to traditional Hawza texts.</p><div className="language-hero-actions"><a className="primary-button" href={done?'#/week/01':'#/diagnostic'}>{done?'Continue Week 1':'Find my starting point'} <ChevronRight size={16}/></a><span>20–30 minutes a day · progress at your pace</span></div></section>
       <section className="language-principle-grid"><article><Headphones/><strong>Hear and understand</strong><p>Start with meaningful phrases and short conversations.</p></article><article><BookOpen/><strong>Read and notice</strong><p>Meet Arabic in context before memorising grammar labels.</p></article><article><Brain/><strong>Speak and write</strong><p>Use what you learn, retrieve it, and make it your own.</p></article></section>
-      <section className="language-path-section"><div className="language-section-heading"><span className="section-kicker">THE LEARNING PATH</span><h2>From your first words to Arabic-medium study</h2><p>Move forward when you can use the language—not just when a calendar says so.</p></div><div className="language-stage-list">{stages.map((s,i)=><article className={'language-stage '+(i===1?'current':i>2?'future':'')} key={s[0]}><div className="language-stage-number">{s[0]}</div><div className="language-stage-copy"><small>{s[2]}</small><h3>{s[1]}</h3><p>{s[3]}</p></div><div className="language-stage-status">{i===0?<a href="#/literacy">Check <ChevronRight size={14}/></a>:i===1?<a href="#/week/01">{weekDone?'Review Week 1':'Open Week 1'} <ChevronRight size={14}/></a>:i===2?<a href="#/week/02">Open Week 2 <ChevronRight size={14}/></a>:i===3?<a href="#/week/03">Open Week 3 <ChevronRight size={14}/></a>:i===4?<a href="#/week/04">Open Week 4 <ChevronRight size={14}/></a>:<span>{s[4]}</span>}</div></article>)}</div></section>
+      <section className="language-path-section"><div className="language-section-heading"><span className="section-kicker">THE LEARNING PATH</span><h2>From your first words to Arabic-medium study</h2><p>Move forward when you can use the language—not just when a calendar says so.</p></div><div className="language-stage-list">{stages.map((s,i)=><article className={'language-stage '+(i===1?'current':i>2?'future':'')} key={s[0]}><div className="language-stage-number">{s[0]}</div><div className="language-stage-copy"><small>{s[2]}</small><h3>{s[1]}</h3><p>{s[3]}</p></div><div className="language-stage-status">{i===0?<a href="#/literacy">Check <ChevronRight size={14}/></a>:i===1?<a href="#/week/01">{weekDone?'Review Week 1':'Open Week 1'} <ChevronRight size={14}/></a>:i===2?<a href="#/week/02">Open Week 2 <ChevronRight size={14}/></a>:i===3?<a href="#/week/03">Open Week 3 <ChevronRight size={14}/></a>:i===4?<a href="#/week/04">Open Week 4 <ChevronRight size={14}/></a>:i===5?<a href="#/week/05">Open Week 5 <ChevronRight size={14}/></a>:i===6?<a href="#/week/06">Open Week 6 <ChevronRight size={14}/></a>:<span>{s[4]}</span>}</div></article>)}</div></section>
       <section className="language-start-card"><div><span className="section-kicker">YOUR FIRST WEEK</span><h2>Greetings and classroom Arabic</h2><p>Learn to greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="language-start-meta"><span>4 skill areas</span><span>14 useful phrases</span><span>Short daily practice</span></div></div><a className="primary-button" href="#/week/01">Start Week 1 <ChevronRight size={16}/></a></section>
       <section className="language-grammar-note"><div className="language-grammar-lock"><GraduationCap/></div><div><strong>Where did the Sarf lessons go?</strong><p>They are being kept for the later grammar stage. We will return to roots, patterns, the fourteen forms, and traditional morphology after you have built enough Arabic to study those subjects in Arabic.</p><a href="#/grammar-preview">See what comes later <ChevronRight size={14}/></a></div></section>
       <footer className="footer"><span>ARABIC LEARNING <b lang="ar">عَرَبِيَّة</b></span><span>Understand · Use · Reflect · Master</span></footer>
@@ -249,6 +251,66 @@ const scenarioWeeks:Record<string,ScenarioWeekData> = {
   reflection:'Can you ask أَيْنَ؟ and understand قَرِيبٌ، يَمِينٌ، يَسَارٌ؟'
  }
 }
+
+scenarioWeeks['05']={
+ number:'05',title:'Weather, feelings, and plans',subtitle:'Describe how you feel, talk about the weather, and say what you plan to do.',
+ outcome:'By the end of this week, you can describe simple weather and feelings, ask how someone is, and say what you will do today.',
+ vocabulary:[
+  {ar:'كَيْفَ حَالُكَ الْيَوْمَ؟',latin:'kayfa ḥāluka l-yawma?',meaning:'How are you today?'},
+  {ar:'أَنَا سَعِيدٌ',latin:'anā saʿīdun',meaning:'I am happy.'},
+  {ar:'أَنَا تَعْبَانُ قَلِيلًا',latin:'anā taʿbānu qalīlan',meaning:'I am a little tired.'},
+  {ar:'الْجَوُّ جَمِيلٌ',latin:'al-jawwu jamīlun',meaning:'The weather is beautiful.'},
+  {ar:'الْيَوْمَ حَارٌّ',latin:'al-yawma ḥārrun',meaning:'It is hot today.'},
+  {ar:'مَاذَا سَتَفْعَلُ الْيَوْمَ؟',latin:'mādhā satafʿalu l-yawma?',meaning:'What will you do today?'}
+ ],
+ turns:[
+  {prompt:'كَيْفَ حَالُكَ الْيَوْمَ؟',transliteration:'kayfa ḥāluka l-yawma?',meaning:'How are you today?',choices:[
+   {text:'أَنَا سَعِيدٌ، شُكْرًا',transliteration:'anā saʿīdun, shukran',meaning:'I am happy, thank you.',correct:true},
+   {text:'الْجَوُّ جَمِيلٌ',transliteration:'al-jawwu jamīlun',meaning:'The weather is beautiful.',correct:false},
+   {text:'أَيْنَ الْمَكْتَبَةُ؟',transliteration:'ayna l-maktabatu?',meaning:'Where is the library?',correct:false}]},
+  {prompt:'كَيْفَ الْجَوُّ؟',transliteration:'kayfa l-jawwu?',meaning:'How is the weather?',choices:[
+   {text:'الْجَوُّ حَارٌّ الْيَوْمَ',transliteration:'al-jawwu ḥārrun l-yawma',meaning:'It is hot today.',correct:true},
+   {text:'أَنَا أَقْرَأُ كِتَابًا',transliteration:'anā aqraʾu kitāban',meaning:'I am reading a book.',correct:false},
+   {text:'أُرِيدُ مَاءً',transliteration:'urīdu māʾan',meaning:'I want water.',correct:false}]},
+  {prompt:'مَاذَا سَتَفْعَلُ الْيَوْمَ؟',transliteration:'mādhā satafʿalu l-yawma?',meaning:'What will you do today?',choices:[
+   {text:'سَأَقْرَأُ وَأَدْرُسُ',transliteration:'sa-aqraʾu wa-adrusu',meaning:'I will read and study.',correct:true},
+   {text:'أَنَا تَعْبَانُ قَلِيلًا',transliteration:'anā taʿbānu qalīlan',meaning:'I am a little tired.',correct:false},
+   {text:'الْمَسْجِدُ قَرِيبٌ',transliteration:'al-masjidu qarībun',meaning:'The mosque is near.',correct:false}]}
+ ],
+ mission:'Tell a friend how you feel, describe today’s weather, and say two things you plan to do.',
+ model:'أَنَا بِخَيْرٍ. الْجَوُّ جَمِيلٌ. سَأَقْرَأُ وَأَدْرُسُ الْيَوْمَ.',
+ reflection:'Can you answer كَيْفَ؟ (How?), describe the weather, and say what you will do?'
+}
+scenarioWeeks['06']={
+ number:'06',title:'In class: ask, understand, and respond',subtitle:'Become comfortable using Arabic to learn with a teacher and classmates.',
+ outcome:'By the end of this week, you can ask someone to repeat, say when you do not understand, ask the meaning of a word, and respond to simple classroom instructions.',
+ vocabulary:[
+  {ar:'لَا أَفْهَمُ',latin:'lā afhamu',meaning:'I do not understand.'},
+  {ar:'أَعِدْ مِنْ فَضْلِكَ',latin:'aʿid min faḍlika',meaning:'Please repeat.'},
+  {ar:'مَاذَا تَعْنِي هٰذِهِ الْكَلِمَةُ؟',latin:'mādhā taʿnī hādhihi l-kalimatu?',meaning:'What does this word mean?'},
+  {ar:'هَلْ يُمْكِنُكَ أَنْ تُسَاعِدَنِي؟',latin:'hal yumkinuka an tusāʿidanī?',meaning:'Can you help me?'},
+  {ar:'نَعَمْ، فَهِمْتُ',latin:'naʿam, fahimtu',meaning:'Yes, I understood.'},
+  {ar:'اِفْتَحِ الْكِتَابَ',latin:'iftaḥi l-kitāba',meaning:'Open the book.'}
+ ],
+ turns:[
+  {prompt:'هَلْ فَهِمْتَ؟',transliteration:'hal fahimta?',meaning:'Did you understand?',choices:[
+   {text:'لَا، لَا أَفْهَمُ',transliteration:'lā, lā afhamu',meaning:'No, I do not understand.',correct:true},
+   {text:'أَنَا مِنَ الْهِنْدِ',transliteration:'anā mina l-hindi',meaning:'I am from India.',correct:false},
+   {text:'الْجَوُّ جَمِيلٌ',transliteration:'al-jawwu jamīlun',meaning:'The weather is beautiful.',correct:false}]},
+  {prompt:'مَاذَا تَحْتَاجُ؟',transliteration:'mādhā taḥtāju?',meaning:'What do you need?',choices:[
+   {text:'أَعِدْ مِنْ فَضْلِكَ',transliteration:'aʿid min faḍlika',meaning:'Please repeat.',correct:true},
+   {text:'أَنَا سَعِيدٌ',transliteration:'anā saʿīdun',meaning:'I am happy.',correct:false},
+   {text:'هٰذَا بَيْتِي',transliteration:'hādhā baytī',meaning:'This is my house.',correct:false}]},
+  {prompt:'هَلْ تُرِيدُ مُسَاعَدَةً؟',transliteration:'hal turīdu musāʿadatan?',meaning:'Would you like help?',choices:[
+   {text:'نَعَمْ، مِنْ فَضْلِكَ',transliteration:'naʿam, min faḍlika',meaning:'Yes, please.',correct:true},
+   {text:'بِكَمْ هٰذَا؟',transliteration:'bikam hādhā?',meaning:'How much is this?',correct:false},
+   {text:'أَيْنَ الْمَسْجِدُ؟',transliteration:'ayna l-masjidu?',meaning:'Where is the mosque?',correct:false}]}
+ ],
+ mission:'Imagine you are in an Arabic lesson. Ask the teacher to repeat one sentence, ask what a word means, and tell the teacher when you understand.',
+ model:'لَا أَفْهَمُ. أَعِدْ مِنْ فَضْلِكَ. مَاذَا تَعْنِي هٰذِهِ الْكَلِمَةُ؟ نَعَمْ، فَهِمْتُ.',
+ reflection:'Can you keep learning in Arabic by asking for clarification instead of switching immediately to English?'
+}
+
 function ScenarioConversation({turns,onFinish}:{turns:ScenarioTurn[];onFinish:()=>void}) {
  const [step,setStep]=useState(0)
  const [answers,setAnswers]=useState<ScenarioChoice[]>([])
@@ -282,7 +344,7 @@ function ScenarioWeek({week}:{week:ScenarioWeekData}) {
   <section className="scenario-stage-card"><div className="week-stage-heading"><span className="week-stage-number">01</span><div><span className="section-kicker">STAGE 1 · HEAR AND NOTICE</span><h2>Useful expressions</h2><p>Listen, read the transliteration, then check the meaning.</p></div></div><div className="scenario-vocabulary-grid">{week.vocabulary.map((v,i)=><article key={i}><div className="scenario-vocab-top"><span>EXPRESSION {String(i+1).padStart(2,'0')}</span><button aria-label="Listen to expression" onClick={()=>sayArabic(v.ar)}><Volume2 size={16}/></button></div><b lang="ar" dir="rtl">{v.ar}</b><small dir="ltr">{v.latin}</small><p>{v.meaning}</p></article>)}</div><button className={completed.includes('vocabulary')?'stage-action is-done':'stage-action'} onClick={()=>mark('vocabulary')}>{completed.includes('vocabulary')?'✓ Stage completed':'Complete Stage 1'}</button></section>
   <section className="scenario-stage-card"><div className="week-stage-heading"><span className="week-stage-number">02</span><div><span className="section-kicker">STAGE 2 · LISTEN AND RESPOND</span><h2>Chat with a partner</h2><p>Follow the conversation. Person 1 speaks; you answer as Person 2.</p></div></div><ScenarioConversation turns={week.turns} onFinish={()=>setConversationDone(true)}/><button disabled={!conversationDone&&!completed.includes('conversation')} className={completed.includes('conversation')?'stage-action is-done':'stage-action'} onClick={()=>mark('conversation')}>{completed.includes('conversation')?'✓ Stage completed':'Complete Stage 2'}</button></section>
   <section className="scenario-stage-card"><div className="week-stage-heading"><span className="week-stage-number">03</span><div><span className="section-kicker">STAGE 3 · SPEAK AND CREATE</span><h2>Your real-life mission</h2><p>{week.mission}</p></div></div><div className="scenario-mission"><strong>TRY IT WITHOUT COPYING</strong><p lang="ar" dir="rtl">{week.model}</p><button className="quiet-button" onClick={()=>sayArabic(week.model)}><Volume2 size={14}/> Hear the model</button><label><strong>Write your own version</strong><textarea dir="rtl" lang="ar" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="اُكْتُبْ هُنَا..."/></label><p className="mission-reflection">{week.reflection}</p></div><button className={completed.includes('mission')?'stage-action is-done':'stage-action'} onClick={()=>mark('mission')}>{completed.includes('mission')?'✓ Stage completed':'Complete Stage 3'}</button></section>
-  <section className="week-finish-card"><span className="section-kicker">WEEK {week.number} CHECKPOINT</span><h2>{completed.length===3?'You completed this week’s three stages.':'Your next small step'}</h2><p>{completed.length===3?'Return tomorrow and try the conversation without reading the English.':'Finish each clearly numbered stage. You can revisit any stage whenever you like.'}</p><div className="week-navigation"><a className="quiet-button" href={week.number==='02'?'#/week/01':`#/week/${String(Number(week.number)-1).padStart(2,'0')}`}>← Previous week</a>{week.number==='04'?<a className="primary-button" href="#/grammar-preview">See the next learning stage <ChevronRight size={16}/></a>:<a className="primary-button" href={`#/week/${String(Number(week.number)+1).padStart(2,'0')}`}>Continue to Week {Number(week.number)+1} <ChevronRight size={16}/></a>}</div></section>
+  <section className="week-finish-card"><span className="section-kicker">WEEK {week.number} CHECKPOINT</span><h2>{completed.length===3?'You completed this week’s three stages.':'Your next small step'}</h2><p>{completed.length===3?'Return tomorrow and try the conversation without reading the English.':'Finish each clearly numbered stage. You can revisit any stage whenever you like.'}</p><div className="week-navigation"><a className="quiet-button" href={week.number==='02'?'#/week/01':`#/week/${String(Number(week.number)-1).padStart(2,'0')}`}>← Previous week</a>{week.number==='06'?<a className="primary-button" href="#/">Return to learning path <ChevronRight size={16}/></a>:<a className="primary-button" href={`#/week/${String(Number(week.number)+1).padStart(2,'0')}`}>Continue to Week {Number(week.number)+1} <ChevronRight size={16}/></a>}</div></section>
  </main></Shell>
 }
 
@@ -301,6 +363,8 @@ export default function LanguageFirstApp({route}:{route:string}) {
  if(route==='#/week/02') return <ScenarioWeek week={scenarioWeeks['02']}/>
  if(route==='#/week/03') return <ScenarioWeek week={scenarioWeeks['03']}/>
  if(route==='#/week/04') return <ScenarioWeek week={scenarioWeeks['04']}/>
+ if(route==='#/week/05') return <ScenarioWeek week={scenarioWeeks['05']}/>
+ if(route==='#/week/06') return <ScenarioWeek week={scenarioWeeks['06']}/>
  if(route==='#/literacy') return <Literacy/>
  if(route==='#/grammar-preview') return <GrammarPreview/>
  return <Home/>
