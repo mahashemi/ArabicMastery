@@ -622,3 +622,11 @@
  .week-navigation{flex-direction:column}
  .week-navigation a{justify-content:center}
 }
+
+
+.week-support-tool{margin:23px 0;padding:16px 18px;background:#f4f3ed;border:1px dashed #d9d8ca;border-radius:12px}
+.week-support-tool>div:first-child{margin-bottom:12px}
+.week-support-tool>div:first-child strong{display:block;margin:4px 0;color:#455b49;font:600 14px Georgia,serif}
+.week-support-tool>div:first-child p{margin:0;color:#82877b;font-size:10px}
+.week-support-tool .phrase-review-card{margin:0;padding:15px;background:#fffefa;border-color:#e4e6dc}
+.stage-action:disabled{opacity:1;cursor:not-allowed;background:#eef0e9;border-color:#e0e4da;color:#9a9e91}
