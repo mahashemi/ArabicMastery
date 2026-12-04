@@ -1,3 +1,12 @@
+# Current release checkpoint — 4 December 2026
+
+- [x] Apply the requested Arabic font fallback order: UthmanicHafs → KFGQPC Uthman Taha Naskh → Amiri Quran → Scheherazade New → Traditional Arabic, with serif fallbacks.
+- [x] Improve Arabic shaping, kerning, ligatures, and line spacing for vowelled text.
+- [x] Replace the static Week 1 conversation with an interactive chat role-play covering greetings, introductions, wellbeing, and origin.
+- [x] Add contextual response choices, gentle correction, browser-voice listening, completion feedback, and replay.
+- [x] PR #29 merged to `main` as `af1b04f0fdda973125148ba0d4bfa39538c258cd`; GitHub Actions validation run #14 passed.
+- [ ] Verify the live GitHub Pages deployment and manually inspect Arabic font fallback, RTL layout, and chat interaction on desktop, tablet, and mobile.
+
 # Curriculum direction update — 27 November 2026
 
 ## Current implementation checkpoint — 27 November 2026
