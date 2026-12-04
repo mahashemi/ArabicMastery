@@ -541,3 +541,84 @@
  .chat-reply-options button{grid-template-columns:minmax(0,1fr);padding:11px 12px}
  .chat-reply-options b{font-size:22px;line-height:1.9}
 }
+
+
+/* Clear, high-contrast weekly stages and person-labelled RTL chat UI. */
+.week-stage-card,.scenario-stage-card{margin:28px 0;padding:clamp(17px,3vw,27px);background:#fffefa;border:1px solid #dfe5da;border-radius:16px;box-shadow:0 7px 22px #26372d08}
+.week-stage-heading{display:grid;grid-template-columns:48px minmax(0,1fr);gap:15px;align-items:start;padding-bottom:19px;margin-bottom:19px;border-bottom:1px solid #e8ebe3}
+.week-stage-number{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#244b3d;color:#fff;font:600 17px Georgia,serif;box-shadow:0 3px 0 #d9e3d8}
+.week-stage-heading h2{margin:5px 0 6px;font:500 clamp(20px,2.4vw,25px) Georgia,serif;color:#294638}
+.week-stage-heading p{margin:0;color:#6f7d71;font-size:12px;line-height:1.7}
+.week-stage-subheading{margin:0 0 15px}
+.week-stage-subheading h2{display:none}
+.week-stage-card>.section-complete-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:18px;padding:10px 18px;background:#254b3d;border:1px solid #254b3d;border-radius:9px;color:white;font-size:12px;font-weight:700}
+.week-stage-card>.section-complete-button:hover{background:#183a2e}
+.chat-topline>span{flex-wrap:wrap}
+.chat-participant-key{display:inline-flex;gap:6px;margin-left:10px;font-style:normal}
+.chat-participant-key span{padding:4px 8px;border-radius:20px;background:#edf2eb;color:#526b59;font-size:9px}
+.chat-avatar{position:relative;flex:0 0 42px;width:42px;height:42px;border:2px solid #fff;box-shadow:0 2px 7px #26372d16}
+.chat-avatar i{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;display:grid;place-items:center;border:1px solid white;border-radius:50%;background:#345b47;color:white;font:700 9px Arial,sans-serif;font-style:normal}
+.learner-avatar i{background:#92764b}
+.partner-avatar{background:#dce9dd;color:#315d48}
+.learner-avatar{background:#eee5d4;color:#826b43}
+.chat-message{gap:11px;max-width:90%}
+.partner-message .chat-bubble{border-radius:4px 16px 16px 16px}
+.learner-message .chat-bubble{border-radius:16px 4px 16px 16px}
+.chat-bubble-wrap{max-width:min(100%,560px)}
+.chat-bubble{padding:13px 16px;gap:7px}
+.chat-bubble .chat-arabic-line,.chat-reply-options .chat-arabic-line{display:block;width:100%;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabic-font)!important;font-size:clamp(25px,3.2vw,34px);line-height:2.1;letter-spacing:0}
+.chat-bubble>span{display:block;text-align:left;direction:ltr;unicode-bidi:isolate;font-size:11px}
+.chat-bubble-wrap>small{font-size:9px;letter-spacing:.04em}
+.chat-bubble-wrap>small b{color:#47624f}
+.chat-stage-label{display:inline-flex;margin-bottom:8px;padding:5px 9px;border-radius:5px;background:#eaf1e8;color:#315b43;font-size:9px;font-weight:800;letter-spacing:.1em}
+.chat-reply-area>strong{display:block;font-size:17px}
+.chat-reply-options button{background:#fff;border:1px solid #d9e2d7;box-shadow:0 2px 6px #26372d08;gap:3px}
+.chat-reply-options button .chat-arabic-line{font-size:24px;line-height:2}
+.chat-reply-options button small{color:#a17f4a;text-align:left}
+.chat-reply-options button span{font-size:10px;text-align:left}
+.scenario-week-page{max-width:1000px}
+.week-hero-card{padding:clamp(20px,4vw,34px);background:#f0f3eb;border:1px solid #e0e8dc;border-radius:18px}
+.week-hero-card h1{font-size:clamp(34px,4.5vw,49px)}
+.week-outcome{margin:22px 0 16px;padding:15px 18px;background:#fffefa;border-left:3px solid #9a8051;border-radius:0 10px 10px 0}
+.week-outcome strong,.scenario-mission>strong{font-size:9px;letter-spacing:.12em;color:#9a8051}
+.week-outcome p{margin:6px 0 0;color:#4f6253;font-size:13px;line-height:1.7}
+.week-progress-card{margin-top:16px;padding:16px 18px;background:#fffefa;border:1px solid #e0e7dc;border-radius:11px}
+.week-progress-card>div:first-child{display:flex;justify-content:space-between;gap:12px;color:#425a49;font-size:12px}
+.week-progress-card>div:first-child span{color:#879083;font-size:10px}
+.diagnostic-progress{height:7px;margin-top:12px;background:#e9eee6;border-radius:10px;overflow:hidden}
+.diagnostic-progress span{display:block;height:100%;background:#527d5d;border-radius:10px;transition:width .2s}
+.scenario-vocabulary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.scenario-vocabulary-grid article{min-width:0;padding:15px 16px;background:#fbfcf8;border:1px solid #e3e8df;border-radius:11px}
+.scenario-vocab-top{display:flex;align-items:center;justify-content:space-between}
+.scenario-vocab-top span{font-size:8px;letter-spacing:.1em;color:#9a8b6b}
+.scenario-vocab-top button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #dce5d9;border-radius:50%;background:#fff;color:#315b43}
+.scenario-vocabulary-grid article>b{display:block;margin:8px 0 0;text-align:right;font:700 27px/1.9 var(--arabic-font),serif;color:#254c3d;direction:rtl}
+.scenario-vocabulary-grid article>small{display:block;color:#a17f4a;font-size:11px}
+.scenario-vocabulary-grid article>p{margin:5px 0 0;color:#667568;font-size:11px}
+.stage-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:180px;margin-top:18px;padding:11px 18px;border:1px solid #254b3d;border-radius:9px;background:#254b3d;color:white;font-size:12px;font-weight:700;cursor:pointer}
+.stage-action:hover{background:#183a2e}
+.stage-action.is-done{background:#edf4eb;color:#315b43;border-color:#cdddc9}
+.scenario-mission{padding:18px;background:#f6f7f1;border:1px solid #e3e8df;border-radius:12px}
+.scenario-mission>p[lang=ar]{margin:8px 0;font:700 27px/2 var(--arabic-font),serif;color:#254c3d}
+.scenario-mission label{display:grid;gap:8px;margin-top:16px;color:#425a49;font-size:12px}
+.scenario-mission textarea{width:100%;min-height:100px;padding:12px;border:1px solid #d9e2d7;border-radius:9px;background:#fff;font:24px/2 var(--arabic-font);resize:vertical}
+.mission-reflection{padding:10px 12px;background:#fff;border-radius:8px;color:#647467;font-size:11px;line-height:1.6}
+.week-navigation{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.language-next-weeks{margin:42px 0}
+.next-week-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.next-week-grid>a{display:flex;flex-direction:column;gap:9px;padding:18px;background:#fffefa;border:1px solid #e1e6dc;border-radius:12px;text-decoration:none}
+.next-week-grid>a small{font-size:9px;letter-spacing:.12em;color:#a17f4a}
+.next-week-grid>a strong{font:500 17px Georgia,serif;color:#31513f}
+.next-week-grid>a span{font-size:10px;line-height:1.6;color:#788176}
+.next-week-grid>a b{display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:8px;color:#315b43;font-size:10px}
+@media(max-width:700px){
+ .week-stage-card,.scenario-stage-card{padding:16px;margin:19px 0}
+ .week-stage-heading{grid-template-columns:39px minmax(0,1fr);gap:11px}
+ .week-stage-number{width:37px;height:37px;border-radius:10px}
+ .scenario-vocabulary-grid,.next-week-grid{grid-template-columns:1fr}
+ .chat-message{max-width:100%}
+ .chat-avatar{flex-basis:36px;width:36px;height:36px}
+ .chat-bubble{padding:10px 12px}
+ .week-navigation{flex-direction:column}
+ .week-navigation a{justify-content:center}
+}
