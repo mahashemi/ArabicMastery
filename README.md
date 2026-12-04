@@ -21,7 +21,7 @@ Learn through meaningful language and pattern discovery before formalising gramm
 
 ## Project status
 
-The React/TypeScript/Vite app now opens on a language-first pathway with a self-check, optional literacy bridge, and an initial Week 1 slice covering useful phrases, interactive chat-based conversation practice, browser speech fallback, comprehension, reading, speaking, and writing. Arabic typography prioritises UthmanicHafs and the requested Naskh font fallbacks. The 19 Sarf lesson drafts are retained for the later grammar stage. A complete 12-week language foundation, verified human audio, formal grammar readiness assessment, spaced vocabulary review, and expert Arabic review remain in progress.
+The React/TypeScript/Vite app now opens on a language-first pathway with a self-check, optional literacy bridge, and six connected beginner weeks. Week 1 introduces greetings and classroom language; Weeks 2–6 use person-to-person chat, practical vocabulary, and real-life speaking/writing missions for home and routines, shopping, directions, weather, and classroom communication. Arabic typography prioritises UthmanicHafs and the requested Naskh font fallbacks. The 19 Sarf lesson drafts are retained for the later grammar stage. The remaining language foundation, verified human audio, formal grammar readiness assessment, spaced vocabulary review, and expert Arabic review remain in progress.
 
 See:
 - [Language-First Curriculum](docs/LANGUAGE_FIRST_CURRICULUM.md)
