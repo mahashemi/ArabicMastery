@@ -140,8 +140,6 @@ function ConversationPractice() {
 
 function WeekOne() {
  const [revealed,setRevealed] = useState<number[]>([])
- const [answer,setAnswer] = useState('')
- const [checked,setChecked] = useState(false)
  const [writing,setWriting] = useState('')
  const [completed,setCompleted] = useState<string[]>(JSON.parse(localStorage.getItem('arabic-week-01-sections')||'[]'))
  const [support,setSupport] = useState(false)
