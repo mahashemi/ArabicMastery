@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react'
-import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw } from 'lucide-react'
+import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
 
 type Level = 'comfortable' | 'some' | 'beginner' | ''
 const stages = [
   ['00','Arabic script','Optional literacy bridge','Letters, joining, short vowels, and reading fully vowelled words.','Only if needed'],
-  ['01','Functional Arabic','Your starting course','Greetings, introductions, classroom language, and useful everyday phrases.','Start here'],
-  ['02','Connected Arabic','Build real fluency','Short stories, descriptions, routines, plans, and conversations.','Planned'],
-  ['03','Learn in Arabic','Prepare for Arabic explanations','Understand lesson instructions, ask questions, and explain familiar ideas simply.','Readiness stage'],
-  ['04','Grammar in Arabic','النَّحْوُ وَالصَّرْفُ','Study formal grammar through accessible Arabic explanations and examples.','Later'],
-  ['05','Hawza mastery','Traditional texts and analysis','Work with traditional terminology, paradigms, and authentic classical material.','Advanced'],
+  ['01','First conversations','Your starting course','Greetings, introductions, names, and classroom expressions.','Start here'],
+  ['02','My day and my home','Week 2 · connected Arabic','Talk about family, familiar objects, and everyday actions.','Open week'],
+  ['03','Food and shopping','Week 3 · connected Arabic','Make polite requests, express preferences, and shop simply.','Open week'],
+  ['04','Places and directions','Week 4 · connected Arabic','Ask where places are and understand simple directions.','Open week'],
+  ['05','Learn in Arabic','Build Arabic readiness','Understand lesson instructions, ask questions, and explain familiar ideas simply.','Coming next'],
+  ['06','Grammar in Arabic','النَّحْوُ وَالصَّرْفُ','Study formal grammar through accessible Arabic explanations and examples.','Later'],
+  ['07','Hawza mastery','Traditional texts and analysis','Work with traditional terminology, paradigms, and authentic classical material.','Advanced'],
 ] as const
 
 const phrases = [
@@ -49,7 +51,7 @@ function Home() {
     <main className="language-page language-home-page">
       <section className="language-hero"><div className="eyebrow">YOUR JOURNEY INTO ARABIC</div><h1>Learn to use Arabic.<br/><em>Then learn how it works.</em></h1><p>First understand and use the language in real situations. When Arabic explanations become comfortable, we will study grammar in Arabic itself—and later connect it to traditional Hawza texts.</p><div className="language-hero-actions"><a className="primary-button" href={done?'#/week/01':'#/diagnostic'}>{done?'Continue Week 1':'Find my starting point'} <ChevronRight size={16}/></a><span>20–30 minutes a day · progress at your pace</span></div></section>
       <section className="language-principle-grid"><article><Headphones/><strong>Hear and understand</strong><p>Start with meaningful phrases and short conversations.</p></article><article><BookOpen/><strong>Read and notice</strong><p>Meet Arabic in context before memorising grammar labels.</p></article><article><Brain/><strong>Speak and write</strong><p>Use what you learn, retrieve it, and make it your own.</p></article></section>
-      <section className="language-path-section"><div className="language-section-heading"><span className="section-kicker">THE LEARNING PATH</span><h2>From your first words to Arabic-medium study</h2><p>Move forward when you can use the language—not just when a calendar says so.</p></div><div className="language-stage-list">{stages.map((s,i)=><article className={'language-stage '+(i===1?'current':i>2?'future':'')} key={s[0]}><div className="language-stage-number">{s[0]}</div><div className="language-stage-copy"><small>{s[2]}</small><h3>{s[1]}</h3><p>{s[3]}</p></div><div className="language-stage-status">{i===0?<a href="#/literacy">Check <ChevronRight size={14}/></a>:i===1?<a href="#/week/01">{weekDone?'Review Week 1':'Open Week 1'} <ChevronRight size={14}/></a>:<span>{s[4]}</span>}</div></article>)}</div></section>
+      <section className="language-path-section"><div className="language-section-heading"><span className="section-kicker">THE LEARNING PATH</span><h2>From your first words to Arabic-medium study</h2><p>Move forward when you can use the language—not just when a calendar says so.</p></div><div className="language-stage-list">{stages.map((s,i)=><article className={'language-stage '+(i===1?'current':i>2?'future':'')} key={s[0]}><div className="language-stage-number">{s[0]}</div><div className="language-stage-copy"><small>{s[2]}</small><h3>{s[1]}</h3><p>{s[3]}</p></div><div className="language-stage-status">{i===0?<a href="#/literacy">Check <ChevronRight size={14}/></a>:i===1?<a href="#/week/01">{weekDone?'Review Week 1':'Open Week 1'} <ChevronRight size={14}/></a>:i===2?<a href="#/week/02">Open Week 2 <ChevronRight size={14}/></a>:i===3?<a href="#/week/03">Open Week 3 <ChevronRight size={14}/></a>:i===4?<a href="#/week/04">Open Week 4 <ChevronRight size={14}/></a>:<span>{s[4]}</span>}</div></article>)}</div></section>
       <section className="language-start-card"><div><span className="section-kicker">YOUR FIRST WEEK</span><h2>Greetings and classroom Arabic</h2><p>Learn to greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="language-start-meta"><span>4 skill areas</span><span>14 useful phrases</span><span>Short daily practice</span></div></div><a className="primary-button" href="#/week/01">Start Week 1 <ChevronRight size={16}/></a></section>
       <section className="language-grammar-note"><div className="language-grammar-lock"><GraduationCap/></div><div><strong>Where did the Sarf lessons go?</strong><p>They are being kept for the later grammar stage. We will return to roots, patterns, the fourteen forms, and traditional morphology after you have built enough Arabic to study those subjects in Arabic.</p><a href="#/grammar-preview">See what comes later <ChevronRight size={14}/></a></div></section>
       <footer className="footer"><span>ARABIC LEARNING <b lang="ar">عَرَبِيَّة</b></span><span>Understand · Use · Reflect · Master</span></footer>
@@ -129,12 +131,12 @@ function ConversationPractice() {
  }
  const restart=()=>{setStep(0);setHistory([]);setFeedback('')}
  return <div className="conversation-practice">
-  <div className="chat-topline"><span><span className="chat-online-dot"/> Conversation practice</span><small>{finished?'Completed':'Turn '+(step+1)+' of '+chatTurns.length}</small></div>
+  <div className="chat-topline"><span><MessageCircle size={15}/> Conversation practice <em className="chat-participant-key"><span>1 · Partner</span><span>2 · You</span></em></span><small>{finished?'Completed':'Turn '+(step+1)+' of '+chatTurns.length}</small></div>
   <div className="chat-transcript" aria-live="polite">
-   {chatTurns.slice(0,step+1).map((item,i)=><div className="chat-turn" key={i}><div className="chat-message partner-message"><span className="chat-avatar">س</span><div className="chat-bubble-wrap"><small>YOUR CONVERSATION PARTNER</small><div className="chat-bubble"><b lang="ar" dir="rtl">{item.prompt}</b><span>{item.meaning}</span><button aria-label="Hear this Arabic message" onClick={()=>sayArabic(item.prompt)}><Volume2 size={14}/> Listen</button></div></div></div>{history[i]&&<div className="chat-message learner-message"><div className="chat-bubble-wrap"><small>YOU</small><div className="chat-bubble"><b lang="ar" dir="rtl">{history[i].text}</b><span>{history[i].meaning}</span></div></div><span className="chat-avatar learner-avatar">أ</span></div>}</div>)}
-   {finished&&<div className="chat-message partner-message"><span className="chat-avatar">س</span><div className="chat-bubble-wrap"><small>YOUR CONVERSATION PARTNER</small><div className="chat-bubble"><b lang="ar" dir="rtl">سُرِرْتُ بِلِقَائِكَ!</b><span>Nice to meet you!</span></div></div></div>}
+   {chatTurns.slice(0,step+1).map((item,i)=><div className="chat-turn" key={i}><div className="chat-message partner-message"><span className="chat-avatar partner-avatar"><UserRound size={17}/><i>1</i></span><div className="chat-bubble-wrap"><small><b>PERSON 1</b> · YOUR PARTNER</small><div className="chat-bubble"><b className="chat-arabic-line" lang="ar" dir="rtl">{item.prompt}</b><span dir="ltr">{item.meaning}</span><button aria-label="Hear this Arabic message" onClick={()=>sayArabic(item.prompt)}><Volume2 size={14}/> Listen</button></div></div></div>{history[i]&&<div className="chat-message learner-message"><div className="chat-bubble-wrap"><small><b>PERSON 2</b> · YOU</small><div className="chat-bubble"><b className="chat-arabic-line" lang="ar" dir="rtl">{history[i].text}</b><span dir="ltr">{history[i].meaning}</span></div></div><span className="chat-avatar learner-avatar"><UserRound size={17}/><i>2</i></span></div>}</div>)}
+   {finished&&<div className="chat-message partner-message"><span className="chat-avatar partner-avatar"><UserRound size={17}/><i>1</i></span><div className="chat-bubble-wrap"><small><b>PERSON 1</b> · YOUR PARTNER</small><div className="chat-bubble"><b className="chat-arabic-line" lang="ar" dir="rtl">سُرِرْتُ بِلِقَائِكَ!</b><span dir="ltr">Nice to meet you!</span></div></div></div>}
   </div>
-  {!finished?<div className="chat-reply-area"><strong>What would you say next?</strong><p>Choose the reply that makes sense in this conversation.</p><div className="chat-reply-options">{turn.choices.map((choice,i)=><button key={i} onClick={()=>answer(choice)}><b lang="ar" dir="rtl">{choice.text}</b><span>{choice.meaning}</span></button>)}</div>{feedback&&<p className="chat-feedback" role="status">{feedback}</p>}</div>:<div className="chat-finish"><strong>مُمْتَازٌ! You kept the conversation going.</strong><p>You replied to a greeting, gave your name, answered how you were, and said where you were from. Try the conversation again and say each line aloud.</p><button className="quiet-button" onClick={restart}><RotateCcw size={14}/> Practise again</button></div>}
+  {!finished?<div className="chat-reply-area"><div className="chat-stage-label">YOUR TURN · PERSON 2</div><strong>What would you say next?</strong><p>Choose the reply that makes sense in this conversation.</p><div className="chat-reply-options">{turn.choices.map((choice,i)=><button key={i} onClick={()=>answer(choice)}><b className="chat-arabic-line" lang="ar" dir="rtl">{choice.text}</b><span dir="ltr">{choice.meaning}</span></button>)}</div>{feedback&&<p className="chat-feedback" role="status">{feedback}</p>}</div>:<div className="chat-finish"><strong>مُمْتَازٌ! You kept the conversation going.</strong><p>You replied to a greeting, gave your name, answered how you were, and said where you were from. Try the conversation again and say each line aloud.</p><button className="quiet-button" onClick={restart}><RotateCcw size={14}/> Practise again</button></div>}
  </div>
 }
 
@@ -146,12 +148,141 @@ function WeekOne() {
  const toggle = (key:string) => setCompleted(old=>{const next=old.includes(key)?old.filter(x=>x!==key):[...old,key];localStorage.setItem('arabic-week-01-sections',JSON.stringify(next));if(next.length===4)localStorage.setItem('arabic-week-01-done','yes');else localStorage.removeItem('arabic-week-01-done');return next})
  const progress = completed.length/4*100
  return <Shell title="Week 1 · Greetings and classroom"><main className="language-page week-one-page"><div className="eyebrow">WEEK 01 · GREETINGS AND CLASSROOM</div><h1>Let’s begin speaking Arabic.</h1><p className="language-page-lead">By the end of this week, you can greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="week-progress-card"><div><strong>Your Week 1 practice</strong><span>{completed.length} of 4 learning areas explored</span></div><div className="diagnostic-progress"><span style={{width:progress+'%'}}/></div></div>
- <section className="language-lesson-section"><div className="language-section-heading"><span className="section-kicker">01 · USEFUL PHRASES</span><h2>Meet someone</h2><p>Tap a phrase to reveal its meaning. Use the speaker button for your browser’s computer-generated Arabic voice, if available.</p></div><div className="phrase-grid">{phrases.map((p,i)=><article className={'phrase-card '+(revealed.includes(i)?'revealed':'')} key={p[0]}><button type="button" className="phrase-reveal" onClick={()=>setRevealed(old=>old.includes(i)?old.filter(x=>x!==i):[...old,i])}><span>PHRASE {String(i+1).padStart(2,'0')} · {revealed.includes(i)?'HIDE':'REVEAL'}</span><b lang="ar" dir="rtl">{p[0]}</b><small>{p[1]}</small>{revealed.includes(i)&&<span className="phrase-meaning"><strong>{p[2]}</strong><i>{p[3]}</i></span>}</button><button className="phrase-speak" onClick={()=>sayArabic(p[0])}><Volume2 size={14}/> Hear computer voice</button></article>)}</div><button className="quiet-button section-complete-button" onClick={()=>toggle('phrases')}>{completed.includes('phrases')?'✓ Phrases explored':'Mark phrases explored'}</button></section>
+ <section className="language-lesson-section week-stage-card"><div className="week-stage-heading"><span className="week-stage-number">01</span><div><span className="section-kicker">STAGE 1 OF 4 · LEARN THE PHRASES</span><h2>Meet someone</h2><p>First, recognise and hear the expressions. Open each card to reveal its meaning.</p></div></div><div className="language-section-heading week-stage-subheading"><span className="section-kicker">USEFUL PHRASES</span><h2>Meet someone</h2><p>Tap a phrase to reveal its meaning. Use the speaker button for your browser’s computer-generated Arabic voice, if available.</p></div><div className="phrase-grid">{phrases.map((p,i)=><article className={'phrase-card '+(revealed.includes(i)?'revealed':'')} key={p[0]}><button type="button" className="phrase-reveal" onClick={()=>setRevealed(old=>old.includes(i)?old.filter(x=>x!==i):[...old,i])}><span>PHRASE {String(i+1).padStart(2,'0')} · {revealed.includes(i)?'HIDE':'REVEAL'}</span><b lang="ar" dir="rtl">{p[0]}</b><small>{p[1]}</small>{revealed.includes(i)&&<span className="phrase-meaning"><strong>{p[2]}</strong><i>{p[3]}</i></span>}</button><button className="phrase-speak" onClick={()=>sayArabic(p[0])}><Volume2 size={14}/> Hear computer voice</button></article>)}</div><button className="quiet-button section-complete-button" onClick={()=>toggle('phrases')}>{completed.includes('phrases')?'✓ Phrases explored':'Mark phrases explored'}</button></section>
  <PhraseReview/>
- <section className="language-lesson-section"><div className="language-section-heading"><span className="section-kicker">02 · LISTEN AND UNDERSTAND</span><h2>Your first real conversation</h2><p>Imagine you have just met someone. Read the incoming message, then choose a natural reply. Listen to the Arabic and say your answer aloud before tapping it.</p></div><ConversationPractice/><button className="quiet-button section-complete-button" onClick={()=>toggle('listening')}>{completed.includes('listening')?'✓ Listening explored':'Mark listening explored'}</button></section>
- <section className="language-lesson-section"><div className="language-section-heading"><span className="section-kicker">03 · READ AND NOTICE</span><h2>Read the classroom words</h2><p>These are instructions you will meet often. Notice the sound and meaning; no grammar table is needed.</p></div><div className="classroom-word-list">{commands.map(x=><div key={x[0]}><b lang="ar" dir="rtl">{x[0]}</b><span>{x[1]}</span><small>{x[2]}</small><button aria-label="Hear classroom instruction" onClick={()=>sayArabic(x[0])}><Volume2 size={15}/></button></div>)}</div><div className="reading-passage"><span className="section-kicker">A MINI READING</span><p lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ. اِسْمِي عَلِيٌّ. أَنَا طَالِبٌ. أَقْرَأُ الْعَرَبِيَّةَ.</p><small>Peace be upon you. My name is Ali. I am a student. I read Arabic.</small><button className="quiet-button" onClick={()=>setSupport(!support)}>{support?'Hide reading support':'Show reading support'}</button>{support&&<p className="reading-support">Read in short groups: السَّلَامُ عَلَيْكُمْ / اِسْمِي عَلِيٌّ / أَنَا طَالِبٌ / أَقْرَأُ الْعَرَبِيَّةَ. Cover the translation and say what you understood.</p>}</div><button className="quiet-button section-complete-button" onClick={()=>toggle('reading')}>{completed.includes('reading')?'✓ Reading explored':'Mark reading explored'}</button></section>
- <section className="language-lesson-section"><div className="language-section-heading"><span className="section-kicker">04 · SPEAK AND WRITE</span><h2>Make the language yours</h2><p>Say the lines aloud, then write a short introduction. You may use your own name and country.</p></div><div className="speaking-prompt"><strong>Speaking challenge</strong><p>Greet someone and introduce yourself using these frames:</p><div lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ. اِسْمِي _____. أَنَا مِنْ _____.</div><button className="quiet-button" onClick={()=>sayArabic('السَّلَامُ عَلَيْكُمْ. اِسْمِي عَلِيٌّ. أَنَا مِنَ الْهِنْدِ.')}>Hear an example <Volume2 size={14}/></button></div><label className="writing-task"><strong>Writing challenge</strong><span>Write two or three simple Arabic sentences about yourself.</span><textarea dir="rtl" lang="ar" value={writing} onChange={e=>setWriting(e.target.value)} placeholder="السَّلَامُ عَلَيْكُمْ. اِسْمِي ..."/></label><p className="writing-feedback">{writing.trim().length>=8?'Good start. Read your sentences aloud and check that each one communicates what you intend.':'Try writing at least one greeting and one sentence about yourself.'}</p><button className="quiet-button section-complete-button" onClick={()=>toggle('production')}>{completed.includes('production')?'✓ Speaking and writing explored':'Mark speaking and writing explored'}</button></section>
+ <section className="language-lesson-section week-stage-card"><div className="week-stage-heading"><span className="week-stage-number">02</span><div><span className="section-kicker">STAGE 2 OF 4 · LISTEN AND RESPOND</span><h2>Have a short conversation</h2><p>Follow the chat and choose a reply that fits what the other person says.</p></div></div><div className="language-section-heading week-stage-subheading"><span className="section-kicker">CONVERSATION PRACTICE</span><h2>Your first real conversation</h2><p>Imagine you have just met someone. Read the incoming message, then choose a natural reply. Listen to the Arabic and say your answer aloud before tapping it.</p></div><ConversationPractice/><button className="quiet-button section-complete-button" onClick={()=>toggle('listening')}>{completed.includes('listening')?'✓ Listening explored':'Mark listening explored'}</button></section>
+ <section className="language-lesson-section week-stage-card"><div className="week-stage-heading"><span className="week-stage-number">03</span><div><span className="section-kicker">STAGE 3 OF 4 · READ IN CONTEXT</span><h2>Understand classroom Arabic</h2><p>Recognise common instructions, then read a short passage.</p></div></div><div className="language-section-heading week-stage-subheading"><span className="section-kicker">READ AND NOTICE</span><h2>Read the classroom words</h2><p>These are instructions you will meet often. Notice the sound and meaning; no grammar table is needed.</p></div><div className="classroom-word-list">{commands.map(x=><div key={x[0]}><b lang="ar" dir="rtl">{x[0]}</b><span>{x[1]}</span><small>{x[2]}</small><button aria-label="Hear classroom instruction" onClick={()=>sayArabic(x[0])}><Volume2 size={15}/></button></div>)}</div><div className="reading-passage"><span className="section-kicker">A MINI READING</span><p lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ. اِسْمِي عَلِيٌّ. أَنَا طَالِبٌ. أَقْرَأُ الْعَرَبِيَّةَ.</p><small>Peace be upon you. My name is Ali. I am a student. I read Arabic.</small><button className="quiet-button" onClick={()=>setSupport(!support)}>{support?'Hide reading support':'Show reading support'}</button>{support&&<p className="reading-support">Read in short groups: السَّلَامُ عَلَيْكُمْ / اِسْمِي عَلِيٌّ / أَنَا طَالِبٌ / أَقْرَأُ الْعَرَبِيَّةَ. Cover the translation and say what you understood.</p>}</div><button className="quiet-button section-complete-button" onClick={()=>toggle('reading')}>{completed.includes('reading')?'✓ Reading explored':'Mark reading explored'}</button></section>
+ <section className="language-lesson-section week-stage-card"><div className="week-stage-heading"><span className="week-stage-number">04</span><div><span className="section-kicker">STAGE 4 OF 4 · MAKE IT YOURS</span><h2>Speak and write about yourself</h2><p>Use the expressions without copying the model word for word.</p></div></div><div className="language-section-heading week-stage-subheading"><span className="section-kicker">YOUR OWN INTRODUCTION</span><h2>Make the language yours</h2><p>Say the lines aloud, then write a short introduction. You may use your own name and country.</p></div><div className="speaking-prompt"><strong>Speaking challenge</strong><p>Greet someone and introduce yourself using these frames:</p><div lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ. اِسْمِي _____. أَنَا مِنْ _____.</div><button className="quiet-button" onClick={()=>sayArabic('السَّلَامُ عَلَيْكُمْ. اِسْمِي عَلِيٌّ. أَنَا مِنَ الْهِنْدِ.')}>Hear an example <Volume2 size={14}/></button></div><label className="writing-task"><strong>Writing challenge</strong><span>Write two or three simple Arabic sentences about yourself.</span><textarea dir="rtl" lang="ar" value={writing} onChange={e=>setWriting(e.target.value)} placeholder="السَّلَامُ عَلَيْكُمْ. اِسْمِي ..."/></label><p className="writing-feedback">{writing.trim().length>=8?'Good start. Read your sentences aloud and check that each one communicates what you intend.':'Try writing at least one greeting and one sentence about yourself.'}</p><button className="quiet-button section-complete-button" onClick={()=>toggle('production')}>{completed.includes('production')?'✓ Speaking and writing explored':'Mark speaking and writing explored'}</button></section>
  <section className="week-finish-card"><span className="section-kicker">WEEK 1 CHECKPOINT</span><h2>{completed.length===4?'You have explored all four learning areas.':'Keep going, one small step at a time.'}</h2><p>{completed.length===4?'Repeat the activities over several days to make the phrases easier to recall.':'Explore each learning area and return to the phrases for spaced practice.'}</p><a className="primary-button" href="#/">Return to your learning path <ChevronRight size={16}/></a></section><p className="audio-disclaimer">Pronunciation note: audio buttons use the voice installed by your browser/device. It is computer-generated, may not be available, and is not a verified human recording. Early Arabic content is fully vowelled.</p></main></Shell>
+}
+
+
+type ScenarioChoice = { text:string; transliteration:string; meaning:string; correct:boolean }
+type ScenarioTurn = { prompt:string; transliteration:string; meaning:string; choices:ScenarioChoice[] }
+type ScenarioWeekData = { number:string; title:string; subtitle:string; outcome:string; vocabulary:{ar:string;latin:string;meaning:string}[]; turns:ScenarioTurn[]; mission:string; model:string; reflection:string }
+const scenarioWeeks:Record<string,ScenarioWeekData> = {
+ '02': {
+  number:'02', title:'My day and my home', subtitle:'Talk about familiar people, places, and everyday actions.',
+  outcome:'By the end of this week, you can say who is at home, describe a simple daily action, and ask where something is.',
+  vocabulary:[
+   {ar:'هٰذَا بَيْتِي',latin:'hādhā baytī',meaning:'This is my house.'},
+   {ar:'هٰذِهِ أُمِّي',latin:'hādhihi ummī',meaning:'This is my mother.'},
+   {ar:'أَبِي فِي الْبَيْتِ',latin:'abī fī l-bayti',meaning:'My father is at home.'},
+   {ar:'أَقْرَأُ كِتَابًا',latin:'aqraʾu kitāban',meaning:'I read a book.'},
+   {ar:'أَكْتُبُ دَرْسِي',latin:'aktubu darsī',meaning:'I write my lesson.'},
+   {ar:'أَيْنَ الْكِتَابُ؟',latin:'ayna l-kitābu?',meaning:'Where is the book?'}
+  ],
+  turns:[
+   {prompt:'أَيْنَ الْكِتَابُ؟',transliteration:'ayna l-kitābu?',meaning:'Where is the book?',choices:[
+    {text:'الْكِتَابُ عَلَى الطَّاوِلَةِ',transliteration:'al-kitābu ʿalā ṭ-ṭāwilati',meaning:'The book is on the table.',correct:true},
+    {text:'أَنَا أَقْرَأُ',transliteration:'anā aqraʾu',meaning:'I am reading.',correct:false},
+    {text:'هٰذِهِ أُمِّي',transliteration:'hādhihi ummī',meaning:'This is my mother.',correct:false}]},
+   {prompt:'مَاذَا تَفْعَلُ؟',transliteration:'mādhā tafʿalu?',meaning:'What are you doing?',choices:[
+    {text:'أَكْتُبُ دَرْسِي',transliteration:'aktubu darsī',meaning:'I am writing my lesson.',correct:true},
+    {text:'فِي الْبَيْتِ',transliteration:'fī l-bayti',meaning:'In the house.',correct:false},
+    {text:'مِنْ فَضْلِكَ',transliteration:'min faḍlika',meaning:'Please.',correct:false}]},
+   {prompt:'مَنْ فِي الْبَيْتِ؟',transliteration:'man fī l-bayti?',meaning:'Who is at home?',choices:[
+    {text:'أَبِي وَأُمِّي',transliteration:'abī wa-ummī',meaning:'My father and my mother.',correct:true},
+    {text:'أَيْنَ الْبَيْتُ؟',transliteration:'ayna l-baytu?',meaning:'Where is the house?',correct:false},
+    {text:'أَنَا مِنْ هُنَا',transliteration:'anā min hunā',meaning:'I am from here.',correct:false}]}
+  ],
+  mission:'Tell a partner three things: who is at home, what you do each day, and where one familiar object is.',
+  model:'هٰذَا بَيْتِي. أَقْرَأُ كِتَابًا. الْكِتَابُ عَلَى الطَّاوِلَةِ.',
+  reflection:'Can you answer أَيْنَ؟ (Where?), مَنْ؟ (Who?), and مَاذَا؟ (What?) without looking at the English?'
+ },
+ '03': {
+  number:'03', title:'Food, shopping, and polite requests', subtitle:'Use Arabic to ask for something, express a preference, and respond politely.',
+  outcome:'By the end of this week, you can ask for water or food, say what you like, and complete a short exchange in a shop or café.',
+  vocabulary:[
+   {ar:'مَاءٌ مِنْ فَضْلِكَ',latin:'māʾun min faḍlika',meaning:'Water, please.'},
+   {ar:'أُرِيدُ خُبْزًا',latin:'urīdu khubzan',meaning:'I want bread.'},
+   {ar:'بِكَمْ هٰذَا؟',latin:'bikam hādhā?',meaning:'How much is this?'},
+   {ar:'هٰذَا لَذِيذٌ',latin:'hādhā ladhīdhun',meaning:'This is delicious.'},
+   {ar:'أُحِبُّ التُّفَّاحَ',latin:'uḥibbu t-tuffāḥa',meaning:'I like apples.'},
+   {ar:'شُكْرًا جَزِيلًا',latin:'shukran jazīlan',meaning:'Thank you very much.'}
+  ],
+  turns:[
+   {prompt:'مَاذَا تُرِيدُ؟',transliteration:'mādhā turīdu?',meaning:'What would you like?',choices:[
+    {text:'أُرِيدُ خُبْزًا',transliteration:'urīdu khubzan',meaning:'I would like bread.',correct:true},
+    {text:'بِكَمْ هٰذَا؟',transliteration:'bikam hādhā?',meaning:'How much is this?',correct:false},
+    {text:'أَنَا مِنَ الْهِنْدِ',transliteration:'anā mina l-hindi',meaning:'I am from India.',correct:false}]},
+   {prompt:'هَلْ تُرِيدُ مَاءً؟',transliteration:'hal turīdu māʾan?',meaning:'Would you like water?',choices:[
+    {text:'نَعَمْ، مِنْ فَضْلِكَ',transliteration:'naʿam, min faḍlika',meaning:'Yes, please.',correct:true},
+    {text:'أَيْنَ الْكِتَابُ؟',transliteration:'ayna l-kitābu?',meaning:'Where is the book?',correct:false},
+    {text:'هٰذَا بَيْتِي',transliteration:'hādhā baytī',meaning:'This is my house.',correct:false}]},
+   {prompt:'كَيْفَ الطَّعَامُ؟',transliteration:'kayfa ṭ-ṭaʿāmu?',meaning:'How is the food?',choices:[
+    {text:'لَذِيذٌ، شُكْرًا',transliteration:'ladhīdhun, shukran',meaning:'Delicious, thank you.',correct:true},
+    {text:'فِي الْبَيْتِ',transliteration:'fī l-bayti',meaning:'In the house.',correct:false},
+    {text:'مَا اسْمُكَ؟',transliteration:'mā ismuka?',meaning:'What is your name?',correct:false}]}
+  ],
+  mission:'Role-play ordering a simple snack or drink. Ask for one item, ask its price, and thank the shopkeeper.',
+  model:'أُرِيدُ مَاءً وَخُبْزًا، مِنْ فَضْلِكَ. شُكْرًا جَزِيلًا.',
+  reflection:'Can you make a polite request and understand a simple question about what you want?'
+ },
+ '04': {
+  number:'04', title:'Places, directions, and meeting people', subtitle:'Find familiar places and keep a simple conversation going.',
+  outcome:'By the end of this week, you can ask where a place is, understand basic directions, and describe where you are going.',
+  vocabulary:[
+   {ar:'أَيْنَ الْمَكْتَبَةُ؟',latin:'ayna l-maktabatu?',meaning:'Where is the library?'},
+   {ar:'الْمَسْجِدُ قَرِيبٌ',latin:'al-masjidu qarībun',meaning:'The mosque is near.'},
+   {ar:'اِذْهَبْ إِلَى الْيَمِينِ',latin:'idhhab ilā l-yamīni',meaning:'Go to the right.'},
+   {ar:'اِذْهَبْ إِلَى الْيَسَارِ',latin:'idhhab ilā l-yasāri',meaning:'Go to the left.'},
+   {ar:'أَنَا ذَاهِبٌ إِلَى الْمَكْتَبَةِ',latin:'anā dhāhibun ilā l-maktabati',meaning:'I am going to the library.'},
+   {ar:'هُنَا',latin:'hunā',meaning:'Here.'}
+  ],
+  turns:[
+   {prompt:'أَيْنَ الْمَكْتَبَةُ؟',transliteration:'ayna l-maktabatu?',meaning:'Where is the library?',choices:[
+    {text:'الْمَكْتَبَةُ قَرِيبَةٌ',transliteration:'al-maktabatu qarībatun',meaning:'The library is nearby.',correct:true},
+    {text:'أُرِيدُ خُبْزًا',transliteration:'urīdu khubzan',meaning:'I want bread.',correct:false},
+    {text:'أَنَا بِخَيْرٍ',transliteration:'anā bikhayrin',meaning:'I am well.',correct:false}]},
+   {prompt:'إِلَى أَيْنَ تَذْهَبُ؟',transliteration:'ilā ayna tadhhabu?',meaning:'Where are you going?',choices:[
+    {text:'أَذْهَبُ إِلَى الْمَسْجِدِ',transliteration:'adhhabu ilā l-masjidi',meaning:'I am going to the mosque.',correct:true},
+    {text:'الْمَسْجِدُ قَرِيبٌ',transliteration:'al-masjidu qarībun',meaning:'The mosque is near.',correct:false},
+    {text:'شُكْرًا جَزِيلًا',transliteration:'shukran jazīlan',meaning:'Thank you very much.',correct:false}]},
+   {prompt:'مِنْ أَيْنَ أَذْهَبُ؟',transliteration:'min ayna adhhabu?',meaning:'Which way should I go?',choices:[
+    {text:'اِذْهَبْ إِلَى الْيَمِينِ',transliteration:'idhhab ilā l-yamīni',meaning:'Go to the right.',correct:true},
+    {text:'مَاءٌ مِنْ فَضْلِكَ',transliteration:'māʾun min faḍlika',meaning:'Water, please.',correct:false},
+    {text:'هٰذَا كِتَابِي',transliteration:'hādhā kitābī',meaning:'This is my book.',correct:false}]}
+  ],
+  mission:'Imagine a visitor asks for the library. Give a simple direction, then say where you are going.',
+  model:'الْمَكْتَبَةُ قَرِيبَةٌ. اِذْهَبْ إِلَى الْيَمِينِ. أَنَا ذَاهِبٌ إِلَى الْمَسْجِدِ.',
+  reflection:'Can you ask أَيْنَ؟ and understand قَرِيبٌ، يَمِينٌ، يَسَارٌ؟'
+ }
+}
+function ScenarioConversation({turns}:{turns:ScenarioTurn[]}) {
+ const [step,setStep]=useState(0)
+ const [answers,setAnswers]=useState<ScenarioChoice[]>([])
+ const [feedback,setFeedback]=useState('')
+ const finished=step===turns.length
+ const current=turns[Math.min(step,turns.length-1)]
+ const choose=(choice:ScenarioChoice)=>{
+  if(!choice.correct){setFeedback('Try again. Listen to the question and choose the response that answers it.');return}
+  setAnswers(old=>[...old,choice]);setStep(n=>n+1);setFeedback('')
+ }
+ return <div className="conversation-practice scenario-chat">
+  <div className="chat-topline"><span><MessageCircle size={15}/> Role-play <em className="chat-participant-key"><span>1 · Partner</span><span>2 · You</span></em></span><small>{finished?'Complete':`Turn ${step+1} of ${turns.length}`}</small></div>
+  <div className="chat-transcript">
+   {turns.slice(0,step+1).map((t,i)=><div className="chat-turn" key={i}>
+    <div className="chat-message partner-message"><span className="chat-avatar partner-avatar"><UserRound size={17}/><i>1</i></span><div className="chat-bubble-wrap"><small><b>PERSON 1</b> · PARTNER</small><div className="chat-bubble"><b className="chat-arabic-line" lang="ar" dir="rtl">{t.prompt}</b><span dir="ltr">{t.transliteration}</span><span dir="ltr">{t.meaning}</span><button onClick={()=>sayArabic(t.prompt)}><Volume2 size={14}/> Listen</button></div></div></div>
+    {answers[i]&&<div className="chat-message learner-message"><div className="chat-bubble-wrap"><small><b>PERSON 2</b> · YOU</small><div className="chat-bubble"><b className="chat-arabic-line" lang="ar" dir="rtl">{answers[i].text}</b><span dir="ltr">{answers[i].transliteration}</span><span dir="ltr">{answers[i].meaning}</span></div></div><span className="chat-avatar learner-avatar"><UserRound size={17}/><i>2</i></span></div>}
+   </div>)}
+  </div>
+  {!finished?<div className="chat-reply-area"><div className="chat-stage-label">YOUR TURN · PERSON 2</div><strong>Choose your reply</strong><p>Say the answer aloud first, then select it.</p><div className="chat-reply-options">{current.choices.map((choice,i)=><button key={i} onClick={()=>choose(choice)}><b className="chat-arabic-line" lang="ar" dir="rtl">{choice.text}</b><small dir="ltr">{choice.transliteration}</small><span dir="ltr">{choice.meaning}</span></button>)}</div>{feedback&&<p className="chat-feedback" role="status">{feedback}</p>}</div>:<div className="chat-finish"><strong>مُمْتَازٌ! Conversation complete.</strong><p>Now repeat the whole exchange aloud. Try to answer before looking at the English.</p><button className="quiet-button" onClick={()=>{setStep(0);setAnswers([]);setFeedback('')}}><RotateCcw size={14}/> Practise again</button></div>}
+ </div>
+}
+function ScenarioWeek({week}:{week:ScenarioWeekData}) {
+ const storageKey='arabic-week-'+week.number+'-complete'
+ const [completed,setCompleted]=useState<string[]>(()=>JSON.parse(localStorage.getItem(storageKey)||'[]'))
+ const [draft,setDraft]=useState('')
+ const mark=(key:string)=>setCompleted(old=>{const next=old.includes(key)?old.filter(x=>x!==key):[...old,key];localStorage.setItem(storageKey,JSON.stringify(next));return next})
+ const pct=completed.length/3*100
+ return <Shell title={`Week ${week.number} · ${week.title}`}><main className="language-page scenario-week-page">
+  <div className="week-hero-card"><div className="eyebrow">WEEK {week.number} · CONNECTED ARABIC</div><h1>{week.title}</h1><p className="language-page-lead">{week.subtitle}</p><div className="week-outcome"><strong>YOUR GOAL THIS WEEK</strong><p>{week.outcome}</p></div><div className="week-progress-card"><div><strong>Your progress</strong><span>{completed.length} of 3 stages completed</span></div><div className="diagnostic-progress"><span style={{width:pct+'%'}}/></div></div></div>
+  <section className="scenario-stage-card"><div className="week-stage-heading"><span className="week-stage-number">01</span><div><span className="section-kicker">STAGE 1 · HEAR AND NOTICE</span><h2>Useful expressions</h2><p>Listen, read the transliteration, then check the meaning.</p></div></div><div className="scenario-vocabulary-grid">{week.vocabulary.map((v,i)=><article key={i}><div className="scenario-vocab-top"><span>EXPRESSION {String(i+1).padStart(2,'0')}</span><button aria-label="Listen to expression" onClick={()=>sayArabic(v.ar)}><Volume2 size={16}/></button></div><b lang="ar" dir="rtl">{v.ar}</b><small dir="ltr">{v.latin}</small><p>{v.meaning}</p></article>)}</div><button className={completed.includes('vocabulary')?'stage-action is-done':'stage-action'} onClick={()=>mark('vocabulary')}>{completed.includes('vocabulary')?'✓ Stage completed':'Complete Stage 1'}</button></section>
+  <section className="scenario-stage-card"><div className="week-stage-heading"><span className="week-stage-number">02</span><div><span className="section-kicker">STAGE 2 · LISTEN AND RESPOND</span><h2>Chat with a partner</h2><p>Follow the conversation. Person 1 speaks; you answer as Person 2.</p></div></div><ScenarioConversation turns={week.turns}/><button className={completed.includes('conversation')?'stage-action is-done':'stage-action'} onClick={()=>mark('conversation')}>{completed.includes('conversation')?'✓ Stage completed':'Complete Stage 2'}</button></section>
+  <section className="scenario-stage-card"><div className="week-stage-heading"><span className="week-stage-number">03</span><div><span className="section-kicker">STAGE 3 · SPEAK AND CREATE</span><h2>Your real-life mission</h2><p>{week.mission}</p></div></div><div className="scenario-mission"><strong>TRY IT WITHOUT COPYING</strong><p lang="ar" dir="rtl">{week.model}</p><button className="quiet-button" onClick={()=>sayArabic(week.model)}><Volume2 size={14}/> Hear the model</button><label><strong>Write your own version</strong><textarea dir="rtl" lang="ar" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="اُكْتُبْ هُنَا..."/></label><p className="mission-reflection">{week.reflection}</p></div><button className={completed.includes('mission')?'stage-action is-done':'stage-action'} onClick={()=>mark('mission')}>{completed.includes('mission')?'✓ Stage completed':'Complete Stage 3'}</button></section>
+  <section className="week-finish-card"><span className="section-kicker">WEEK {week.number} CHECKPOINT</span><h2>{completed.length===3?'You completed this week’s three stages.':'Your next small step'}</h2><p>{completed.length===3?'Return tomorrow and try the conversation without reading the English.':'Finish each clearly numbered stage. You can revisit any stage whenever you like.'}</p><div className="week-navigation"><a className="quiet-button" href={week.number==='02'?'#/week/01':`#/week/${String(Number(week.number)-1).padStart(2,'0')}`}>← Previous week</a>{week.number==='04'?<a className="primary-button" href="#/grammar-preview">See the next learning stage <ChevronRight size={16}/></a>:<a className="primary-button" href={`#/week/${String(Number(week.number)+1).padStart(2,'0')}`}>Continue to Week {Number(week.number)+1} <ChevronRight size={16}/></a>}</div></section>
+ </main></Shell>
 }
 
 function Literacy() {
@@ -166,6 +297,9 @@ function GrammarPreview() {
 export default function LanguageFirstApp({route}:{route:string}) {
  if(route==='#/diagnostic') return <Diagnostic/>
  if(route==='#/week/01') return <WeekOne/>
+ if(route==='#/week/02') return <ScenarioWeek week={scenarioWeeks['02']}/>
+ if(route==='#/week/03') return <ScenarioWeek week={scenarioWeeks['03']}/>
+ if(route==='#/week/04') return <ScenarioWeek week={scenarioWeeks['04']}/>
  if(route==='#/literacy') return <Literacy/>
  if(route==='#/grammar-preview') return <GrammarPreview/>
  return <Home/>
