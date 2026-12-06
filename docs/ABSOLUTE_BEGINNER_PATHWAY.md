@@ -22,6 +22,7 @@ Initial chunks:
 - ذٰلِكَ بَابٌ — That is a door.
 - تِلْكَ شَجَرَةٌ — That is a tree.
 - هٰؤُلَاءِ طُلَّابٌ — These are students.
+- أُولَٰئِكَ طُلَّابٌ — Those are students.
 - نَحْنُ طُلَّابٌ — We are students.
 - هُمْ أَصْدِقَاءُ — They are friends.
 
