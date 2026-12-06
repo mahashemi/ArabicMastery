@@ -58,7 +58,7 @@ const soundSteps = [
   { title: '6. Blend sounds into words', note: 'Read the whole word smoothly, then listen and repeat.', forms: ['بَابٌ','بَيْتٌ','كِتَابٌ'], latin: ['bābun','baytun','kitābun'], labels: ['door','house','book'] },
 ]
 
-const chatRounds = [
+type ChatRound = { icon:LucideIcon; image?:string; alt?:string; prompt:string; meaning:string; choices:readonly (readonly [string,string,boolean])[] }\n\nconst chatRounds: readonly ChatRound[] = [
   { icon:BookOpen, image:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/OpenBook.jpg/640px-OpenBook.jpg', alt:'An open book', prompt:'مَا هٰذَا؟', meaning:'What is this?', choices:[['هٰذَا كِتَابٌ.','This is a book.',true],['هٰذِهِ تُفَّاحَةٌ.','This is an apple.',false],['أَنَا طَالِبٌ.','I am a student.',false]] },
   { icon:Apple, image:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Single_Apple_on_an_Apple_Tree.jpg/640px-Single_Apple_on_an_Apple_Tree.jpg', alt:'A red apple', prompt:'مَا هٰذِهِ؟', meaning:'What is this?', choices:[['هٰذَا بَيْتٌ.','This is a house.',false],['هٰذِهِ تُفَّاحَةٌ.','This is an apple.',true],['هُمْ أَصْدِقَاءُ.','They are friends.',false]] },
   { icon:UsersRound, prompt:'مَنْ هٰؤُلَاءِ؟', meaning:'Who are these?', choices:[['هٰؤُلَاءِ طُلَّابٌ.','These are students.',true],['ذٰلِكَ بَابٌ.','That is a door.',false],['هٰذَا قَلَمٌ.','This is a pen.',false]] },
