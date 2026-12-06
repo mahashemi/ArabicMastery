@@ -10,7 +10,7 @@
 - New epic issue #39 tracks the four-term curriculum, bilingual explanations, photo vocabulary, and lesson UX.
 - The current implementation branch defines a Muqaddama strand, three language levels with 20 lectures each, and a proposed Term 4 Sarf/Nahw sequence.
 - Home now has a term/lecture map. Existing Weeks 1–6 are linked as the currently available first six Term 1 lectures; the rest are marked planned.
-- The Muqaddama beginner path now has English/Urdu explanation choice, a first 12-photo vocabulary set, category filters, singular/dual/plural and masculine/feminine discovery cards, and picture chat rounds.
+- The Muqaddama beginner path now has English/Urdu explanation choice, a 16 photo-backed vocabulary cards, category filters, singular/dual/plural and masculine/feminine discovery cards, and picture chat rounds.
 - Six Muqaddama foundation capsules are embedded in Weeks 1–6 to revisit sounds, people/gender, number, demonstratives, descriptions, and blending.
 - Photos are lazy-loaded Commons thumbnails with source/license credits in docs/IMAGE_ATTRIBUTIONS.md; the learner UI links to those credits.
 - English/Urdu explanations are implemented on Home, Muqaddama, Weeks 1–6, chat, self-check, and the grammar preview. Remaining small UI strings and expanded vocabulary are follow-up work.
