@@ -855,3 +855,19 @@
 @media(max-width:480px){.muqaddama-week-capsule{padding:14px}.muqaddama-capsule-examples button{font-size:16px}}
 
 .word-gender-badge{display:inline-flex;align-self:start;margin:0 0 8px;padding:4px 8px;border-radius:999px;background:#f0f3ed;color:#75806f;font-size:9px;font-weight:700}
+
+/* Urdu explanation mode: keep translated headings and section labels RTL */
+html[data-ui-language="ur"] .language-page h1,
+html[data-ui-language="ur"] .language-page h2,
+html[data-ui-language="ur"] .language-page h3,
+html[data-ui-language="ur"] .language-page .section-kicker,
+html[data-ui-language="ur"] .language-hero h1,
+html[data-ui-language="ur"] .language-hero p,
+html[data-ui-language="ur"] .absolute-beginner-entry h2,
+html[data-ui-language="ur"] .absolute-beginner-entry p,
+html[data-ui-language="ur"] .term-curriculum-card summary strong,
+html[data-ui-language="ur"] .muqaddama-path-heading p{direction:rtl;text-align:right}
+html[data-ui-language="ur"] .language-page [lang="en"],
+html[data-ui-language="ur"] .language-page [dir="ltr"]{direction:ltr;text-align:left}
+html[data-ui-language="ur"] .language-page [lang="ar"],
+html[data-ui-language="ur"] .language-page [dir="rtl"]{direction:rtl;text-align:right}
