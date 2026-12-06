@@ -1004,3 +1004,6 @@ html[data-ui-language="ur"] .language-page [dir="rtl"]{direction:rtl;text-align:
 @media(min-width:650px){.scene-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-word-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-card{min-height:125px;padding:14px}.scene-card-visual{width:54px;height:58px}}
 @media(min-width:1000px){.scene-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-word-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:390px){.scene-gallery{gap:7px}.scene-card{grid-template-columns:37px minmax(0,1fr) 12px;gap:7px;min-height:103px;padding:9px}.scene-card-visual{width:37px;height:42px;border-radius:11px;font-size:21px}.scene-card-copy>strong{font-size:10px}.scene-card-copy>em{font-size:8px}.scene-word-card{padding:10px}.scene-word-grid{gap:7px}.scene-word-sentence>b{font-size:15px}}
+
+.scene-card-visual{overflow:hidden}
+.scene-card-visual img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
