@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { UiLanguageProvider } from './i18n'
 
 const LanguageFirstApp = lazy(() => import('./LanguageFirst'))
 
@@ -22,7 +23,7 @@ export default function App() {
 
   return (
     <Suspense fallback={<AppLoading />}>
-      <LanguageFirstApp route={route} />
+      <UiLanguageProvider><LanguageFirstApp route={route} /></UiLanguageProvider>
     </Suspense>
   )
 }
