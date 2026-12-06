@@ -17,6 +17,9 @@ The first photo vocabulary set uses Wikimedia Commons thumbnails. Images are loa
 | Oranges (plural) | Oranges fruit.jpg — Håkan Dahlström | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Oranges_fruit.jpg |
 | Banana | Picture of a Banana.jpg — Fakenamenuim | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Picture_of_a_Banana.jpg |
 | School desk | SchoolDeskFrontViewWebsterNewYork.jpg — DanielPenfield | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:SchoolDeskFrontViewWebsterNewYork.jpg |
+| Chair | Wooden Dining Chair.jpg — Wikiediter2029 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Wooden_Dining_Chair.jpg |
+| Tree | Tree image.jpg — Suchitra kumari | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tree_image.jpg |
+| Car | Car Photography.jpg — Al Dorecl Sina | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Car_Photography.jpg |
 
 ## License links
 
