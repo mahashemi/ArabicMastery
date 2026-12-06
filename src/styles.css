@@ -843,3 +843,13 @@
 
 .photo-credit-link{display:inline-flex;align-items:center;margin-left:auto;padding:7px 10px;color:#6b7b6c;font-size:10px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:620px){.photo-credit-link{margin-left:0;padding:7px 2px}}
+
+.muqaddama-week-capsule{display:grid;gap:12px;margin:18px 0 24px;padding:17px 19px;border:1px solid #dfe7dc;border-radius:14px;background:linear-gradient(110deg,#f3f7f1,#fffefa)}
+.muqaddama-week-capsule-head{display:flex;gap:12px;align-items:flex-start}
+.capsule-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:#e4ede2;color:#3c654a;font:700 19px var(--arabic-font),serif}
+.muqaddama-week-capsule h3{margin:4px 0 5px;color:#31513d;font:500 18px Georgia,serif}
+.muqaddama-week-capsule p{margin:0;color:#778174;font-size:11px;line-height:1.75}
+.muqaddama-capsule-examples{display:flex;flex-wrap:wrap;gap:7px}
+.muqaddama-capsule-examples button{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e3e9e0;border-radius:9px;background:#fffefa;color:#365b45;font:700 18px/1.6 var(--arabic-font),serif}
+.muqaddama-week-capsule>a{display:inline-flex;align-items:center;gap:5px;justify-self:start;color:#52745a;font-size:10px;font-weight:750;text-decoration:none}
+@media(max-width:480px){.muqaddama-week-capsule{padding:14px}.muqaddama-capsule-examples button{font-size:16px}}
