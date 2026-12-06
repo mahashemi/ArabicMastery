@@ -173,6 +173,7 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
         <div><BookOpen/><span><strong>{t("Learn the letters","حروف سیکھیں")}</strong><small>{t("Only if you need them","اگر ضرورت ہو")}</small></span></div>
         <div><MessageCircle/><span><strong>{t("Play and respond","کھیلیں اور جواب دیں")}</strong><small>{t("Practice in a friendly chat","آسان گفتگو میں مشق کریں")}</small></span></div>
       </div>
+      <a className="scene-library-entry" href="#/muqaddama/scenes"><span className="scene-library-entry-icon">🏡</span><span><strong>{t("Explore 15 everyday settings","روزمرہ کے ۱۵ مناظر دیکھیں")}</strong><small>{t("Classroom · home · masjid · market · nature and more","کلاس روم · گھر · مسجد · بازار · فطرت اور بہت کچھ")}</small></span><ChevronRight size={17}/></a>
       <nav className="beginner-tabs" aria-label="Beginner learning sections">
         {tabLabels.map(item=><button type="button" key={item.id} className={tab===item.id?'active':''} aria-pressed={tab===item.id} onClick={()=>{setTab(item.id);setMessage('')}}><strong>{t(item.label[0],item.label[1])}</strong><small>{t(item.detail[0],item.detail[1])}</small></button>)}
       </nav>
