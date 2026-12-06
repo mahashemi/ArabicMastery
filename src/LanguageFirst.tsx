@@ -458,6 +458,9 @@ scenarioWeeks['06']={
 }
 
 function ScenarioConversation({turns,onFinish}:{turns:ScenarioTurn[];onFinish:()=>void}) {
+ const {language}=useUiLanguage()
+ const t=(en:string,ur:string)=>tr(language,en,ur)
+ const loc=(text:string)=>localized(language,text)
  const [step,setStep]=useState(0)
  const [answers,setAnswers]=useState<ScenarioChoice[]>([])
  const [feedback,setFeedback]=useState('')
@@ -479,6 +482,9 @@ function ScenarioConversation({turns,onFinish}:{turns:ScenarioTurn[];onFinish:()
  </div>
 }
 function ScenarioWeek({week}:{week:ScenarioWeekData}) {
+ const {language}=useUiLanguage()
+ const t=(en:string,ur:string)=>tr(language,en,ur)
+ const loc=(text:string)=>localized(language,text)
  const storageKey='arabic-week-'+week.number+'-complete'
  const [completed,setCompleted]=useState<string[]>(()=>JSON.parse(localStorage.getItem(storageKey)||'[]'))
  const [draft,setDraft]=useState('')
