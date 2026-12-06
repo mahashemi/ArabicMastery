@@ -6,6 +6,12 @@
 **Absolute-beginner design:** [docs/ABSOLUTE_BEGINNER_PATHWAY.md](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
 
 ## Current release — four-term bilingual curriculum (PR #42 merged)
+
+### New work in progress — Pre-Level 1 and scene-based Muqaddama
+- Dedicated Pre-Level 1 Noorani Qaida stage is being added before Muqaddama; the original 20-unit reading syllabus is documented in `docs/PRE_LEVEL_NOORANI_QAIDA.md`.
+- Muqaddama is being expanded from a flat 16-word starter set into 15 independently loaded everyday scenes, with a staged target of 150–200 reviewed vocabulary items; see `docs/MUQADDAMA_SCENE_ARCHITECTURE.md`.
+- Preserve cold-start performance: stage and scene code/data load only when opened; images are lazy and speech is on demand.
+- Mobile-first UX is a release requirement; validate 320px+ mobile, tablet, desktop, RTL/LTR, and accessibility.
 - PR #42 was squash-merged on 6 December 2026; merge commit `53ac23de7532cb699afb3487c9ca4b9311668a7e`.
 - TypeScript/Vite validation, GitHub Pages build/deployment, and the repository deploy workflow all succeeded on the merged commit.
 - New epic issue #39 tracks the four-term curriculum, bilingual explanations, photo vocabulary, and lesson UX.
