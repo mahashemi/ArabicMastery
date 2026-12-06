@@ -248,7 +248,6 @@ function Home() {
   const { language } = useUiLanguage()
   const t = (en:string,ur:string) => tr(language,en,ur)
   const done = localStorage.getItem('arabic-diagnostic-done') === 'yes'
-  const weekDone = localStorage.getItem('arabic-week-01-done') === 'yes'
   return <div className="app-shell language-home">
     <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{t("Language first · Grammar next","پہلے زبان · پھر قواعد")}</small></span></a><div className="topbar-right"><LanguageSwitcher/><span className="streak"><Sparkles size={15}/> A little Arabic every day</span><span className="profile-mark"><GraduationCap size={16}/></span></div></header>
     <main className="language-page language-home-page">
@@ -570,7 +569,6 @@ function ScenarioWeek({week}:{week:ScenarioWeekData}) {
 function GrammarPreview() {
  const {language}=useUiLanguage()
  const t=(en:string,ur:string)=>tr(language,en,ur)
- const loc=(text:string)=>localized(language,text)
  return <Shell title={t("The later grammar stage","قواعد کا اگلا مرحلہ")}><main className="language-page"><div className="eyebrow">{t("STAGE 04 · AFTER ARABIC READINESS","مرحلہ ۰۴ · عربی کی بنیاد کے بعد")}</div><h1>{t("Grammar, taught in Arabic.","قواعد، عربی زبان میں۔")}</h1><p className="language-page-lead" lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("The formal Sarf lessons are retained for this stage. They are not the beginner entry course.","باقاعدہ صرف کے اسباق اسی مرحلے کے لیے محفوظ ہیں۔ یہ بالکل نئے سیکھنے والوں کا ابتدائی کورس نہیں۔")}</p><div className="language-grammar-note"><GraduationCap/><div><strong>{t("What will you study here?","یہاں آپ کیا پڑھیں گے؟")}</strong><p lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("Word categories, roots and patterns, past and present forms, pronouns, the fourteen ṣīghahs, common Abwāb, derived nouns, sound and weak verbs, iʿlāl, and idghām—first through simple Arabic explanations, with optional English, Persian, or Urdu support.","اسم، فعل اور حرف، مادّے اور اوزان، ماضی و مضارع، ضمائر، چودہ صیغے، مشہور ابواب، مشتق اسماء، صحیح و معتل افعال، اعلال اور ادغام — پہلے آسان عربی وضاحتوں کے ساتھ، اور ضرورت پر انگریزی، فارسی یا اردو مدد بھی۔")}</p></div></div><a className="quiet-button" href="#/">{t("Return to language learning","زبان سیکھنے کے راستے پر واپس جائیں")}</a></main></Shell>
 }
 
