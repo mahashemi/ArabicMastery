@@ -4,12 +4,10 @@
 - [x] PR #29 — Arabic typography and interactive chat — merged.
 - [x] PR #30 — clearer Person 1/Person 2 chat, numbered Week 1 stages, and Weeks 2–4 — merged.
 - [x] Weeks 5–6 added on main.
-- [x] Latest main TypeScript/Vite validation and GitHub Pages deployment passed on commit `533a9d5f09d3713ca44f96f46321a61174f271ca` (4 December 2026).
-- [ ] Manual visual QA on desktop, tablet, and mobile remains outstanding.
-- [ ] Arabic-language review and system-voice testing remain outstanding.
 - [x] Issue #31 / PR #33: absolute-beginner pathway merged to `main` with picture-led sentences, 28-letter Alif Bā, original Qaida-inspired sound-building, picture chat, system voice support, and card-based sections.
 - [x] Fresh TypeScript/Vite validation passed on merged commit `65b4063d9d8e7568fb61708323bf87ede27bf2ac`.
-- [x] GitHub Pages build-and-deployment workflow succeeded for the merged commit. The separate custom deploy workflow reported a transient post-upload deployment error; the Pages deployment workflow completed successfully.
+- [x] Latest main TypeScript/Vite validation and both GitHub Pages deployment workflows succeeded on commit `87b1289fbf7e7de557c44405b3607a2ba8275d61` (6 December 2026).
+- [x] Added the explicit plural sentence frame أُولَٰئِكَ طُلَّابٌ — “Those are students.”
 - [ ] Manual visual QA, system-voice device testing, and qualified Arabic-language review remain outstanding.
 
 **Current learning direction:** learners can start with spoken picture-led Arabic, optional script literacy, or the existing Week 1 conversation course. Formal Sarf/Nahw stays later, after learners have enough Arabic to understand it.
