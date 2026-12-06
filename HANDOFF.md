@@ -6,17 +6,15 @@
 **Absolute-beginner design:** [docs/ABSOLUTE_BEGINNER_PATHWAY.md](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
 
 ## Main branch checkpoint
-- PR #28 language-first entry and Week 1 is merged.
-- PR #29 Arabic typography and conversation chat is merged.
-- PR #30 Person 1/Person 2 chat, clearer Week 1 stages, and Weeks 2–4 is merged.
+- PR #28 — language-first entry and Week 1 — merged.
+- PR #29 — Arabic typography and interactive conversation chat — merged.
+- PR #30 — clearer Person 1/Person 2 chat, numbered Week 1 stages, and Weeks 2–4 — merged.
 - Weeks 5–6 were added after those PRs.
-- Latest main validation and GitHub Pages deployment passed on 4 December 2026. Earlier overlapping deploy attempts failed, but the latest deployment succeeded.
-- No open PRs were present when the next implementation started.
+- PR #33 — absolute-beginner Arabic pathway — squash-merged on 6 December 2026.
+- Merged commit: `65b4063d9d8e7568fb61708323bf87ede27bf2ac`.
+- TypeScript/Vite validation passed. GitHub Pages build-and-deployment workflow succeeded. The separate custom deploy workflow had a transient post-upload error; the Pages deployment workflow completed successfully.
 
-## Current implementation branch
-`feat/absolute-beginner-arabic-pathway` — linked to issue #31.
-
-Scope:
+## Newly merged absolute-beginner pathway
 1. Picture-led vocabulary and short chunks such as هٰذَا كِتَابٌ and نَحْنُ طُلَّابٌ, without grammar terminology.
 2. All 28 letters with sound cues, connected shapes, and example words.
 3. Original Qaida-inspired progression: short vowels, long vowels, tanwīn, sukūn, shaddah, and blending.
@@ -34,8 +32,8 @@ Scope:
 - Qualified Arabic review and real-device QA are still required.
 
 ## Next steps
-1. Finish code review and run the fresh PR validation workflow.
-2. Fix any TypeScript/build issues.
-3. Review the Arabic letter forms, vocabulary, tashkīl, and sound examples.
-4. Check the picture chat, speech fallback, RTL/LTR, and responsive layouts.
-5. Squash-merge only after checks pass, then confirm the live Pages deployment.
+1. Perform visual QA on desktop, tablet, and 320–390px mobile widths.
+2. Test Arabic system speech on Android and desktop browsers, including missing/late-loaded voices.
+3. Review Arabic letter forms, vocabulary, tashkīl, and sound examples with a qualified Arabic speaker.
+4. Expand picture vocabulary, more natural scene-based chats, and short sentence-building practice.
+5. Continue the connected beginner course beyond Week 6.
