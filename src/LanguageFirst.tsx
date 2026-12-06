@@ -350,11 +350,6 @@ function ScenarioWeek({week}:{week:ScenarioWeekData}) {
  </main></Shell>
 }
 
-function Literacy() {
- const items=[['بَ','ba','Fatḥah: a short “a” sound.'],['بِ','bi','Kasrah: a short “i” sound.'],['بُ','bu','Ḍammah: a short “u” sound.'],['بْ','b','Sukūn: no vowel after the consonant.'],['بَّ','bba','Shaddah: a doubled consonant.'],['بَا','bā','Alif can mark a long “ā” vowel.']]
- return <Shell title="Optional literacy bridge"><main className="language-page"><div className="eyebrow">OPTIONAL STAGE 00</div><h1>Get comfortable with Arabic script.</h1><p className="language-page-lead">Use this path if reading fully vowelled Arabic words is still difficult. If you already read confidently, skip it and begin Week 1.</p><div className="literacy-topic-grid">{items.map(x=><article key={x[0]}><b lang="ar" dir="rtl">{x[0]}</b><strong>{x[1]}</strong><p>{x[2]}</p></article>)}</div><div className="reading-passage"><span className="section-kicker">TRY READING</span><p lang="ar" dir="rtl">بَابٌ · بَيْتٌ · كِتَابٌ · قَلَمٌ</p><small>bābun · baytun · kitābun · qalamun</small><p>door · house · book · pen</p></div><a className="primary-button" href="#/week/01">Continue to Week 1 <ChevronRight size={16}/></a></main></Shell>
-}
-
 function GrammarPreview() {
  return <Shell title="The later grammar stage"><main className="language-page"><div className="eyebrow">STAGE 04 · AFTER ARABIC READINESS</div><h1>Grammar, taught in Arabic.</h1><p className="language-page-lead">The formal Sarf lessons are retained for this stage. They are not the beginner entry course.</p><div className="language-grammar-note"><GraduationCap/><div><strong>What will you study here?</strong><p>Word categories, roots and patterns, past and present forms, pronouns, the fourteen ṣīghahs, common Abwāb, derived nouns, sound and weak verbs, iʿlāl, and idghām—first through simple Arabic explanations, with optional English, Persian, or Urdu support.</p></div></div><a className="quiet-button" href="#/">Return to language learning</a></main></Shell>
 }
