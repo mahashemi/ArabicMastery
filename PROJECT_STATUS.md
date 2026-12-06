@@ -1,14 +1,14 @@
 # Current release checkpoint — 6 December 2026
 
 ## Active work
-- [x] Issue #39 implementation slice merged in PR #42 (6 December 2026), main commit `53ac23de7532cb699afb3487c9ca4b9311668a7e`.
+- [x] Issue #39 implementation slice merged in PR #42 (6 December 2026). Latest main checkpoint: `ed93bd60b17de8408dfa5c5f8888feea048920b5`.
 - [x] Curriculum architecture drafted: Muqaddama strand, Term 1–3 with 20 lectures each, Term 4 Sarf/Nahw plan.
 - [x] Home course map added; Weeks 1–6 are linked, future lectures clearly marked planned.
 - [x] English/Urdu preference persisted and surfaced on Home, Muqaddama, Week 1, Weeks 2–6, chat, self-check, and grammar preview; core explanations translated.
 - [x] First 16 photo-backed vocabulary cards, category filters, singular/dual/plural and masculine/feminine discovery, picture chat examples, and image-credit link added.
 - [x] Six Muqaddama foundation capsules now appear across Weeks 1–6.
 - [x] Wikimedia image attribution/licensing document added.
-- [ ] Expand the vocabulary packs toward 50–100 words; complete remaining untranslated interface strings; Arabic teacher review and device/visual QA remain outstanding.
+- [ ] Expand vocabulary toward 50–100 words (issue #43); implement Term 1 lectures 7–20 (issue #44); complete remaining untranslated interface strings; Arabic teacher review and device/visual QA remain outstanding.
 
 
 - [x] PR #28 — language-first learner pathway and Week 1 — merged.
