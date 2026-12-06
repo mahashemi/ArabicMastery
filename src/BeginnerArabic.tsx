@@ -116,6 +116,9 @@ function speakArabic(text: string, setMessage: (value: string) => void) {
 }
 
 export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: BeginnerTab }) {
+  const { language } = useUiLanguage()
+  const t = (en:string,ur:string) => tr(language,en,ur)
+  const [categoryFilter,setCategoryFilter] = useState('All')
   const [tab, setTab] = useState<BeginnerTab>(initialTab)
   const [message, setMessage] = useState('')
   const [round, setRound] = useState(0)
@@ -125,7 +128,8 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
     try { return JSON.parse(localStorage.getItem('arabic-zero-beginner-progress') || '[]') as string[] } catch { return [] }
   })
   const [soundStep, setSoundStep] = useState(0)
-  const currentRound = chatRounds[round] || chatRounds[0]\n  const visibleWords = categoryFilter==='All' ? pictureWords : pictureWords.filter(word=>word.category===categoryFilter)
+  const currentRound = chatRounds[round] || chatRounds[0]
+  const visibleWords = categoryFilter==='All' ? pictureWords : pictureWords.filter(word=>word.category===categoryFilter)
   const chatComplete = round >= chatRounds.length
   const markDone = (key: string) => setDone(old => {
     const next = old.includes(key) ? old : [...old, key]
@@ -142,20 +146,20 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
   const restartChat = () => { setRound(0); setScore(0); setFeedback('') }
 
   return <div className="app-shell beginner-app">
-    <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>Start from zero · no grammar required</small></span></a><a className="back-link" href="#/">← Learning path</a></header>
+    <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>Start from zero · no grammar required</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/">← Learning path</a></div></header>
     <main className="language-page beginner-page">
-      <div className="eyebrow">THE ZERO-EXPERIENCE PATH · START HERE</div>
-      <h1>Your first steps in Arabic.</h1>
-      <p className="language-page-lead">No grammar terms. No memorising tables. Look at a picture, hear a sound, say a little Arabic, and build confidence one small step at a time.</p>
+      <div className="eyebrow">{t("MUQADDAMA · THE FOUNDATIONAL LECTURE SERIES","مقدمہ · بنیادی اسباق کا سلسلہ")}</div>
+      <h1>{t("Your first steps in Arabic.","عربی میں آپ کے پہلے قدم۔")}</h1>
+      <p className="language-page-lead" lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("No grammar terms. No memorising tables. Look at a photograph, hear a sound, say a little Arabic, and build confidence one small step at a time.","قواعد کی اصطلاحات یا جدول یاد کرنے کی ضرورت نہیں۔ تصویر دیکھیں، آواز سنیں، عربی بولیں اور آہستہ آہستہ اعتماد پیدا کریں۔")}</p>
       <div className="beginner-overview">
-        <div><Sparkles/><span><strong>Start with meaning</strong><small>See it · hear it · say it</small></span></div>
-        <div><BookOpen/><span><strong>Learn the letters</strong><small>Only if you need them</small></span></div>
-        <div><MessageCircle/><span><strong>Play and respond</strong><small>Practice in a friendly chat</small></span></div>
+        <div><Sparkles/><span><strong>{t("Start with meaning","معنی سے آغاز کریں")}</strong><small>{t("See it · hear it · say it","دیکھیں · سنیں · بولیں")}</small></span></div>
+        <div><BookOpen/><span><strong>{t("Learn the letters","حروف سیکھیں")}</strong><small>{t("Only if you need them","اگر ضرورت ہو")}</small></span></div>
+        <div><MessageCircle/><span><strong>{t("Play and respond","کھیلیں اور جواب دیں")}</strong><small>{t("Practice in a friendly chat","آسان گفتگو میں مشق کریں")}</small></span></div>
       </div>
       <nav className="beginner-tabs" aria-label="Beginner learning sections">
-        {tabLabels.map(item=><button type="button" key={item.id} className={tab===item.id?'active':''} aria-pressed={tab===item.id} onClick={()=>{setTab(item.id);setMessage('')}}><strong>{item.label}</strong><small>{item.detail}</small></button>)}
+        {tabLabels.map(item=><button type="button" key={item.id} className={tab===item.id?'active':''} aria-pressed={tab===item.id} onClick={()=>{setTab(item.id);setMessage('')}}><strong>{t(item.label[0],item.label[1])}</strong><small>{t(item.detail[0],item.detail[1])}</small></button>)}
       </nav>
-      <div className="beginner-progress"><span>{done.length} of 4 beginner areas explored</span><div><i style={{width:(done.length/4*100)+'%'}}/></div></div>
+      <div className="beginner-progress"><span>{done.length} {t("of 5 Muqaddama areas explored","میں سے ۵ بنیادی حصے دیکھے گئے")}</span><div><i style={{width:(done.length/5*100)+'%'}}/></div></div>
 
       {tab==='speak'&&<section className="beginner-section-card">
         <div className="beginner-section-heading"><span className="beginner-step">01</span><div><span className="section-kicker">LOOK · LISTEN · SAY</span><h2>What can you see?</h2><p>Each picture gives you one useful word and one very short sentence. Tap the speaker to hear Arabic spoken by your device.</p></div></div>
