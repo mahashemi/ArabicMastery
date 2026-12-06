@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
+const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 
 type Level = 'comfortable' | 'some' | 'beginner' | ''
 const stages = [
@@ -35,14 +36,14 @@ const commands = [
 ]
 function sayArabic(text:string) {
   if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const arabicVoice = window.speechSynthesis.getVoices().find(voice => voice.lang.toLowerCase().startsWith('ar'))
-  if (!arabicVoice) return
+  const synth = window.speechSynthesis
+  synth.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.voice = arabicVoice
-  utterance.lang = arabicVoice.lang
+  const arabicVoice = synth.getVoices().find(voice => voice.lang.toLowerCase().startsWith('ar'))
+  if (arabicVoice) utterance.voice = arabicVoice
+  utterance.lang = arabicVoice?.lang || 'ar'
   utterance.rate = 0.78
-  window.speechSynthesis.speak(utterance)
+  synth.speak(utterance)
 }
 
 function Home() {
@@ -52,7 +53,8 @@ function Home() {
     <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>Language first · Grammar next</small></span></a><div className="topbar-right"><span className="streak"><Sparkles size={15}/> A little Arabic every day</span><span className="profile-mark"><GraduationCap size={16}/></span></div></header>
     <main className="language-page language-home-page">
       <section className="language-hero"><div className="eyebrow">YOUR JOURNEY INTO ARABIC</div><h1>Learn to use Arabic.<br/><em>Then learn how it works.</em></h1><p>First understand and use the language in real situations. When Arabic explanations become comfortable, we will study grammar in Arabic itself—and later connect it to traditional Hawza texts.</p><div className="language-hero-actions"><a className="primary-button" href={done?'#/week/01':'#/diagnostic'}>{done?'Continue Week 1':'Find my starting point'} <ChevronRight size={16}/></a><span>20–30 minutes a day · progress at your pace</span></div></section>
-      <section className="language-principle-grid"><article><Headphones/><strong>Hear and understand</strong><p>Start with meaningful phrases and short conversations.</p></article><article><BookOpen/><strong>Read and notice</strong><p>Meet Arabic in context before memorising grammar labels.</p></article><article><Brain/><strong>Speak and write</strong><p>Use what you learn, retrieve it, and make it your own.</p></article></section>
+      <section className="absolute-beginner-entry"><div><span className="section-kicker">BRAND NEW TO ARABIC?</span><h2>Start with pictures, sounds, and your first words.</h2><p>Meet the alphabet, build sounds like بَ بِ بُ, and learn tiny sentences such as “This is a book” — without studying grammar.</p><div className="beginner-entry-tags"><span>Alif Bā</span><span>Qaida sound steps</span><span>Picture conversations</span></div></div><a className="primary-button" href="#/beginner">Start from zero <ChevronRight size={16}/></a></section>
+       <section className="language-principle-grid"><article><Headphones/><strong>Hear and understand</strong><p>Start with meaningful phrases and short conversations.</p></article><article><BookOpen/><strong>Read and notice</strong><p>Meet Arabic in context before memorising grammar labels.</p></article><article><Brain/><strong>Speak and write</strong><p>Use what you learn, retrieve it, and make it your own.</p></article></section>
       <section className="language-path-section"><div className="language-section-heading"><span className="section-kicker">THE LEARNING PATH</span><h2>From your first words to Arabic-medium study</h2><p>Move forward when you can use the language—not just when a calendar says so.</p></div><div className="language-stage-list">{stages.map((s,i)=><article className={'language-stage '+(i===1?'current':i>2?'future':'')} key={s[0]}><div className="language-stage-number">{s[0]}</div><div className="language-stage-copy"><small>{s[2]}</small><h3>{s[1]}</h3><p>{s[3]}</p></div><div className="language-stage-status">{i===0?<a href="#/literacy">Check <ChevronRight size={14}/></a>:i===1?<a href="#/week/01">{weekDone?'Review Week 1':'Open Week 1'} <ChevronRight size={14}/></a>:i===2?<a href="#/week/02">Open Week 2 <ChevronRight size={14}/></a>:i===3?<a href="#/week/03">Open Week 3 <ChevronRight size={14}/></a>:i===4?<a href="#/week/04">Open Week 4 <ChevronRight size={14}/></a>:i===5?<a href="#/week/05">Open Week 5 <ChevronRight size={14}/></a>:i===6?<a href="#/week/06">Open Week 6 <ChevronRight size={14}/></a>:<span>{s[4]}</span>}</div></article>)}</div></section>
       <section className="language-start-card"><div><span className="section-kicker">YOUR FIRST WEEK</span><h2>Greetings and classroom Arabic</h2><p>Learn to greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="language-start-meta"><span>4 skill areas</span><span>14 useful phrases</span><span>Short daily practice</span></div></div><a className="primary-button" href="#/week/01">Start Week 1 <ChevronRight size={16}/></a></section>
       <section className="language-grammar-note"><div className="language-grammar-lock"><GraduationCap/></div><div><strong>Where did the Sarf lessons go?</strong><p>They are being kept for the later grammar stage. We will return to roots, patterns, the fourteen forms, and traditional morphology after you have built enough Arabic to study those subjects in Arabic.</p><a href="#/grammar-preview">See what comes later <ChevronRight size={14}/></a></div></section>
@@ -348,16 +350,15 @@ function ScenarioWeek({week}:{week:ScenarioWeekData}) {
  </main></Shell>
 }
 
-function Literacy() {
- const items=[['بَ','ba','Fatḥah: a short “a” sound.'],['بِ','bi','Kasrah: a short “i” sound.'],['بُ','bu','Ḍammah: a short “u” sound.'],['بْ','b','Sukūn: no vowel after the consonant.'],['بَّ','bba','Shaddah: a doubled consonant.'],['بَا','bā','Alif can mark a long “ā” vowel.']]
- return <Shell title="Optional literacy bridge"><main className="language-page"><div className="eyebrow">OPTIONAL STAGE 00</div><h1>Get comfortable with Arabic script.</h1><p className="language-page-lead">Use this path if reading fully vowelled Arabic words is still difficult. If you already read confidently, skip it and begin Week 1.</p><div className="literacy-topic-grid">{items.map(x=><article key={x[0]}><b lang="ar" dir="rtl">{x[0]}</b><strong>{x[1]}</strong><p>{x[2]}</p></article>)}</div><div className="reading-passage"><span className="section-kicker">TRY READING</span><p lang="ar" dir="rtl">بَابٌ · بَيْتٌ · كِتَابٌ · قَلَمٌ</p><small>bābun · baytun · kitābun · qalamun</small><p>door · house · book · pen</p></div><a className="primary-button" href="#/week/01">Continue to Week 1 <ChevronRight size={16}/></a></main></Shell>
-}
-
 function GrammarPreview() {
  return <Shell title="The later grammar stage"><main className="language-page"><div className="eyebrow">STAGE 04 · AFTER ARABIC READINESS</div><h1>Grammar, taught in Arabic.</h1><p className="language-page-lead">The formal Sarf lessons are retained for this stage. They are not the beginner entry course.</p><div className="language-grammar-note"><GraduationCap/><div><strong>What will you study here?</strong><p>Word categories, roots and patterns, past and present forms, pronouns, the fourteen ṣīghahs, common Abwāb, derived nouns, sound and weak verbs, iʿlāl, and idghām—first through simple Arabic explanations, with optional English, Persian, or Urdu support.</p></div></div><a className="quiet-button" href="#/">Return to language learning</a></main></Shell>
 }
 
 export default function LanguageFirstApp({route}:{route:string}) {
+ if(route==='#/beginner' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/beginner/chat' || route==='#/literacy') {
+  const initialTab = route==='#/beginner/letters' || route==='#/literacy' ? 'letters' : route==='#/beginner/qaida' ? 'sounds' : route==='#/beginner/chat' ? 'chat' : undefined
+  return <Suspense fallback={<main className="language-page" role="status">Loading your beginner lesson…</main>}><BeginnerArabic initialTab={initialTab}/></Suspense>
+ }
  if(route==='#/diagnostic') return <Diagnostic/>
  if(route==='#/week/01') return <WeekOne/>
  if(route==='#/week/02') return <ScenarioWeek week={scenarioWeeks['02']}/>
@@ -365,7 +366,6 @@ export default function LanguageFirstApp({route}:{route:string}) {
  if(route==='#/week/04') return <ScenarioWeek week={scenarioWeeks['04']}/>
  if(route==='#/week/05') return <ScenarioWeek week={scenarioWeeks['05']}/>
  if(route==='#/week/06') return <ScenarioWeek week={scenarioWeeks['06']}/>
- if(route==='#/literacy') return <Literacy/>
  if(route==='#/grammar-preview') return <GrammarPreview/>
  return <Home/>
 }

@@ -6,12 +6,13 @@ A responsive Arabic-learning environment designed to build usable Arabic first, 
 
 **Arabic language first → Arabic-medium grammar → Hawza mastery**
 
-1. Optional Arabic-script literacy bridge.
-2. Functional beginner Arabic: listening, speaking, reading, and writing.
-3. Connected Arabic: short narratives, descriptions, and explanations.
-4. Arabic as the language of learning: understand classroom instructions and simple explanations.
-5. Formal النَّحْوُ and الصَّرْفُ taught primarily in Arabic.
-6. Traditional Hawza texts and careful analysis of authentic material.
+1. Absolute-beginner entry: picture words, tiny spoken sentences, and picture chat without grammar terminology.
+2. Optional Alif Bā literacy and original Qaida-inspired sound-building for learners who need script support.
+3. Functional beginner Arabic: listening, speaking, reading, and writing.
+4. Connected Arabic: short narratives, descriptions, and explanations.
+5. Arabic as the language of learning: understand classroom instructions and simple explanations.
+6. Formal النَّحْوُ and الصَّرْفُ taught primarily in Arabic.
+7. Traditional Hawza texts and careful analysis of authentic material.
 
 The governing plan is [Language-First Arabic Curriculum](docs/LANGUAGE_FIRST_CURRICULUM.md). The previous 60-day Sarf-first plan is superseded as the learner entry sequence. The existing 19 Sarf lesson drafts are retained as source material for the later grammar stage; they are not the starting path.
 
@@ -21,10 +22,11 @@ Learn through meaningful language and pattern discovery before formalising gramm
 
 ## Project status
 
-The React/TypeScript/Vite app now opens on a language-first pathway with a self-check, optional literacy bridge, and six connected beginner weeks. Week 1 introduces greetings and classroom language; Weeks 2–6 use person-to-person chat, practical vocabulary, and real-life speaking/writing missions for home and routines, shopping, directions, weather, and classroom communication. Arabic typography prioritises UthmanicHafs and the requested Naskh font fallbacks. The 19 Sarf lesson drafts are retained for the later grammar stage. The remaining language foundation, verified human audio, formal grammar readiness assessment, spaced vocabulary review, and expert Arabic review remain in progress.
+The React/TypeScript/Vite app opens on a language-first pathway with a self-check, an absolute-beginner picture/sound pathway (in progress on PR #33), optional Alif Bā and Qaida-inspired literacy support, and six connected beginner weeks. Week 1 introduces greetings and classroom language; Weeks 2–6 use person-to-person chat, practical vocabulary, and real-life speaking/writing missions for home and routines, shopping, directions, weather, and classroom communication. Arabic typography prioritises UthmanicHafs and the requested Naskh font fallbacks. The 19 Sarf lesson drafts are retained for the later grammar stage. The remaining language foundation, verified human audio, formal grammar readiness assessment, spaced vocabulary review, and expert Arabic review remain in progress.
 
 See:
 - [Language-First Curriculum](docs/LANGUAGE_FIRST_CURRICULUM.md)
+- [Absolute-Beginner Pathway](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
 - [Project Status](PROJECT_STATUS.md)
 - [Product Specification](docs/PRODUCT_SPEC.md)
 - [Hybrid Learning Plan](docs/HYBRID_LEARNING_PLAN.md)

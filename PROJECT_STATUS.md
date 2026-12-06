@@ -1,4 +1,18 @@
-# Current release checkpoint — 4 December 2026
+# Current checkpoint — 6 December 2026
+
+- [x] PR #28 — language-first learner pathway and Week 1 — merged.
+- [x] PR #29 — Arabic typography and interactive chat — merged.
+- [x] PR #30 — clearer Person 1/Person 2 chat, numbered Week 1 stages, and Weeks 2–4 — merged.
+- [x] Weeks 5–6 added on main.
+- [x] Latest main TypeScript/Vite validation and GitHub Pages deployment passed on commit `533a9d5f09d3713ca44f96f46321a61174f271ca` (4 December 2026).
+- [ ] Manual visual QA on desktop, tablet, and mobile remains outstanding.
+- [ ] Arabic-language review and system-voice testing remain outstanding.
+- [ ] Issue #31: absolute-beginner Arabic path (picture sentences, Alif Bā, Qaida-inspired sound-building, picture chat, system voice, and clearer cards) is being implemented on `feat/absolute-beginner-arabic-pathway`.
+- [ ] Validate the new beginner path with a fresh TypeScript/Vite build and inspect the deployed Pages site after merge.
+
+**Current learning direction:** learners can start with spoken picture-led Arabic, optional script literacy, or the existing Week 1 conversation course. Formal Sarf/Nahw stays later, after learners have enough Arabic to understand it.
+
+---
 
 - [x] Apply the requested Arabic font fallback order: UthmanicHafs → KFGQPC Uthman Taha Naskh → Amiri Quran → Scheherazade New → Traditional Arabic, with serif fallbacks.
 - [x] Improve Arabic shaping, kerning, ligatures, and line spacing for vowelled text.
