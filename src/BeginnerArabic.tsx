@@ -167,6 +167,7 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
           <article><span>THIS IS</span><b lang="ar" dir="rtl">هٰذَا كِتَابٌ.</b><small>This is a book.</small><button onClick={()=>say('هٰذَا كِتَابٌ')}><Volume2 size={14}/> Listen</button></article>
           <article><span>THAT IS</span><b lang="ar" dir="rtl">تِلْكَ شَجَرَةٌ.</b><small>That is a tree.</small><button onClick={()=>say('تِلْكَ شَجَرَةٌ')}><Volume2 size={14}/> Listen</button></article>
           <article><span>THESE ARE</span><b lang="ar" dir="rtl">هٰؤُلَاءِ طُلَّابٌ.</b><small>These are students.</small><button onClick={()=>say('هٰؤُلَاءِ طُلَّابٌ')}><Volume2 size={14}/> Listen</button></article>
+          <article><span>THOSE ARE</span><b lang="ar" dir="rtl">أُولَٰئِكَ طُلَّابٌ.</b><small>Those are students.</small><button onClick={()=>say('أُولَٰئِكَ طُلَّابٌ')}><Volume2 size={14}/> Listen</button></article>
           <article><span>WE ARE</span><b lang="ar" dir="rtl">نَحْنُ طُلَّابٌ.</b><small>We are students.</small><button onClick={()=>say('نَحْنُ طُلَّابٌ')}><Volume2 size={14}/> Listen</button></article>
           <article><span>THEY ARE</span><b lang="ar" dir="rtl">هُمْ أَصْدِقَاءُ.</b><small>They are friends.</small><button onClick={()=>say('هُمْ أَصْدِقَاءُ')}><Volume2 size={14}/> Listen</button></article>
         </div>
