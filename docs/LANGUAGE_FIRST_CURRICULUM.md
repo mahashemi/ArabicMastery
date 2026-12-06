@@ -8,6 +8,15 @@
 
 ---
 
+## 1. Learner entry sequence
+
+1. **Pre-Level 1 — Noorani Qaida:** a complete original Arabic literacy pathway for learners who cannot yet decode Arabic script. Confident readers may skip it.
+2. **Muqaddama — Everyday Arabic:** scene-based picture vocabulary and sentence chunks; the language-acquisition bridge.
+3. **Terms 1–3:** twenty language lectures each, growing toward connected expression.
+4. **Term 4:** formal Sarf and Nahw after learners can follow useful Arabic.
+
+Qaida and spoken language acquisition are complementary tracks. A learner may use picture-led speaking alongside Qaida; finishing Qaida leads into Muqaddama, not formal grammar. See [Pre-Level 1 Noorani Qaida pathway](PRE_LEVEL_NOORANI_QAIDA.md) and [Muqaddama scene architecture](MUQADDAMA_SCENE_ARCHITECTURE.md).
+
 ## 1. The revised destination
 
 The learner should ultimately be able to:
