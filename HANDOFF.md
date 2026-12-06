@@ -7,7 +7,11 @@
 
 ## Current release — four-term bilingual curriculum (PR #42 merged)
 
-### New work in progress — Pre-Level 1 and scene-based Muqaddama
+### New work in progress — PR #47: Pre-Level 1 and scene-based Muqaddama
+- PR #47 adds `#/pre-level-1` and direct unit routes. The Pre-Level 1 stage contains a 20-unit original Noorani Qaida learning sequence; each unit is a separate dynamic-import chunk.
+- The Muqaddama scene library is available at `#/muqaddama/scenes`, with 15 independently loaded scene packs and 60 starter vocabulary items (four per scene). Seven scene cards reuse existing credited Commons photos; remaining scene covers currently use lightweight emoji artwork and need licensed photo/illustration upgrades.
+- Production build passed on the latest PR commit. Initial JS entry is 147.74 kB (47.99 kB gzip); LanguageFirst 114.01 kB (31.18 kB gzip); Muqaddama scene shell 11.95 kB (4.68 kB gzip); Qaida shell 18.26 kB (6.43 kB gzip). Each of the 20 Qaida units and 15 scene packs is emitted as its own small chunk (about 0.3–0.65 kB gzip per module).
+- PR remains draft pending visual/device QA and qualified Arabic/Qur'an-reading teacher review.
 - Dedicated Pre-Level 1 Noorani Qaida stage is being added before Muqaddama; the original 20-unit reading syllabus is documented in `docs/PRE_LEVEL_NOORANI_QAIDA.md`.
 - Muqaddama is being expanded from a flat 16-word starter set into 15 independently loaded everyday scenes, with a staged target of 150–200 reviewed vocabulary items; see `docs/MUQADDAMA_SCENE_ARCHITECTURE.md`.
 - Preserve cold-start performance: stage and scene code/data load only when opened; images are lazy and speech is on demand.
