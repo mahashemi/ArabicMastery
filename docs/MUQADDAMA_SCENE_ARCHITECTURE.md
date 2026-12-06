@@ -1,6 +1,6 @@
 # Muqaddama — scene-based vocabulary architecture
 
-Muqaddama should feel like exploring familiar places, not studying a giant dictionary. The target is 150–200 carefully selected high-frequency items across 15 settings, added in reviewed batches.
+Muqaddama should feel like exploring familiar places, not studying a giant dictionary. The current draft contains 120 starter items (eight per scene) across 15 settings. The target is 150–200 carefully selected high-frequency items, added in reviewed batches.
 
 ## Scene map
 
