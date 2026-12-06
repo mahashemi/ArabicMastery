@@ -1,6 +1,24 @@
-# Muqaddama image credits
+# Muqaddama image and artwork notes
 
-The first photo vocabulary set uses Wikimedia Commons thumbnails. Images are loaded lazily from the linked Commons originals; no image files are bundled into the initial application payload. The thumbnail resizing does not change the underlying license. Credit links point to the source file page; license links are included below.
+## Current 15-scene gallery
+
+The Muqaddama scene gallery uses seven original, repository-local SVG illustrations in `public/images/muqaddama/`:
+
+- `classroom.svg` — classroom supplies and chalkboard
+- `home.svg` — living-room furniture
+- `dining.svg` — table setting and meal
+- `produce.svg` — fruit and vegetables
+- `animals.svg` — farm animal and fence
+- `nature.svg` — tree, garden and landscape
+- `transport.svg` — car and street
+
+These illustrations were authored for this project and are not Wikimedia photographs. They are served from the same GitHub Pages origin as the app, so the scene gallery makes no runtime requests to Wikimedia Commons. This also avoids cross-origin image blocking and keeps these visuals available after the app has been cached locally.
+
+The remaining scene cards intentionally retain their emoji illustration until a suitable, verified image is selected. Do not describe the SVG illustrations as photographs.
+
+## Legacy vocabulary-photo credits
+
+The following Commons credits are retained for any existing vocabulary content that still uses these images. Before reusing an image in a new scene, verify that its current source URL loads and keep the author, license, and source link with the asset.
 
 | Lesson use | File / author | License | Source |
 |---|---|---|---|
@@ -33,4 +51,4 @@ The first photo vocabulary set uses Wikimedia Commons thumbnails. Images are loa
 - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-For CC BY and CC BY-SA works, retain attribution and indicate any changes when adapting images. The app currently displays the unmodified Commons image content as remote thumbnails. Keep this table in sync whenever vocabulary images are added, changed, or removed.
+For CC BY and CC BY-SA works, retain attribution and indicate any changes when adapting images. Keep this table in sync whenever vocabulary-photo assets are added, changed, or removed.

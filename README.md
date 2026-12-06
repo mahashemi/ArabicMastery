@@ -6,8 +6,8 @@ A responsive Arabic-learning environment designed to build usable Arabic first, 
 
 **Arabic language first → Arabic-medium grammar → Hawza mastery**
 
-1. Absolute-beginner entry: picture words, tiny spoken sentences, and picture chat without grammar terminology.
-2. Optional Alif Bā literacy and original Qaida-inspired sound-building for learners who need script support.
+1. **Pre-Level 1 — Noorani Qaida:** complete original script-literacy pathway for learners starting from zero; experienced readers may skip it.
+2. **Muqaddama — Everyday Arabic:** picture-led scene vocabulary, tiny spoken sentences, and picture chat without grammar terminology.
 3. Functional beginner Arabic: listening, speaking, reading, and writing.
 4. Connected Arabic: short narratives, descriptions, and explanations.
 5. Arabic as the language of learning: understand classroom instructions and simple explanations.

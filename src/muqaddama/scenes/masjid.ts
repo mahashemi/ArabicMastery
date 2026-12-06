@@ -1,0 +1,11 @@
+import type { ScenePack } from '../types'
+export const scene:ScenePack={title:"Masjid & learning circle",titleUr:"مسجد اور درس گاہ",description:"A place to pray and learn.",descriptionUr:"عبادت اور علم حاصل کرنے کی جگہ۔",emoji:"🕌",words:[
+    {emoji:"🕌",arabic:"مَسْجِدٌ",transliteration:"masjidun",meaning:"a mosque",meaningUr:"مسجد",sentence:"هٰذَا مَسْجِدٌ.",sentenceMeaning:"This is a mosque.",sentenceMeaningUr:"یہ ایک مسجد ہے۔",dual:"مَسْجِدَانِ",plural:"مَسَاجِدُ",gender:"m"},
+    {emoji:"📖",arabic:"مُصْحَفٌ",transliteration:"muṣḥafun",meaning:"a Qur'an copy",meaningUr:"قرآن مجید",sentence:"هٰذَا مُصْحَفٌ.",sentenceMeaning:"This is a Qur'an copy.",sentenceMeaningUr:"یہ ایک مصحف ہے۔",dual:"مُصْحَفَانِ",plural:"مَصَاحِفُ",gender:"m"},
+    {emoji:"🧎",arabic:"سَجَّادَةٌ",transliteration:"sajjādatun",meaning:"a prayer mat",meaningUr:"جائے نماز",sentence:"هٰذِهِ سَجَّادَةٌ.",sentenceMeaning:"This is a prayer mat.",sentenceMeaningUr:"یہ ایک جائے نماز ہے۔",dual:"سَجَّادَتَانِ",plural:"سَجَّادَاتٌ",gender:"f"},
+    {emoji:"👳",arabic:"إِمَامٌ",transliteration:"imāmun",meaning:"an imam",meaningUr:"امام",sentence:"هٰذَا إِمَامٌ.",sentenceMeaning:"This is an imam.",sentenceMeaningUr:"یہ ایک امام ہیں۔",dual:"إِمَامَانِ",plural:"أَئِمَّةٌ",gender:"m"},
+    {emoji:"🗼",arabic:"مِئْذَنَةٌ",transliteration:"miʾdhanatun",meaning:"a minaret",meaningUr:"مینار",sentence:"هٰذِهِ مِئْذَنَةٌ.",sentenceMeaning:"This is a minaret.",sentenceMeaningUr:"یہ ایک مینار ہے۔",dual:"مِئْذَنَتَانِ",plural:"مَآذِنُ",gender:"f"},
+    {emoji:"🕌",arabic:"قُبَّةٌ",transliteration:"qubbatun",meaning:"a dome",meaningUr:"گنبد",sentence:"هٰذِهِ قُبَّةٌ.",sentenceMeaning:"This is a dome.",sentenceMeaningUr:"یہ ایک گنبد ہے۔",dual:"قُبَّتَانِ",plural:"قِبَابٌ",gender:"f"},
+    {emoji:"📚",arabic:"رَحْلٌ",transliteration:"raḥlun",meaning:"a bookstand",meaningUr:"رحل",sentence:"هٰذَا رَحْلٌ.",sentenceMeaning:"This is a bookstand.",sentenceMeaningUr:"یہ ایک رحل ہے۔",dual:"رَحْلَانِ",plural:"رُحُولٌ",gender:"m"},
+    {emoji:"🧎",arabic:"مُصَلٍّ",transliteration:"muṣallin",meaning:"a worshipper",meaningUr:"نمازی",sentence:"هٰذَا مُصَلٍّ.",sentenceMeaning:"This is a worshipper.",sentenceMeaningUr:"یہ ایک نمازی ہے۔",dual:"مُصَلِّيَانِ",plural:"مُصَلُّونَ",gender:"m"}
+]}

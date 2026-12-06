@@ -1,0 +1,11 @@
+import type { ScenePack } from '../types'
+export const scene:ScenePack={title:"Clothes & personal items",titleUr:"لباس اور ذاتی اشیاء",description:"What we wear and carry.",descriptionUr:"جو لباس ہم پہنتے اور چیزیں ساتھ رکھتے ہیں۔",emoji:"👕",words:[
+    {emoji:"👕",arabic:"قَمِيصٌ",transliteration:"qamīṣun",meaning:"a shirt",meaningUr:"قمیص",sentence:"هٰذَا قَمِيصٌ.",sentenceMeaning:"This is a shirt.",sentenceMeaningUr:"یہ ایک قمیص ہے۔",dual:"قَمِيصَانِ",plural:"قُمْصَانٌ",gender:"m"},
+    {emoji:"👗",arabic:"فُسْتَانٌ",transliteration:"fustānun",meaning:"a dress",meaningUr:"لباس",sentence:"هٰذَا فُسْتَانٌ.",sentenceMeaning:"This is a dress.",sentenceMeaningUr:"یہ ایک لباس ہے۔",dual:"فُسْتَانَانِ",plural:"فَسَاتِينُ",gender:"m"},
+    {emoji:"👟",arabic:"حِذَاءٌ",transliteration:"ḥidhāʾun",meaning:"a shoe",meaningUr:"جوتا",sentence:"هٰذَا حِذَاءٌ.",sentenceMeaning:"This is a shoe.",sentenceMeaningUr:"یہ ایک جوتا ہے۔",dual:"حِذَاءَانِ",plural:"أَحْذِيَةٌ",gender:"m"},
+    {emoji:"🧣",arabic:"وِشَاحٌ",transliteration:"wishāḥun",meaning:"a scarf",meaningUr:"اسکارف",sentence:"هٰذَا وِشَاحٌ.",sentenceMeaning:"This is a scarf.",sentenceMeaningUr:"یہ ایک اسکارف ہے۔",dual:"وِشَاحَانِ",plural:"أَوْشِحَةٌ",gender:"m"},
+    {emoji:"👖",arabic:"سِرْوَالٌ",transliteration:"sirwālun",meaning:"trousers",meaningUr:"پتلون",sentence:"هٰذَا سِرْوَالٌ.",sentenceMeaning:"These are trousers.",sentenceMeaningUr:"یہ پتلون ہے۔",dual:"سِرْوَالَانِ",plural:"سَرَاوِيلُ",gender:"m"},
+    {emoji:"🧥",arabic:"مِعْطَفٌ",transliteration:"miʿṭafun",meaning:"a coat",meaningUr:"کوٹ",sentence:"هٰذَا مِعْطَفٌ.",sentenceMeaning:"This is a coat.",sentenceMeaningUr:"یہ ایک کوٹ ہے۔",dual:"مِعْطَفَانِ",plural:"مَعَاطِفُ",gender:"m"},
+    {emoji:"🧦",arabic:"جَوْرَبٌ",transliteration:"jawrabun",meaning:"a sock",meaningUr:"موزہ",sentence:"هٰذَا جَوْرَبٌ.",sentenceMeaning:"This is a sock.",sentenceMeaningUr:"یہ ایک موزہ ہے۔",dual:"جَوْرَبَانِ",plural:"جَوَارِبُ",gender:"m"},
+    {emoji:"🧢",arabic:"قُبَّعَةٌ",transliteration:"qubbaʿatun",meaning:"a hat",meaningUr:"ٹوپی",sentence:"هٰذِهِ قُبَّعَةٌ.",sentenceMeaning:"This is a hat.",sentenceMeaningUr:"یہ ایک ٹوپی ہے۔",dual:"قُبَّعَتَانِ",plural:"قُبَّعَاتٌ",gender:"f"}
+]}
