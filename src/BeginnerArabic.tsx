@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { Apple, ArrowLeft, ArrowRight, BookOpen, Cat, Check, CircleDot, DoorOpen, House, MessageCircle, Pencil, RotateCcw, Sparkles, TreePine, UsersRound, Volume2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
 
-type BeginnerTab = 'speak' | 'letters' | 'sounds' | 'chat'
-type PictureWord = { icon: LucideIcon; arabic: string; latin: string; meaning: string; sentence: string; sentenceMeaning: string; voice: string }
+type BeginnerTab = 'speak' | 'patterns' | 'letters' | 'sounds' | 'chat'
+type PictureWord = { icon: LucideIcon; image?: string; imageAlt?: string; pluralImage?: string; category: string; arabic: string; latin: string; meaning: string; meaningUr: string; sentence: string; sentenceMeaning: string; sentenceMeaningUr: string; voice: string; dual?: string; plural?: string; gender: 'masculine' | 'feminine' }
 
 const pictureWords: PictureWord[] = [
-  { icon: BookOpen, arabic: 'كِتَابٌ', latin: 'kitābun', meaning: 'a book', sentence: 'هٰذَا كِتَابٌ.', sentenceMeaning: 'This is a book.', voice: 'كِتَابٌ' },
-  { icon: Apple, arabic: 'تُفَّاحَةٌ', latin: 'tuffāḥatun', meaning: 'an apple', sentence: 'هٰذِهِ تُفَّاحَةٌ.', sentenceMeaning: 'This is an apple.', voice: 'تُفَّاحَةٌ' },
-  { icon: House, arabic: 'بَيْتٌ', latin: 'baytun', meaning: 'a house', sentence: 'هٰذَا بَيْتٌ.', sentenceMeaning: 'This is a house.', voice: 'بَيْتٌ' },
-  { icon: Pencil, arabic: 'قَلَمٌ', latin: 'qalamun', meaning: 'a pen', sentence: 'هٰذَا قَلَمٌ.', sentenceMeaning: 'This is a pen.', voice: 'قَلَمٌ' },
-  { icon: Cat, arabic: 'قِطَّةٌ', latin: 'qiṭṭatun', meaning: 'a cat', sentence: 'هٰذِهِ قِطَّةٌ.', sentenceMeaning: 'This is a cat.', voice: 'قِطَّةٌ' },
-  { icon: CircleDot, arabic: 'كُرَةٌ', latin: 'kuratun', meaning: 'a ball', sentence: 'هٰذِهِ كُرَةٌ.', sentenceMeaning: 'This is a ball.', voice: 'كُرَةٌ' },
-  { icon: TreePine, arabic: 'شَجَرَةٌ', latin: 'shajaratun', meaning: 'a tree', sentence: 'تِلْكَ شَجَرَةٌ.', sentenceMeaning: 'That is a tree.', voice: 'شَجَرَةٌ' },
-  { icon: DoorOpen, arabic: 'بَابٌ', latin: 'bābun', meaning: 'a door', sentence: 'ذٰلِكَ بَابٌ.', sentenceMeaning: 'That is a door.', voice: 'بَابٌ' },
+  { icon:BookOpen, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Open_book.jpg?width=720', pluralImage:'https://commons.wikimedia.org/wiki/Special:FilePath/Stack_of_books.jpg?width=720', imageAlt:'An open book', category:'Classroom', arabic:'كِتَابٌ', latin:'kitābun', meaning:'a book', meaningUr:'ایک کتاب', sentence:'هٰذَا كِتَابٌ.', sentenceMeaning:'This is a book.', sentenceMeaningUr:'یہ ایک کتاب ہے۔', voice:'كِتَابٌ', dual:'كِتَابَانِ', plural:'كُتُبٌ', gender:'masculine' },
+  { icon:Apple, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Apple.jpg?width=720', pluralImage:'https://commons.wikimedia.org/wiki/Special:FilePath/Apples_fruit.jpg?width=720', imageAlt:'A red apple', category:'Food', arabic:'تُفَّاحَةٌ', latin:'tuffāḥatun', meaning:'an apple', meaningUr:'ایک سیب', sentence:'هٰذِهِ تُفَّاحَةٌ.', sentenceMeaning:'This is an apple.', sentenceMeaningUr:'یہ ایک سیب ہے۔', voice:'تُفَّاحَةٌ', dual:'تُفَّاحَتَانِ', plural:'تُفَّاحَاتٌ', gender:'feminine' },
+  { icon:Pencil, image:'https://commons.wikimedia.org/wiki/Special:FilePath/School_Supplies.jpg?width=720', imageAlt:'School supplies', category:'Classroom', arabic:'قَلَمٌ', latin:'qalamun', meaning:'a pen', meaningUr:'ایک قلم', sentence:'هٰذَا قَلَمٌ.', sentenceMeaning:'This is a pen.', sentenceMeaningUr:'یہ ایک قلم ہے۔', voice:'قَلَمٌ', dual:'قَلَمَانِ', plural:'أَقْلَامٌ', gender:'masculine' },
+  { icon:BookOpen, image:'https://commons.wikimedia.org/wiki/Special:FilePath/A_school_Bag.jpg?width=720', imageAlt:'A school bag on a table', category:'Classroom', arabic:'حَقِيبَةٌ', latin:'ḥaqībatun', meaning:'a bag', meaningUr:'ایک بستہ', sentence:'هٰذِهِ حَقِيبَةٌ.', sentenceMeaning:'This is a bag.', sentenceMeaningUr:'یہ ایک بستہ ہے۔', voice:'حَقِيبَةٌ', dual:'حَقِيبَتَانِ', plural:'حَقَائِبُ', gender:'feminine' },
+  { icon:Cat, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Cat_Photo.jpg?width=720', pluralImage:'https://commons.wikimedia.org/wiki/Special:FilePath/Two_domestic_cats.jpg?width=720', imageAlt:'A black cat', category:'Animals', arabic:'قِطَّةٌ', latin:'qiṭṭatun', meaning:'a cat', meaningUr:'ایک بلی', sentence:'هٰذِهِ قِطَّةٌ.', sentenceMeaning:'This is a cat.', sentenceMeaningUr:'یہ ایک بلی ہے۔', voice:'قِطَّةٌ', dual:'قِطَّتَانِ', plural:'قِطَطٌ', gender:'feminine' },
+  { icon:UsersRound, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Dog_image.jpg?width=720', imageAlt:'A domestic dog', category:'Animals', arabic:'كَلْبٌ', latin:'kalbun', meaning:'a dog', meaningUr:'ایک کتا', sentence:'هٰذَا كَلْبٌ.', sentenceMeaning:'This is a dog.', sentenceMeaningUr:'یہ ایک کتا ہے۔', voice:'كَلْبٌ', dual:'كَلْبَانِ', plural:'كِلَابٌ', gender:'masculine' },
+  { icon:Apple, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Orange_fruit.jpg?width=720', pluralImage:'https://commons.wikimedia.org/wiki/Special:FilePath/Oranges_fruit.jpg?width=720', imageAlt:'A fresh orange', category:'Food', arabic:'بُرْتُقَالَةٌ', latin:'burtuqālatun', meaning:'an orange', meaningUr:'ایک مالٹا', sentence:'هٰذِهِ بُرْتُقَالَةٌ.', sentenceMeaning:'This is an orange.', sentenceMeaningUr:'یہ ایک مالٹا ہے۔', voice:'بُرْتُقَالَةٌ', dual:'بُرْتُقَالَتَانِ', plural:'بُرْتُقَالَاتٌ', gender:'feminine' },
+  { icon:Apple, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Banana.jpg?width=720', imageAlt:'A banana', category:'Food', arabic:'مَوْزَةٌ', latin:'mawzatun', meaning:'a banana', meaningUr:'ایک کیلا', sentence:'هٰذِهِ مَوْزَةٌ.', sentenceMeaning:'This is a banana.', sentenceMeaningUr:'یہ ایک کیلا ہے۔', voice:'مَوْزَةٌ', gender:'feminine' },
+  { icon:House, image:'https://commons.wikimedia.org/wiki/Special:FilePath/Full_view_of_desk.jpg?width=720', imageAlt:'A wooden desk', category:'Home', arabic:'مَكْتَبٌ', latin:'maktabun', meaning:'a desk', meaningUr:'ایک میز', sentence:'هٰذَا مَكْتَبٌ.', sentenceMeaning:'This is a desk.', sentenceMeaningUr:'یہ ایک میز ہے۔', voice:'مَكْتَبٌ', dual:'مَكْتَبَانِ', plural:'مَكَاتِبُ', gender:'masculine' },
 ]
 
 const letters = [
@@ -64,11 +66,12 @@ const chatRounds = [
   { icon:UsersRound, prompt:'مَنْ نَحْنُ؟', meaning:'Who are we?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',true],['هٰذَا كِتَابٌ.','This is a book.',false],['تِلْكَ شَجَرَةٌ.','That is a tree.',false]] },
 ] as const
 
-const tabLabels: { id: BeginnerTab; label: string; detail: string }[] = [
-  { id:'speak', label:'Say your first sentences', detail:'Picture words and tiny sentences' },
-  { id:'chat', label:'Play the picture chat', detail:'Look, listen, and answer' },
-  { id:'letters', label:'Learn Alif Bā', detail:'Letters, sounds, and examples' },
-  { id:'sounds', label:'Build sounds and words', detail:'A Qaida-style sound ladder' },
+const tabLabels: { id: BeginnerTab; label: [string,string]; detail: [string,string] }[] = [
+  { id:'speak', label:['Picture vocabulary','تصویری الفاظ'], detail:['See, hear, and say','دیکھیں، سنیں اور بولیں'] },
+  { id:'patterns', label:['One, two, and many','واحد، تثنیہ اور جمع'], detail:['Singular, dual, plural, male, female','واحد، تثنیہ، جمع، مذکر، مؤنث'] },
+  { id:'chat', label:['Play the picture chat','تصویری گفتگو'], detail:['Look, listen, and answer','دیکھیں، سنیں اور جواب دیں'] },
+  { id:'letters', label:['Learn Alif Bā','الف با سیکھیں'], detail:['Letters, sounds, and examples','حروف، آوازیں اور مثالیں'] },
+  { id:'sounds', label:['Build sounds and words','آوازیں اور الفاظ بنائیں'], detail:['A Qaida-style sound ladder','قاعدہ طرز کی صوتی مشق'] },
 ]
 
 function speakArabic(text: string, setMessage: (value: string) => void) {
@@ -122,7 +125,7 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
     try { return JSON.parse(localStorage.getItem('arabic-zero-beginner-progress') || '[]') as string[] } catch { return [] }
   })
   const [soundStep, setSoundStep] = useState(0)
-  const currentRound = chatRounds[round] || chatRounds[0]
+  const currentRound = chatRounds[round] || chatRounds[0]\n  const visibleWords = categoryFilter==='All' ? pictureWords : pictureWords.filter(word=>word.category===categoryFilter)
   const chatComplete = round >= chatRounds.length
   const markDone = (key: string) => setDone(old => {
     const next = old.includes(key) ? old : [...old, key]
