@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Apple, ArrowLeft, ArrowRight, BookOpen, Cat, Check, CircleDot, DoorOpen, House, MessageCircle, Pencil, RotateCcw, Sparkles, TreePine, UsersRound, Volume2 } from 'lucide-react'
+import { Apple, ArrowLeft, ArrowRight, BookOpen, Cat, Check, CircleDot, House, MessageCircle, Pencil, RotateCcw, Sparkles, TreePine, UsersRound, Volume2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
 
