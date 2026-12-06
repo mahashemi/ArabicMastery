@@ -20,6 +20,9 @@ The first photo vocabulary set uses Wikimedia Commons thumbnails. Images are loa
 | Chair | Wooden Dining Chair.jpg — Wikiediter2029 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Wooden_Dining_Chair.jpg |
 | Tree | Tree image.jpg — Suchitra kumari | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tree_image.jpg |
 | Car | Car Photography.jpg — Al Dorecl Sina | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Car_Photography.jpg |
+| Glass of water / drinking glass | Glass-of-water.jpg — Derek Jensen (Tysto) | Public domain | https://commons.wikimedia.org/wiki/File:Glass-of-water.jpg |
+| Bread loaf | Sourdough Bread Loaf.jpg — Agelaia | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Sourdough_Bread_Loaf.jpg |
+| Fish | Fish (2).jpg — Fitrah 9131 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Fish_(2).jpg |
 
 ## License links
 
