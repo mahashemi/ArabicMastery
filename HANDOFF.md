@@ -1,34 +1,41 @@
-# Current handoff — language-first implementation (27 November 2026)
+# Current handoff — 6 December 2026
 
-**Governing curriculum:** [docs/LANGUAGE_FIRST_CURRICULUM.md](docs/LANGUAGE_FIRST_CURRICULUM.md)
+**Repository:** [mahashemi/SarfMastery](https://github.com/mahashemi/SarfMastery)  
+**Live app:** https://mahashemi.github.io/SarfMastery/  
+**Governing curriculum:** [docs/LANGUAGE_FIRST_CURRICULUM.md](docs/LANGUAGE_FIRST_CURRICULUM.md)  
+**Absolute-beginner design:** [docs/ABSOLUTE_BEGINNER_PATHWAY.md](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
 
-**Current application PR:** [#27 — Build language-first Arabic entry and Week 1](https://github.com/mahashemi/SarfMastery/pull/27)  
-**Dependency:** stacked on [#26 — Adopt language-first Arabic learning pathway](https://github.com/mahashemi/SarfMastery/pull/26). Merge #26 first; #27 targets its branch. Neither PR has been merged and the live app has not changed.
+## Main branch checkpoint
+- PR #28 language-first entry and Week 1 is merged.
+- PR #29 Arabic typography and conversation chat is merged.
+- PR #30 Person 1/Person 2 chat, clearer Week 1 stages, and Weeks 2–4 is merged.
+- Weeks 5–6 were added after those PRs.
+- Latest main validation and GitHub Pages deployment passed on 4 December 2026. Earlier overlapping deploy attempts failed, but the latest deployment succeeded.
+- No open PRs were present when the next implementation started.
 
-## Implemented in PR #27
-- Language-first home page and six-stage pathway.
-- Self-check for Arabic script, listening, speaking, reading, and writing.
-- Optional literacy bridge.
-- Initial Week 1 lesson slice: greetings, introductions, classroom instructions, dialogue comprehension, reading, speaking prompts, and writing.
-- Browser speech fallback only uses an installed Arabic voice and is explicitly described as computer-generated, not verified human audio.
-- Legacy Sarf lesson URLs route to a later-stage grammar preview rather than bypassing the language-first sequence.
-- Pull-request validation workflow.
+## Current implementation branch
+`feat/absolute-beginner-arabic-pathway` — linked to issue #31.
 
-## Validation
-- First validation attempt failed because the repository has no npm lockfile and the workflow incorrectly used npm cache.
-- Workflow corrected to use `npm install`.
-- Second build exposed unused imports/state from the retired dashboard; cleaned up.
-- GitHub Actions run 46038031627 passed TypeScript and Vite production build.
-- A final audio-voice safeguard was committed after that passing run and needs one more CI run.
-- No desktop/tablet/mobile visual QA has been performed yet. Do not claim visual verification or deployment.
+Scope:
+1. Picture-led vocabulary and short chunks such as هٰذَا كِتَابٌ and نَحْنُ طُلَّابٌ, without grammar terminology.
+2. All 28 letters with sound cues, connected shapes, and example words.
+3. Original Qaida-inspired progression: short vowels, long vowels, tanwīn, sukūn, shaddah, and blending.
+4. Picture-based Person 1 / Person 2 chat.
+5. Device/browser Arabic speech using an installed system voice where available.
+6. Calm, numbered, card-based sections with mobile/tablet/desktop styling.
 
-## Remaining priorities
-1. Confirm the latest commit passes CI.
-2. Perform visual QA at desktop, tablet, and mobile widths.
-3. Get Arabic content reviewed by a competent speaker; do not label it verified before review.
-4. Add phrase-level spaced retrieval and distinguish recognition from active recall.
-5. Improve Week 1 with a fuller listening/speaking progression and a real assessment rubric.
-6. Build Weeks 2–4 after Week 1 review.
-7. Later: add a genuine grammar-readiness assessment and rework Sarf drafts into Arabic-first lessons.
+## Important boundaries
+- Script literacy remains optional for learners who already read Arabic.
+- Use fully vowelled Arabic and keep transliteration as temporary support.
+- Browser speech is computer-generated, not verified human audio.
+- Do not copy a commercial Noorani Qaida edition or claim formal completion/certification.
+- Do not introduce formal Sarf/Nahw in the absolute-beginner path.
+- Progress labels must say activities explored, not proficiency mastered.
+- Qualified Arabic review and real-device QA are still required.
 
-The activity counter records sections explored, not language proficiency. The diagnostic is a self-check, not a certified placement test. Keep the user's response concise and report actual validation and deployment status.
+## Next steps
+1. Finish code review and run the fresh PR validation workflow.
+2. Fix any TypeScript/build issues.
+3. Review the Arabic letter forms, vocabulary, tashkīl, and sound examples.
+4. Check the picture chat, speech fallback, RTL/LTR, and responsive layouts.
+5. Squash-merge only after checks pass, then confirm the live Pages deployment.
