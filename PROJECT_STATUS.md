@@ -1,6 +1,7 @@
 # Current release checkpoint — 6 December 2026
 
 ## Active work
+- [ ] PR in progress: dedicated Pre-Level 1 Noorani Qaida stage, 20-unit original syllabus, scene-based Muqaddama architecture, and mobile-first performance/design follow-ups. Trackers: #41 (Qaida), #43 (15-scene vocabulary), #35/#46 (performance).
 - [x] Issue #39 implementation slice merged in PR #42 (6 December 2026). Latest main checkpoint: `ed93bd60b17de8408dfa5c5f8888feea048920b5`.
 - [x] Curriculum architecture drafted: Muqaddama strand, Term 1–3 with 20 lectures each, Term 4 Sarf/Nahw plan.
 - [x] Home course map added; Weeks 1–6 are linked, future lectures clearly marked planned.
