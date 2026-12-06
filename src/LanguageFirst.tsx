@@ -4,6 +4,7 @@ import { muqaddamaFoundations, terms } from './curriculum'
 import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
 const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 const NooraniQaida = lazy(() => import('./NooraniQaida'))
+const MuqaddamaScenes = lazy(() => import('./MuqaddamaScenes'))
 
 type Level = 'comfortable' | 'some' | 'beginner' | ''
 const phrases = [
@@ -698,6 +699,9 @@ function GrammarPreview() {
 }
 
 export default function LanguageFirstApp({route}:{route:string}) {
+ const sceneMatch=route==='#/muqaddama/scenes' || route.startsWith('#/muqaddama/scenes/')
+ const sceneSlug=sceneMatch&&route.includes('/scenes/')?route.slice(route.lastIndexOf('/')+1):null
+ if(sceneMatch) return <Suspense fallback={<main className="language-page" role="status">Loading Muqaddama scenes…</main>}><MuqaddamaScenes initialScene={sceneSlug}/></Suspense>
  const qaidaMatch=route==='#/pre-level-1' || route.startsWith('#/pre-level-1/unit/')
  const qaidaUnit=route.includes('/unit/')?Number(route.slice(route.lastIndexOf('/')+1)):null
  if(qaidaMatch) return <Suspense fallback={<main className="language-page" role="status">Loading Noorani Qaida…</main>}><NooraniQaida initialUnit={qaidaUnit}/></Suspense>
