@@ -273,6 +273,18 @@ Object.assign(urduCopy,{
  'Return to language learning':'زبان سیکھنے کے راستے پر واپس جائیں'
 });
 
+Object.assign(urduCopy,{
+ 'My name is Ali.':'میرا نام علی ہے۔',
+ 'What is your name?':'آپ کا نام کیا ہے؟',
+ 'How are you?':'آپ کیسے ہیں؟',
+ 'Where are you from?':'آپ کہاں سے ہیں؟',
+ 'This is my book.':'یہ میری کتاب ہے۔',
+ 'How is the weather?':'موسم کیسا ہے؟',
+ 'I am reading a book.':'میں کتاب پڑھ رہا ہوں۔',
+ 'I want water.':'مجھے پانی چاہیے۔',
+ 'Where is the mosque?':'مسجد کہاں ہے؟'
+});
+
 function localized(language:UiLanguage,text:string) { return language==='ur' ? (urduCopy[text] || text) : text }
 
 const commands = [
