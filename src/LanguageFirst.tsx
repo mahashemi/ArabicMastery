@@ -1,21 +1,10 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
+import { muqaddamaFoundations, terms } from './curriculum'
 import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
 const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 
 type Level = 'comfortable' | 'some' | 'beginner' | ''
-const stages = [
-  ['00','Arabic script','Optional literacy bridge','Letters, joining, short vowels, and reading fully vowelled words.','Only if needed'],
-  ['01','First conversations','Your starting course','Greetings, introductions, names, and classroom expressions.','Start here'],
-  ['02','My day and my home','Week 2 · connected Arabic','Talk about family, familiar objects, and everyday actions.','Open week'],
-  ['03','Food and shopping','Week 3 · connected Arabic','Make polite requests, express preferences, and shop simply.','Open week'],
-  ['04','Places and directions','Week 4 · connected Arabic','Ask where places are and understand simple directions.','Open week'],
-  ['05','Weather and feelings','Week 5 · connected Arabic','Describe feelings, weather, and simple plans.','Open week'],
-  ['06','Learning in the classroom','Week 6 · connected Arabic','Ask for help, request repetition, and understand instructions.','Open week'],
-  ['07','Learn in Arabic','Build Arabic readiness','Understand lesson instructions, ask questions, and explain familiar ideas simply.','Coming next'],
-  ['08','Grammar in Arabic','النَّحْوُ وَالصَّرْفُ','Study formal grammar through accessible Arabic explanations and examples.','Later'],
-  ['09','Hawza mastery','Traditional texts and analysis','Work with traditional terminology, paradigms, and authentic classical material.','Advanced'],
-] as const
-
 const phrases = [
   ['السَّلَامُ عَلَيْكُمْ','as-salāmu ʿalaykum','Peace be upon you.','A respectful greeting.'],
   ['وَعَلَيْكُمُ السَّلَامُ','wa-ʿalaykumu s-salām','And peace be upon you.','The common reply.'],
@@ -46,17 +35,52 @@ function sayArabic(text:string) {
   synth.speak(utterance)
 }
 
+
+function CourseMap() {
+  const { language } = useUiLanguage()
+  const copy = (value:{en:string;ur:string}) => value[language]
+  return <>
+    <section className="muqaddama-path-card">
+      <div className="muqaddama-path-heading">
+        <div><span className="section-kicker">FOUNDATION · WOVEN THROUGH THE FIRST WEEKS</span><h2>Muqaddama · مُقَدِّمَة</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,'The foundations are revisited across the early lectures: sounds, words, people, number, and useful sentences. This is not a separate grammar course.','یہ بنیادی موضوعات ابتدائی اسباق میں بار بار آئیں گے: آوازیں، الفاظ، لوگ، تعداد اور آسان جملے۔ یہ قواعد کا الگ کورس نہیں ہے۔')}</p></div>
+        <a className="primary-button" href="#/muqaddama">{tr(language,'Open Muqaddama','مقدمہ شروع کریں')} <ChevronRight size={16}/></a>
+      </div>
+      <div className="muqaddama-foundations-grid">{muqaddamaFoundations.map((item,index)=><article key={item.title.en}>
+        <span className="muqaddama-foundation-number">{String(index+1).padStart(2,'0')}</span>
+        <div><strong lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(item.title)}</strong><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(item.detail)}</p></div>
+      </article>)}</div>
+    </section>
+    <section className="term-curriculum-section">
+      <div className="language-section-heading"><span className="section-kicker">THE FOUR-TERM JOURNEY</span><h2>{tr(language,'Three language levels, then grammar','زبان کے تین درجے، پھر قواعد')}</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,'Each level contains 20 planned lectures. Available lessons are linked; future lectures are clearly marked as planned.','ہر درجے میں ۲۰ اسباق رکھے گئے ہیں۔ جو اسباق تیار ہیں ان کے روابط موجود ہیں، باقی منصوبہ بندی میں ہیں۔')}</p></div>
+      <div className="term-curriculum-grid">{terms.map(term=><details className={'term-curriculum-card term-'+term.number} key={term.number} open={term.number===1}>
+        <summary>
+          <span className="term-level-label">{term.level} · {tr(language,'20 lectures','۲۰ اسباق')}</span>
+          <strong lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.title)}</strong>
+          <small lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.summary)}</small>
+          <span className="term-open-hint">{tr(language,'View lecture plan','اسباق دیکھیں')} <ChevronRight size={14}/></span>
+        </summary>
+        <div className="term-curriculum-body"><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.outcome)}</p>
+          <ol className="lecture-plan-list">{term.lectures.map(lecture=><li key={lecture.number} className={lecture.status==='available'?'lecture-available':'lecture-planned'}>
+            <span className="lecture-number">{String(lecture.number).padStart(2,'0')}</span>
+            <span className="lecture-title" lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(lecture.title)}</span>
+            {lecture.route?<a href={lecture.route}>{tr(language,'Open','کھولیں')} <ChevronRight size={13}/></a>:<span className="lecture-status">{tr(language,'Planned','زیرِ منصوبہ')}</span>}
+          </li>)}</ol>
+        </div>
+      </details>)}</div>
+    </section>
+  </>
+}
+
 function Home() {
   const done = localStorage.getItem('arabic-diagnostic-done') === 'yes'
   const weekDone = localStorage.getItem('arabic-week-01-done') === 'yes'
   return <div className="app-shell language-home">
-    <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>Language first · Grammar next</small></span></a><div className="topbar-right"><span className="streak"><Sparkles size={15}/> A little Arabic every day</span><span className="profile-mark"><GraduationCap size={16}/></span></div></header>
+    <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{t("Language first · Grammar next","پہلے زبان · پھر قواعد")}</small></span></a><div className="topbar-right"><LanguageSwitcher/><span className="streak"><Sparkles size={15}/> A little Arabic every day</span><span className="profile-mark"><GraduationCap size={16}/></span></div></header>
     <main className="language-page language-home-page">
       <section className="language-hero"><div className="eyebrow">YOUR JOURNEY INTO ARABIC</div><h1>Learn to use Arabic.<br/><em>Then learn how it works.</em></h1><p>First understand and use the language in real situations. When Arabic explanations become comfortable, we will study grammar in Arabic itself—and later connect it to traditional Hawza texts.</p><div className="language-hero-actions"><a className="primary-button" href={done?'#/week/01':'#/diagnostic'}>{done?'Continue Week 1':'Find my starting point'} <ChevronRight size={16}/></a><span>20–30 minutes a day · progress at your pace</span></div></section>
-      <section className="absolute-beginner-entry"><div><span className="section-kicker">BRAND NEW TO ARABIC?</span><h2>Start with pictures, sounds, and your first words.</h2><p>Meet the alphabet, build sounds like بَ بِ بُ, and learn tiny sentences such as “This is a book” — without studying grammar.</p><div className="beginner-entry-tags"><span>Alif Bā</span><span>Qaida sound steps</span><span>Picture conversations</span></div></div><a className="primary-button" href="#/beginner">Start from zero <ChevronRight size={16}/></a></section>
+      <section className="absolute-beginner-entry"><div><span className="section-kicker">BRAND NEW TO ARABIC?</span><h2>Start with pictures, sounds, and your first words.</h2><p>Meet the alphabet, build sounds like بَ بِ بُ, and learn tiny sentences such as “This is a book” — without studying grammar.</p><div className="beginner-entry-tags"><span>Alif Bā</span><span>Qaida sound steps</span><span>Picture conversations</span></div></div><a className="primary-button" href="#/muqaddama">Start the Muqaddama <ChevronRight size={16}/></a></section>
        <section className="language-principle-grid"><article><Headphones/><strong>Hear and understand</strong><p>Start with meaningful phrases and short conversations.</p></article><article><BookOpen/><strong>Read and notice</strong><p>Meet Arabic in context before memorising grammar labels.</p></article><article><Brain/><strong>Speak and write</strong><p>Use what you learn, retrieve it, and make it your own.</p></article></section>
-      <section className="language-path-section"><div className="language-section-heading"><span className="section-kicker">THE LEARNING PATH</span><h2>From your first words to Arabic-medium study</h2><p>Move forward when you can use the language—not just when a calendar says so.</p></div><div className="language-stage-list">{stages.map((s,i)=><article className={'language-stage '+(i===1?'current':i>2?'future':'')} key={s[0]}><div className="language-stage-number">{s[0]}</div><div className="language-stage-copy"><small>{s[2]}</small><h3>{s[1]}</h3><p>{s[3]}</p></div><div className="language-stage-status">{i===0?<a href="#/literacy">Check <ChevronRight size={14}/></a>:i===1?<a href="#/week/01">{weekDone?'Review Week 1':'Open Week 1'} <ChevronRight size={14}/></a>:i===2?<a href="#/week/02">Open Week 2 <ChevronRight size={14}/></a>:i===3?<a href="#/week/03">Open Week 3 <ChevronRight size={14}/></a>:i===4?<a href="#/week/04">Open Week 4 <ChevronRight size={14}/></a>:i===5?<a href="#/week/05">Open Week 5 <ChevronRight size={14}/></a>:i===6?<a href="#/week/06">Open Week 6 <ChevronRight size={14}/></a>:<span>{s[4]}</span>}</div></article>)}</div></section>
-      <section className="language-start-card"><div><span className="section-kicker">YOUR FIRST WEEK</span><h2>Greetings and classroom Arabic</h2><p>Learn to greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="language-start-meta"><span>4 skill areas</span><span>14 useful phrases</span><span>Short daily practice</span></div></div><a className="primary-button" href="#/week/01">Start Week 1 <ChevronRight size={16}/></a></section>
+      <CourseMap/>      <section className="language-start-card"><div><span className="section-kicker">YOUR FIRST WEEK</span><h2>Greetings and classroom Arabic</h2><p>Learn to greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="language-start-meta"><span>4 skill areas</span><span>14 useful phrases</span><span>Short daily practice</span></div></div><a className="primary-button" href="#/week/01">Start Week 1 <ChevronRight size={16}/></a></section>
       <section className="language-grammar-note"><div className="language-grammar-lock"><GraduationCap/></div><div><strong>Where did the Sarf lessons go?</strong><p>They are being kept for the later grammar stage. We will return to roots, patterns, the fourteen forms, and traditional morphology after you have built enough Arabic to study those subjects in Arabic.</p><a href="#/grammar-preview">See what comes later <ChevronRight size={14}/></a></div></section>
       <footer className="footer"><span>ARABIC LEARNING <b lang="ar">عَرَبِيَّة</b></span><span>Understand · Use · Reflect · Master</span></footer>
     </main>
@@ -80,7 +104,7 @@ function Diagnostic() {
 }
 
 function Shell({children,title}:{children:ReactNode;title:string}) {
- return <div className="app-shell"><header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{title}</small></span></a><a className="back-link" href="#/">← Learning path</a></header>{children}</div>
+ return <div className="app-shell"><header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{title}</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/">← Learning path</a></div></header>{children}</div>
 }
 
 
