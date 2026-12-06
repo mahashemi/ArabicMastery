@@ -12,7 +12,8 @@
 - Weeks 5–6 were added after those PRs.
 - PR #33 — absolute-beginner Arabic pathway — squash-merged on 6 December 2026.
 - Merged commit: `65b4063d9d8e7568fb61708323bf87ede27bf2ac`.
-- TypeScript/Vite validation passed. GitHub Pages build-and-deployment workflow succeeded. The separate custom deploy workflow had a transient post-upload error; the Pages deployment workflow completed successfully.
+- Follow-up content commit added the explicit “those are” chunk أُولَٰئِكَ طُلَّابٌ.
+- Latest TypeScript/Vite validation and both GitHub Pages deployment workflows succeeded on 6 December 2026.
 
 ## Newly merged absolute-beginner pathway
 1. Picture-led vocabulary and short chunks such as هٰذَا كِتَابٌ and نَحْنُ طُلَّابٌ, without grammar terminology.
