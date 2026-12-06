@@ -1,7 +1,7 @@
 # Current release checkpoint — 6 December 2026
 
 ## Active work
-- [ ] Issue #39: four-term bilingual illustrated curriculum. PR #42 is open on feat/four-term-bilingual-illustrated-curriculum.
+- [x] Issue #39 implementation slice merged in PR #42 (6 December 2026), main commit `53ac23de7532cb699afb3487c9ca4b9311668a7e`.
 - [x] Curriculum architecture drafted: Muqaddama strand, Term 1–3 with 20 lectures each, Term 4 Sarf/Nahw plan.
 - [x] Home course map added; Weeks 1–6 are linked, future lectures clearly marked planned.
 - [x] English/Urdu preference persisted and surfaced on Home, Muqaddama, Week 1, Weeks 2–6, chat, self-check, and grammar preview; core explanations translated.
@@ -19,7 +19,8 @@
 - [x] Fresh TypeScript/Vite validation passed on merged commit `65b4063d9d8e7568fb61708323bf87ede27bf2ac`.
 - [x] Latest main TypeScript/Vite validation and both GitHub Pages deployment workflows succeeded on commit `87b1289fbf7e7de557c44405b3607a2ba8275d61` (6 December 2026).
 - [x] Added the explicit plural sentence frame أُولَٰئِكَ طُلَّابٌ — “Those are students.”
-- [ ] Manual visual QA, system-voice device testing, and qualified Arabic-language review remain outstanding.
+- [x] TypeScript/Vite validation and both GitHub Pages deployment workflows passed on the merged commit.
+- [ ] Manual visual QA, system-voice device testing, image-load inspection, and qualified Arabic-language review remain outstanding.
 
 **Current learning direction:** learners can start with spoken picture-led Arabic, optional script literacy, or the existing Week 1 conversation course. Formal Sarf/Nahw stays later, after learners have enough Arabic to understand it.
 
