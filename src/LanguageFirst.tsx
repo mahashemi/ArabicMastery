@@ -381,8 +381,8 @@ function GrammarPreview() {
 }
 
 export default function LanguageFirstApp({route}:{route:string}) {
- if(route==='#/beginner' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/beginner/chat' || route==='#/literacy') {
-  const initialTab = route==='#/beginner/letters' || route==='#/literacy' ? 'letters' : route==='#/beginner/qaida' ? 'sounds' : route==='#/beginner/chat' ? 'chat' : undefined
+ if(route==='#/muqaddama' || route==='#/muqaddama/patterns' || route==='#/muqaddama/chat' || route==='#/muqaddama/letters' || route==='#/muqaddama/sounds' || route==='#/beginner' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/beginner/chat' || route==='#/literacy') {
+  const initialTab = route==='#/muqaddama/patterns' ? 'patterns' : route==='#/muqaddama/letters' || route==='#/beginner/letters' || route==='#/literacy' ? 'letters' : route==='#/muqaddama/sounds' || route==='#/beginner/qaida' ? 'sounds' : route==='#/muqaddama/chat' || route==='#/beginner/chat' ? 'chat' : undefined
   return <Suspense fallback={<main className="language-page" role="status">Loading your beginner lesson…</main>}><BeginnerArabic initialTab={initialTab}/></Suspense>
  }
  if(route==='#/diagnostic') return <Diagnostic/>
