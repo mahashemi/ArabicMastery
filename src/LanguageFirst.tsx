@@ -368,7 +368,9 @@ function Diagnostic() {
 }
 
 function Shell({children,title}:{children:ReactNode;title:string}) {
- return <div className="app-shell"><header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{title}</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/">← Learning path</a></div></header>{children}</div>
+ const {language}=useUiLanguage()
+ const back=tr(language,"← Learning path","← سیکھنے کا راستہ")
+ return <div className="app-shell"><header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{title}</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/">{back}</a></div></header>{children}</div>
 }
 
 
