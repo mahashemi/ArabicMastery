@@ -5,12 +5,15 @@
 **Governing curriculum:** [docs/LANGUAGE_FIRST_CURRICULUM.md](docs/LANGUAGE_FIRST_CURRICULUM.md)  
 **Absolute-beginner design:** [docs/ABSOLUTE_BEGINNER_PATHWAY.md](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
 
-## Current branch work — four-term bilingual curriculum
+## Current branch work — four-term bilingual curriculum (PR #42)
+- PR #42 is the first major implementation slice of issue #39; it remains open pending CI and review.
 - New epic issue #39 tracks the four-term curriculum, bilingual explanations, photo vocabulary, and lesson UX.
 - The current implementation branch defines a Muqaddama strand, three language levels with 20 lectures each, and a proposed Term 4 Sarf/Nahw sequence.
 - Home now has a term/lecture map. Existing Weeks 1–6 are linked as the currently available first six Term 1 lectures; the rest are marked planned.
-- The Muqaddama beginner path now has English/Urdu explanation choice, photo vocabulary, and singular/dual/plural and masculine/feminine discovery cards and chat rounds.
-- Photos are lazy-loaded Commons thumbnails with source/license credits in docs/IMAGE_ATTRIBUTIONS.md.
+- The Muqaddama beginner path now has English/Urdu explanation choice, a first 12-photo vocabulary set, category filters, singular/dual/plural and masculine/feminine discovery cards, and picture chat rounds.
+- Six Muqaddama foundation capsules are embedded in Weeks 1–6 to revisit sounds, people/gender, number, demonstratives, descriptions, and blending.
+- Photos are lazy-loaded Commons thumbnails with source/license credits in docs/IMAGE_ATTRIBUTIONS.md; the learner UI links to those credits.
+- English/Urdu explanations are implemented on Home, Muqaddama, Weeks 1–6, chat, self-check, and the grammar preview. Remaining small UI strings and expanded vocabulary are follow-up work.
 
 ## Main branch checkpoint
 - PR #28 — language-first entry and Week 1 — merged.
