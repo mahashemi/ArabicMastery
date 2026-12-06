@@ -23,7 +23,7 @@ const letters = [
   ['ج','jīm','j','جَمَلٌ','jamalun','camel','جـ ـجـ ـج'],
   ['ح','ḥāʾ','deep h','حُوتٌ','ḥūtun','whale','حـ ـحـ ـح'],
   ['خ','khāʾ','kh','خُبْزٌ','khubzun','bread','خـ ـخـ ـخ'],
-  ['د','dāl','d','دَفْتَرٌ','daft arun','notebook','د ـد'],
+  ['د','dāl','d','دَفْتَرٌ','daftarun','notebook','د ـد'],
   ['ذ','dhāl','th (this)','ذَهَبٌ','dhahabun','gold','ذ ـذ'],
   ['ر','rāʾ','tapped r','رُمَّانٌ','rummānun','pomegranate','ر ـر'],
   ['ز','zāy','z','زَهْرَةٌ','zahratun','flower','ز ـز'],
@@ -51,7 +51,7 @@ const soundSteps = [
   { title: '2. Stretch the vowel', note: 'Alif, yāʾ, and wāw can lengthen the matching vowel sound.', forms: ['بَا','بِي','بُو'], latin: ['bā','bī','bū'], labels: ['long ā','long ī','long ū'] },
   { title: '3. Hear the ending', note: 'Tanwīn adds a light n-sound at the end of a word. Listen to the three forms.', forms: ['بًا','بٍ','بٌ'], latin: ['ban','bin','bun'], labels: ['fatḥatān','kasratān','ḍammatān'] },
   { title: '4. Stop the vowel', note: 'Sukūn means the consonant has no short vowel after it. Join the sounds slowly.', forms: ['أَبْ','بِنْ','بُتْ'], latin: ['ʾab','bin','but'], labels: ['still ending','n ending','t ending'] },
-  { title: '5. Double the consonant', note: 'Shaddah means the consonant is held/doubled. Listen carefully to the middle sound.', forms: ['رَبَّ','مُدَرِّسٌ','قِطَّةٌ'], latin: ['rabba','mudarr isun','qiṭṭatun'], labels: ['Lord','teacher','cat'] },
+  { title: '5. Double the consonant', note: 'Shaddah means the consonant is held/doubled. Listen carefully to the middle sound.', forms: ['رَبَّ','مُدَرِّسٌ','قِطَّةٌ'], latin: ['rabba','mudarrisun','qiṭṭatun'], labels: ['Lord','teacher','cat'] },
   { title: '6. Blend sounds into words', note: 'Read the whole word smoothly, then listen and repeat.', forms: ['بَابٌ','بَيْتٌ','كِتَابٌ'], latin: ['bābun','baytun','kitābun'], labels: ['door','house','book'] },
 ]
 
@@ -61,7 +61,7 @@ const chatRounds = [
   { emoji:'👨‍🎓👩‍🎓', prompt:'مَنْ هٰؤُلَاءِ؟', meaning:'Who are these?', choices:[['هٰؤُلَاءِ طُلَّابٌ.','These are students.',true],['ذٰلِكَ بَابٌ.','That is a door.',false],['هٰذَا قَلَمٌ.','This is a pen.',false]] },
   { emoji:'👨‍👩‍👧‍👦', prompt:'مَنْ هُمْ؟', meaning:'Who are they?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',false],['هُمْ أَصْدِقَاءُ.','They are friends.',true],['هٰذِهِ قِطَّةٌ.','This is a cat.',false]] },
   { emoji:'🧑‍🤝‍🧑', prompt:'مَنْ نَحْنُ؟', meaning:'Who are we?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',true],['هٰذَا كِتَابٌ.','This is a book.',false],['تِلْكَ شَجَرَةٌ.','That is a tree.',false]] },
-]
+] as const
 
 const tabLabels: { id: BeginnerTab; label: string; detail: string }[] = [
   { id:'speak', label:'Say your first sentences', detail:'Picture words and tiny sentences' },
@@ -104,7 +104,7 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
     try { return JSON.parse(localStorage.getItem('arabic-zero-beginner-progress') || '[]') as string[] } catch { return [] }
   })
   const [soundStep, setSoundStep] = useState(0)
-  const currentRound = chatRounds[round]
+  const currentRound = chatRounds[round] || chatRounds[0]
   const chatComplete = round >= chatRounds.length
   const markDone = (key: string) => setDone(old => {
     const next = old.includes(key) ? old : [...old, key]
