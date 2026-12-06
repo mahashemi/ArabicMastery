@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, RotateCcw, Sparkles, Volume2 } from 'lucide-react'
 
 type BeginnerTab = 'speak' | 'letters' | 'sounds' | 'chat'
