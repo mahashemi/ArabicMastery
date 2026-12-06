@@ -75,6 +75,9 @@ const chatRounds: readonly ChatRound[] = [
   ,{ icon:UsersRound, prompt:'مَنْ هٰذِهِ؟', meaning:'Who is this?', choices:[['هٰذِهِ طَالِبَةٌ.','This is a female student.',true],['هٰذَا طَالِبٌ.','This is a male student.',false],['هُمْ أَصْدِقَاءُ.','They are friends.',false]] }
 ] as const
 
+const beginnerUrdu:Record<string,string> = {
+ 'What is this?':'یہ کیا ہے؟','This is a book.':'یہ ایک کتاب ہے۔','This is an apple.':'یہ ایک سیب ہے۔','I am a student.':'میں طالب علم ہوں۔','Who are these?':'یہ کون ہیں؟','These are students.':'یہ طلبہ ہیں۔','That is a door.':'وہ دروازہ ہے۔','This is a pen.':'یہ ایک قلم ہے۔','Who are they?':'وہ کون ہیں؟','We are students.':'ہم طلبہ ہیں۔','They are friends.':'وہ دوست ہیں۔','That is a tree.':'وہ ایک درخت ہے۔','What are these?':'یہ کیا ہیں؟','These are apples.':'یہ سیب ہیں۔','What are these two?':'یہ دو کیا ہیں؟','These are two cats.':'یہ دو بلیاں ہیں۔','This is a cat.':'یہ ایک بلی ہے۔','This is a dog.':'یہ ایک کتا ہے۔','Who is this?':'یہ کون ہے؟','This is a male student.':'یہ ایک طالب علم ہے۔','This is a female student.':'یہ ایک طالبہ ہے۔'
+}
 const tabLabels: { id: BeginnerTab; label: [string,string]; detail: [string,string] }[] = [
   { id:'speak', label:['Picture vocabulary','تصویری الفاظ'], detail:['See, hear, and say','دیکھیں، سنیں اور بولیں'] },
   { id:'patterns', label:['One, two, and many','واحد، تثنیہ اور جمع'], detail:['Singular, dual, plural, male, female','واحد، تثنیہ، جمع، مذکر، مؤنث'] },
@@ -127,6 +130,7 @@ function speakArabic(text: string, setMessage: (value: string) => void) {
 export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: BeginnerTab }) {
   const { language } = useUiLanguage()
   const t = (en:string,ur:string) => tr(language,en,ur)
+  const loc = (text:string) => language==='ur' ? (beginnerUrdu[text]||text) : text
   const [categoryFilter,setCategoryFilter] = useState('All')
   const [tab, setTab] = useState<BeginnerTab>(initialTab)
   const [message, setMessage] = useState('')
@@ -205,7 +209,7 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
       {tab==='chat'&&<section className="beginner-section-card">
         <div className="beginner-section-heading"><span className="beginner-step">02</span><div><span className="section-kicker">PICTURE CHAT · YOUR TURN</span><h2>Can you answer the picture?</h2><p>Person 1 asks a simple question. Look at the picture and answer as Person 2. Listen first, then choose.</p></div></div>
         <div className="picture-chat-shell"><div className="picture-chat-top"><span><MessageCircle size={16}/> PERSON 1 · PARTNER</span><small>{chatComplete?'Finished':'Question '+(round+1)+' of '+chatRounds.length}</small></div>
-          {!chatComplete?<><div className="picture-chat-scene"><span>{currentRound.image?<img src={currentRound.image} alt={currentRound.alt||currentRound.meaning} loading="lazy" decoding="async"/>:<currentRound.icon size={48} strokeWidth={1.45}/>}</span><div><b lang="ar" dir="rtl">{currentRound.prompt}</b><small>{currentRound.meaning}</small><button onClick={()=>say(currentRound.prompt)}><Volume2 size={14}/> Listen to the question</button></div></div><div className="picture-chat-replies"><span>PERSON 2 · YOU — CHOOSE YOUR REPLY</span>{currentRound.choices.map((choice,i)=><button key={i} onClick={()=>chooseReply(choice)}><b lang="ar" dir="rtl">{choice[0]}</b><small>{choice[1]}</small></button>)}</div>{feedback&&<p className="picture-chat-feedback" role="status">{feedback}</p>}</>:<div className="picture-chat-finish"><strong>مُمْتَازٌ! You finished the picture chat.</strong><p>You answered {score} picture questions. Repeat the chat and try to say each answer before choosing it.</p><button className="beginner-complete" onClick={restartChat}><RotateCcw size={15}/> Play again</button></div>}
+          {!chatComplete?<><div className="picture-chat-scene"><span>{currentRound.image?<img src={currentRound.image} alt={currentRound.alt||currentRound.meaning} loading="lazy" decoding="async"/>:<currentRound.icon size={48} strokeWidth={1.45}/>}</span><div><b lang="ar" dir="rtl">{currentRound.prompt}</b><small>{currentRound.meaning}</small><button onClick={()=>say(currentRound.prompt)}><Volume2 size={14}/> Listen to the question</button></div></div><div className="picture-chat-replies"><span>PERSON 2 · YOU — CHOOSE YOUR REPLY</span>{currentRound.choices.map((choice,i)=><button key={i} onClick={()=>chooseReply(choice)}><b lang="ar" dir="rtl">{choice[0]}</b><small lang={language} dir={language==="ur"?"rtl":"ltr"}>{loc(choice[1])}</small></button>)}</div>{feedback&&<p className="picture-chat-feedback" role="status">{feedback}</p>}</>:<div className="picture-chat-finish"><strong>مُمْتَازٌ! You finished the picture chat.</strong><p>You answered {score} picture questions. Repeat the chat and try to say each answer before choosing it.</p><button className="beginner-complete" onClick={restartChat}><RotateCcw size={15}/> Play again</button></div>}
         </div>
         <button className="beginner-complete" onClick={()=>markDone('chat')}><Check size={16}/> {done.includes('chat')?'Area explored':'Mark this area explored'}</button>
       </section>}
