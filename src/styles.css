@@ -943,3 +943,64 @@ html[data-ui-language="ur"] .language-page [dir="rtl"]{direction:rtl;text-align:
 @media(min-width:680px){.qaida-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qaida-example-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.prelevel-entry{grid-template-columns:64px minmax(0,1fr) auto}.prelevel-entry-icon{width:64px;height:64px}.prelevel-entry>.primary-button{grid-column:auto;min-width:170px}.qaida-skip-note{grid-template-columns:24px minmax(0,1fr) auto;align-items:center}.qaida-skip-note a{grid-column:auto}}
 @media(min-width:1020px){.qaida-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qaida-example-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.qaida-hero{grid-template-columns:minmax(0,1fr) 125px}.qaida-hero-mark{font-size:35px}}
 @media(max-width:420px){.qaida-hero{grid-template-columns:minmax(0,1fr) 62px;gap:10px;padding:17px}.qaida-hero-mark{border-radius:14px;font-size:19px}.qaida-hero-copy h1{font-size:25px}.qaida-hero-copy>p{font-size:11px}.qaida-hero-meta{gap:5px}.qaida-hero-meta span{padding:6px 7px;font-size:9px}.qaida-example-grid{gap:7px}.qaida-example{min-height:112px;padding:10px 6px}.qaida-lesson-actions button{flex:1 1 auto}.qaida-lesson-actions .qaida-practised-button{order:3;flex-basis:100%}}
+
+/* Scene-based Muqaddama — small independent learning packs */
+.scene-library-entry{display:flex;align-items:center;gap:12px;margin:18px 0;padding:13px 15px;border:1px solid #e1e9dd;border-radius:15px;background:#f7f9f4;color:#395b43;text-decoration:none}
+.scene-library-entry-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#e9f0e5;font-size:23px}
+.scene-library-entry>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.scene-library-entry strong{font-size:12px}
+.scene-library-entry small{color:#879183;font-size:9px;line-height:1.5}
+.scene-library-entry>svg{margin-left:auto;color:#849581}
+.scenes-page{max-width:1120px;padding-bottom:48px}
+.scenes-breadcrumb{display:flex;align-items:center;gap:7px;margin:7px 0 18px;color:#a0a494;font-size:10px}
+.scenes-breadcrumb a{color:#70816e;text-decoration:none}
+.scenes-hero{padding:clamp(22px,4vw,36px);border:1px solid #e2e9df;border-radius:23px;background:linear-gradient(125deg,#f1f6ee,#fffefa 75%);box-shadow:0 10px 28px rgba(47,76,57,.045)}
+.scenes-hero h1{margin:8px 0 10px;color:#2d4d39;font:500 clamp(27px,4.5vw,39px)/1.2 Georgia,serif}
+.scenes-hero>p{max-width:650px;margin:0;color:#778477;font-size:12px;line-height:1.85}
+.scenes-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.scenes-stats strong{padding:7px 11px;border:1px solid #e5ebe2;border-radius:999px;background:#fffefa;color:#5d765d;font-size:10px}
+.scene-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:19px 0}
+.scene-card{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 15px;gap:10px;align-items:center;min-width:0;min-height:112px;padding:12px;border:1px solid #e6e9e1;border-radius:16px;background:#fffefa;color:#355640;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.scene-card:hover{transform:translateY(-2px);border-color:#c8d8c4;box-shadow:0 8px 20px rgba(47,76,57,.06)}
+.scene-card.explored{background:#f5f8f2;border-color:#dbe7d7}
+.scene-card-visual{display:grid;place-items:center;width:48px;height:52px;border-radius:14px;background:linear-gradient(145deg,#edf3e8,#f8f5e9);font-size:27px}
+.scene-card-copy{display:grid;gap:4px;min-width:0}
+.scene-card-copy>small{color:#9aa18f;font-size:8px;font-weight:800;letter-spacing:.1em}
+.scene-card-copy>strong{color:#395541;font-size:11px;line-height:1.4}
+.scene-card-copy>em{overflow:hidden;color:#8a9285;font-size:9px;font-style:normal;line-height:1.45;text-overflow:ellipsis}
+.scene-card-copy>span{color:#6e886d;font-size:8px;font-weight:750}
+.scene-card>svg{color:#94a08f}
+.scene-library-note{margin:18px 2px;color:#8a9285;font-size:10px;line-height:1.8}
+.scene-back-button{display:inline-flex;align-items:center;gap:7px;margin:8px 0 14px;padding:8px 12px;border:1px solid #e4e9e0;border-radius:10px;background:#fffefa;color:#6b7d69;font-size:10px;cursor:pointer}
+.scene-loading{padding:40px 15px;border:1px solid #e6e9e1;border-radius:16px;background:#fffefa;color:#8b9587;text-align:center;font-size:11px}
+.scene-detail-hero{display:flex;align-items:center;gap:16px;margin:5px 0 18px;padding:20px;border:1px solid #e2e9df;border-radius:19px;background:linear-gradient(120deg,#f1f6ee,#fffefa)}
+.scene-detail-hero>span{display:grid;place-items:center;flex:0 0 66px;height:66px;border-radius:17px;background:#e8f0e4;font-size:37px}
+.scene-detail-hero h1{margin:5px 0;color:#2d4d39;font:500 clamp(23px,4vw,32px)/1.2 Georgia,serif}
+.scene-detail-hero p{margin:0;color:#7a8778;font-size:11px;line-height:1.6}
+.scene-word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scene-word-card{display:flex;flex-direction:column;min-width:0;padding:13px;border:1px solid #e7eae2;border-radius:16px;background:#fffefa;box-shadow:0 5px 16px rgba(47,76,57,.025)}
+.scene-word-top{display:flex;align-items:center;justify-content:space-between}
+.scene-word-top>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#f1f4ec;font-size:22px}
+.scene-word-top>small{color:#a0a494;font-size:8px;font-weight:800;letter-spacing:.08em}
+.scene-word-arabic{margin:9px 0 0;color:#315b47;text-align:center;font:700 clamp(23px,4vw,31px)/1.65 var(--arabic-font),serif}
+.scene-word-translit{color:#8a9486;text-align:center;font-size:9px;direction:ltr}
+.scene-word-meaning{margin:5px 0 9px;color:#526b52;text-align:center;font-size:11px}
+.scene-word-sentence{display:grid;gap:5px;margin-top:auto;padding:10px 8px;border-radius:11px;background:#f7f8f3;text-align:center}
+.scene-word-sentence>b{color:#3e6048;font:700 17px/1.7 var(--arabic-font),serif}
+.scene-word-sentence>span{color:#7b8778;font-size:9px;line-height:1.55}
+.scene-word-sentence>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;justify-self:center;margin-top:3px;padding:6px 9px;border:1px solid #e0e8dd;border-radius:999px;background:#fffefa;color:#57775b;font-size:9px;cursor:pointer}
+.scene-number-forms{margin-top:9px;border-top:1px solid #edf0e9;padding-top:8px}
+.scene-number-forms summary{color:#7d8c78;font-size:9px;cursor:pointer}
+.scene-number-forms>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
+.scene-number-forms>div>span{display:grid;gap:4px;min-width:0;text-align:center}
+.scene-number-forms small{color:#a0a494;font-size:7px}
+.scene-number-forms b{overflow-wrap:anywhere;color:#42634a;font:700 13px/1.7 var(--arabic-font),serif}
+.scene-detail-actions{display:flex;gap:9px;justify-content:space-between;margin:17px 0}
+.scene-detail-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 12px;border:1px solid #e1e9de;border-radius:11px;background:#fffefa;color:#59745a;font-size:10px;font-weight:750;cursor:pointer}
+.scene-detail-actions button:last-child{border:0;background:#365e45;color:white}
+.scene-voice-status{color:#738575;font-size:10px}
+.scenes-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px;padding-top:16px;border-top:1px solid #e8ebe4;color:#92988b;font-size:9px}
+.scenes-footer a{color:#527652;font-weight:750;text-decoration:none}
+@media(min-width:650px){.scene-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-word-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-card{min-height:125px;padding:14px}.scene-card-visual{width:54px;height:58px}}
+@media(min-width:1000px){.scene-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.scene-word-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:390px){.scene-gallery{gap:7px}.scene-card{grid-template-columns:37px minmax(0,1fr) 12px;gap:7px;min-height:103px;padding:9px}.scene-card-visual{width:37px;height:42px;border-radius:11px;font-size:21px}.scene-card-copy>strong{font-size:10px}.scene-card-copy>em{font-size:8px}.scene-word-card{padding:10px}.scene-word-grid{gap:7px}.scene-word-sentence>b{font-size:15px}}
