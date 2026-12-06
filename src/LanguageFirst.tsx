@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
-import BeginnerArabic from './BeginnerArabic'
+const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 
 type Level = 'comfortable' | 'some' | 'beginner' | ''
 const stages = [
@@ -355,18 +355,17 @@ function GrammarPreview() {
 }
 
 export default function LanguageFirstApp({route}:{route:string}) {
- if(route==='#/beginner') return <BeginnerArabic/>
-  if(route==='#/beginner/letters') return <BeginnerArabic initialTab="letters"/>
-  if(route==='#/beginner/qaida') return <BeginnerArabic initialTab="sounds"/>
-  if(route==='#/beginner/chat') return <BeginnerArabic initialTab="chat"/>
-  if(route==='#/diagnostic') return <Diagnostic/>
+ if(route==='#/beginner' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/beginner/chat' || route==='#/literacy') {
+  const initialTab = route==='#/beginner/letters' || route==='#/literacy' ? 'letters' : route==='#/beginner/qaida' ? 'sounds' : route==='#/beginner/chat' ? 'chat' : undefined
+  return <Suspense fallback={<main className="language-page" role="status">Loading your beginner lesson…</main>}><BeginnerArabic initialTab={initialTab}/></Suspense>
+ }
+ if(route==='#/diagnostic') return <Diagnostic/>
  if(route==='#/week/01') return <WeekOne/>
  if(route==='#/week/02') return <ScenarioWeek week={scenarioWeeks['02']}/>
  if(route==='#/week/03') return <ScenarioWeek week={scenarioWeeks['03']}/>
  if(route==='#/week/04') return <ScenarioWeek week={scenarioWeeks['04']}/>
  if(route==='#/week/05') return <ScenarioWeek week={scenarioWeeks['05']}/>
  if(route==='#/week/06') return <ScenarioWeek week={scenarioWeeks['06']}/>
- if(route==='#/literacy') return <BeginnerArabic initialTab="letters"/>
  if(route==='#/grammar-preview') return <GrammarPreview/>
  return <Home/>
 }
