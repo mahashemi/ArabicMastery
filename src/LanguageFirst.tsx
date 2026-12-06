@@ -698,8 +698,9 @@ function GrammarPreview() {
 }
 
 export default function LanguageFirstApp({route}:{route:string}) {
- const qaidaMatch=route.match(/^#\\/pre-level-1(?:\\/unit\\/(\\d{2}))?$/)
- if(qaidaMatch) return <Suspense fallback={<main className="language-page" role="status">Loading Noorani Qaida…</main>}><NooraniQaida initialUnit={qaidaMatch[1]?Number(qaidaMatch[1]):null}/></Suspense>
+ const qaidaMatch=route==='#/pre-level-1' || route.startsWith('#/pre-level-1/unit/')
+ const qaidaUnit=route.includes('/unit/')?Number(route.slice(route.lastIndexOf('/')+1)):null
+ if(qaidaMatch) return <Suspense fallback={<main className="language-page" role="status">Loading Noorani Qaida…</main>}><NooraniQaida initialUnit={qaidaUnit}/></Suspense>
  if(route==='#/muqaddama' || route==='#/muqaddama/patterns' || route==='#/muqaddama/chat' || route==='#/muqaddama/letters' || route==='#/muqaddama/sounds' || route==='#/beginner' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/beginner/chat' || route==='#/literacy') {
   const initialTab = route==='#/muqaddama/patterns' ? 'patterns' : route==='#/muqaddama/letters' || route==='#/beginner/letters' || route==='#/literacy' ? 'letters' : route==='#/muqaddama/sounds' || route==='#/beginner/qaida' ? 'sounds' : route==='#/muqaddama/chat' || route==='#/beginner/chat' ? 'chat' : undefined
   return <Suspense fallback={<main className="language-page" role="status">Loading your beginner lesson…</main>}><BeginnerArabic initialTab={initialTab}/></Suspense>
