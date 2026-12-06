@@ -16,6 +16,12 @@ A responsive Arabic-learning environment designed to build usable Arabic first, 
 
 The governing plan is [Language-First Arabic Curriculum](docs/LANGUAGE_FIRST_CURRICULUM.md). The previous 60-day Sarf-first plan is superseded as the learner entry sequence. The existing 19 Sarf lesson drafts are retained as source material for the later grammar stage; they are not the starting path.
 
+## Four-term course architecture
+
+The Muqaddama foundation strand is woven through the opening weeks. Term 1, Term 2, and Term 3 each contain a 20-lecture language-acquisition plan. Term 4 is reserved for formal Sarf and Nahw after learners can follow simple Arabic explanations. English and Urdu are available as explanation languages; Arabic remains the target language. See [the full four-term curriculum](docs/FOUR_TERM_CURRICULUM.md).
+
+The currently available weekly lessons are linked from the course map; future lectures are marked as planned rather than presented as completed content.
+
 ## Pedagogy
 
 Learn through meaningful language and pattern discovery before formalising grammar. During the language stages, learners use Arabic in context and notice patterns without being forced to memorise advanced terminology or paradigms prematurely. Once they can understand simple Arabic explanations, grammar instruction progressively switches to Arabic. English, Persian, and Urdu remain optional scaffolds.
@@ -27,6 +33,8 @@ The React/TypeScript/Vite app opens on a language-first pathway with a self-chec
 See:
 - [Language-First Curriculum](docs/LANGUAGE_FIRST_CURRICULUM.md)
 - [Absolute-Beginner Pathway](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
+- [Four-Term Curriculum](docs/FOUR_TERM_CURRICULUM.md)
+- [Image Attributions](docs/IMAGE_ATTRIBUTIONS.md)
 - [Project Status](PROJECT_STATUS.md)
 - [Product Specification](docs/PRODUCT_SPEC.md)
 - [Hybrid Learning Plan](docs/HYBRID_LEARNING_PLAN.md)

@@ -755,3 +755,119 @@
 .word-building-strip small{font-size:9px;color:#7e867a}
 .word-building-strip button{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #e1e8df;border-radius:7px;background:#fffefa;color:#5e7865;font-size:9px}
 @media(max-width:480px){.word-building-strip{grid-template-columns:1fr}.word-building-strip>strong{grid-column:auto}.word-building-strip>div{grid-template-columns:1fr auto;justify-items:start}.word-building-strip>div>b{grid-row:span 2;grid-column:2}.word-building-strip>div>button{grid-column:1}}
+
+/* Four-term course map and bilingual learner controls */
+.language-switcher{display:inline-flex;align-items:center}
+.language-switcher select{min-height:36px;padding:7px 30px 7px 11px;border:1px solid #dfe5da;border-radius:9px;background:#fffefa;color:#365246;font-size:12px;font-weight:650;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[lang="ur"]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:1.9}
+.muqaddama-path-card{margin:34px 0 42px;padding:clamp(20px,3vw,34px);border:1px solid #dce5d9;border-radius:20px;background:linear-gradient(135deg,#f3f6ef 0%,#fffefa 75%);box-shadow:0 12px 30px #1c3e2e0a}
+.muqaddama-path-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:1px solid #e1e8de}
+.muqaddama-path-heading h2{margin:8px 0;font:500 clamp(25px,3vw,34px) Georgia,serif;color:#254b3d}
+.muqaddama-path-heading p{max-width:720px;margin:0;color:#6d786e;font-size:13px;line-height:1.8}
+.muqaddama-foundations-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.muqaddama-foundations-grid article{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:15px;background:#fffefa;border:1px solid #e5e9e1;border-radius:13px}
+.muqaddama-foundation-number{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e8efe7;color:#41634e;font:700 11px Georgia,serif}
+.muqaddama-foundations-grid strong{display:block;color:#344d3e;font-size:13px}
+.muqaddama-foundations-grid p{margin:5px 0 0;color:#788076;font-size:11px;line-height:1.7}
+.term-curriculum-section{margin:42px 0}
+.term-curriculum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.term-curriculum-card{overflow:hidden;border:1px solid #e1e6dd;border-radius:16px;background:#fffefa;box-shadow:0 6px 20px #1c3e2e08}
+.term-curriculum-card summary{position:relative;display:grid;gap:7px;padding:20px 22px;cursor:pointer;list-style:none}
+.term-curriculum-card summary::-webkit-details-marker{display:none}
+.term-curriculum-card summary:after{content:"＋";position:absolute;right:20px;top:20px;color:#52735e;font-size:20px}
+.term-curriculum-card[open] summary:after{content:"−"}
+.term-curriculum-card.term-1 summary{background:#f1f5ee}
+.term-curriculum-card.term-2 summary{background:#f5f3eb}
+.term-curriculum-card.term-3 summary{background:#eff3f5}
+.term-curriculum-card.term-4 summary{background:#f3f0f4}
+.term-level-label{font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8c8a77}
+.term-curriculum-card summary strong{max-width:85%;font:500 22px Georgia,serif;color:#2c4b3b}
+.term-curriculum-card summary small{color:#7a8178;font-size:11px;line-height:1.6}
+.term-open-hint{display:flex;align-items:center;gap:5px;margin-top:4px;color:#41634e;font-size:10px;font-weight:750}
+.term-curriculum-body{padding:16px 18px 20px}
+.term-curriculum-body>p{margin:0 0 12px;color:#788076;font-size:11px;line-height:1.7}
+.lecture-plan-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.lecture-plan-list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 9px;border:1px solid #edf0e9;border-radius:9px;background:#fff}
+.lecture-number{color:#9a967f;font:700 10px Georgia,serif}
+.lecture-title{font-size:11px;line-height:1.55;color:#45574b}
+.lecture-plan-list li>a,.lecture-status{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:9px;font-weight:700}
+.lecture-plan-list li>a{color:#3c7455}
+.lecture-status{color:#99998e}
+.lecture-available{border-left:3px solid #6f9a75!important}
+.lecture-planned{opacity:.8}
+.vocabulary-filter-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.vocabulary-filter-row button{padding:8px 13px;border:1px solid #e1e7de;border-radius:999px;background:#fffefa;color:#667267;font-size:11px}
+.vocabulary-filter-row button.active{background:#254b3d;border-color:#254b3d;color:#fff}
+.picture-word-card .picture-art{height:170px;overflow:hidden;background:#f0f2ec;border-radius:12px 12px 0 0}
+.picture-word-card .picture-art img{display:block;width:100%;height:100%;object-fit:cover}
+.picture-word-card .picture-word-content{padding:14px 15px 16px}
+.picture-word-card .picture-word-content>b{display:block;margin:6px 0 2px;font:700 29px/1.6 var(--arabic-font),serif;color:#2f5b47}
+.picture-word-card .picture-word-content>small{display:block;color:#879084;font-size:11px}
+.picture-word-card .picture-meaning{display:block;margin:4px 0 10px;color:#5e6f61;font-size:12px}
+.word-number-forms{margin-top:11px;border-top:1px solid #e8ece5;padding-top:8px}
+.word-number-forms summary{cursor:pointer;color:#55725c;font-size:10px;font-weight:750}
+.word-number-forms>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.word-number-forms>div span{display:grid;gap:3px;padding:7px 9px;border-radius:8px;background:#f3f6f0;color:#788276;font-size:9px}
+.word-number-forms b{font:700 18px/1.5 var(--arabic-font),serif;color:#345a45}
+.number-pattern-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.number-pattern-card{padding:14px;border:1px solid #e1e7de;border-radius:15px;background:#fffefa}
+.number-pattern-images{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.number-pattern-images figure{margin:0;overflow:hidden;border-radius:9px;background:#f0f2ec}
+.number-pattern-images img{display:block;width:100%;height:115px;object-fit:cover}
+.number-pattern-images figcaption{padding:7px;text-align:center;color:#6f7a6d;font-size:10px}
+.number-pattern-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px}
+.number-pattern-forms span{display:grid;gap:4px;padding:8px 4px;text-align:center;border-radius:8px;background:#f3f6f0}
+.number-pattern-forms small{font-size:9px;color:#7e877b}
+.number-pattern-forms b{font:700 17px/1.5 var(--arabic-font),serif;color:#315b47}
+.number-pattern-card>p{margin:8px 0;color:#657367;font-size:11px}
+.number-pattern-card>button{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #e0e8dd;border-radius:8px;background:#fff;color:#41634e;font-size:10px}
+.pattern-agreement-note{margin:20px 0;padding:16px 18px;border-left:3px solid #b39a69;border-radius:9px;background:#f7f4eb}
+.pattern-agreement-note strong{color:#5d553e;font-size:13px}
+.pattern-agreement-note p{margin:6px 0 0;color:#726d5f;font-size:12px;line-height:1.8}
+.gender-pattern-card{display:grid;gap:16px;padding:20px;border:1px solid #e2e8df;border-radius:14px;background:#f7f9f5}
+.gender-pattern-card h3{margin:7px 0;color:#345440;font:500 21px Georgia,serif}
+.gender-pattern-card>div>p{margin:0;color:#788276;font-size:12px;line-height:1.8}
+.gender-pair-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.gender-pair-grid article{display:flex;gap:9px;align-items:flex-start;padding:12px;background:#fff;border:1px solid #e7ece4;border-radius:10px}
+.gender-avatar{width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:#edf2eb;color:#54765f}
+.gender-pair-grid article>div{display:grid;gap:3px;min-width:0}
+.gender-pair-grid small{color:#9a957f;font-size:8px;letter-spacing:.08em}
+.gender-pair-grid b{font:700 19px/1.5 var(--arabic-font),serif;color:#315b47}
+.gender-pair-grid article>div>span{font:700 15px/1.6 var(--arabic-font),serif;color:#52715b}
+.gender-pair-grid p{margin:2px 0 0;color:#7b8478;font-size:10px}
+.picture-chat-scene>span img{display:block;width:112px;height:100px;object-fit:cover;border-radius:12px}
+@media(max-width:850px){.muqaddama-foundations-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gender-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.number-pattern-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.muqaddama-path-heading{align-items:flex-start;flex-direction:column}.muqaddama-path-heading>.primary-button{width:100%;justify-content:center}.muqaddama-foundations-grid,.term-curriculum-grid,.number-pattern-grid{grid-template-columns:1fr}.term-curriculum-card summary{padding:17px}.term-curriculum-card summary:after{right:15px}.lecture-plan-list li{grid-template-columns:26px minmax(0,1fr) auto;gap:6px;padding:8px 6px}.lecture-title{font-size:10px}.picture-word-card .picture-art{height:155px}.gender-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.language-switcher select{min-height:34px;padding:6px 8px;font-size:11px}}
+@media(max-width:380px){.gender-pair-grid{grid-template-columns:1fr}.number-pattern-forms b{font-size:15px}}
+
+.photo-credit-link{display:inline-flex;align-items:center;margin-left:auto;padding:7px 10px;color:#6b7b6c;font-size:10px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:620px){.photo-credit-link{margin-left:0;padding:7px 2px}}
+
+.muqaddama-week-capsule{display:grid;gap:12px;margin:18px 0 24px;padding:17px 19px;border:1px solid #dfe7dc;border-radius:14px;background:linear-gradient(110deg,#f3f7f1,#fffefa)}
+.muqaddama-week-capsule-head{display:flex;gap:12px;align-items:flex-start}
+.capsule-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:#e4ede2;color:#3c654a;font:700 19px var(--arabic-font),serif}
+.muqaddama-week-capsule h3{margin:4px 0 5px;color:#31513d;font:500 18px Georgia,serif}
+.muqaddama-week-capsule p{margin:0;color:#778174;font-size:11px;line-height:1.75}
+.muqaddama-capsule-examples{display:flex;flex-wrap:wrap;gap:7px}
+.muqaddama-capsule-examples button{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e3e9e0;border-radius:9px;background:#fffefa;color:#365b45;font:700 18px/1.6 var(--arabic-font),serif}
+.muqaddama-week-capsule>a{display:inline-flex;align-items:center;gap:5px;justify-self:start;color:#52745a;font-size:10px;font-weight:750;text-decoration:none}
+@media(max-width:480px){.muqaddama-week-capsule{padding:14px}.muqaddama-capsule-examples button{font-size:16px}}
+
+.word-gender-badge{display:inline-flex;align-self:start;margin:0 0 8px;padding:4px 8px;border-radius:999px;background:#f0f3ed;color:#75806f;font-size:9px;font-weight:700}
+
+/* Urdu explanation mode: keep translated headings and section labels RTL */
+html[data-ui-language="ur"] .language-page h1,
+html[data-ui-language="ur"] .language-page h2,
+html[data-ui-language="ur"] .language-page h3,
+html[data-ui-language="ur"] .language-page .section-kicker,
+html[data-ui-language="ur"] .language-hero h1,
+html[data-ui-language="ur"] .language-hero p,
+html[data-ui-language="ur"] .absolute-beginner-entry h2,
+html[data-ui-language="ur"] .absolute-beginner-entry p,
+html[data-ui-language="ur"] .term-curriculum-card summary strong,
+html[data-ui-language="ur"] .muqaddama-path-heading p{direction:rtl;text-align:right}
+html[data-ui-language="ur"] .language-page [lang="en"],
+html[data-ui-language="ur"] .language-page [dir="ltr"]{direction:ltr;text-align:left}
+html[data-ui-language="ur"] .language-page [lang="ar"],
+html[data-ui-language="ur"] .language-page [dir="rtl"]{direction:rtl;text-align:right}

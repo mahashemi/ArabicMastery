@@ -1,5 +1,16 @@
 # Current release checkpoint — 6 December 2026
 
+## Active work
+- [ ] Issue #39: four-term bilingual illustrated curriculum. PR #42 is open on feat/four-term-bilingual-illustrated-curriculum.
+- [x] Curriculum architecture drafted: Muqaddama strand, Term 1–3 with 20 lectures each, Term 4 Sarf/Nahw plan.
+- [x] Home course map added; Weeks 1–6 are linked, future lectures clearly marked planned.
+- [x] English/Urdu preference persisted and surfaced on Home, Muqaddama, Week 1, Weeks 2–6, chat, self-check, and grammar preview; core explanations translated.
+- [x] First 16 photo-backed vocabulary cards, category filters, singular/dual/plural and masculine/feminine discovery, picture chat examples, and image-credit link added.
+- [x] Six Muqaddama foundation capsules now appear across Weeks 1–6.
+- [x] Wikimedia image attribution/licensing document added.
+- [ ] Expand the vocabulary packs toward 50–100 words; complete remaining untranslated interface strings; Arabic teacher review and device/visual QA remain outstanding.
+
+
 - [x] PR #28 — language-first learner pathway and Week 1 — merged.
 - [x] PR #29 — Arabic typography and interactive chat — merged.
 - [x] PR #30 — clearer Person 1/Person 2 chat, numbered Week 1 stages, and Weeks 2–4 — merged.
