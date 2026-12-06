@@ -76,7 +76,7 @@ const chatRounds: readonly ChatRound[] = [
 ] as const
 
 const beginnerUrdu:Record<string,string> = {
- 'What is this?':'یہ کیا ہے؟','This is a book.':'یہ ایک کتاب ہے۔','This is an apple.':'یہ ایک سیب ہے۔','I am a student.':'میں طالب علم ہوں۔','Who are these?':'یہ کون ہیں؟','These are students.':'یہ طلبہ ہیں۔','That is a door.':'وہ دروازہ ہے۔','This is a pen.':'یہ ایک قلم ہے۔','Who are they?':'وہ کون ہیں؟','We are students.':'ہم طلبہ ہیں۔','They are friends.':'وہ دوست ہیں۔','That is a tree.':'وہ ایک درخت ہے۔','What are these?':'یہ کیا ہیں؟','These are apples.':'یہ سیب ہیں۔','What are these two?':'یہ دو کیا ہیں؟','These are two cats.':'یہ دو بلیاں ہیں۔','This is a cat.':'یہ ایک بلی ہے۔','This is a dog.':'یہ ایک کتا ہے۔','Who is this?':'یہ کون ہے؟','This is a male student.':'یہ ایک طالب علم ہے۔','This is a female student.':'یہ ایک طالبہ ہے۔'
+ 'What is this?':'یہ کیا ہے؟','This is a book.':'یہ ایک کتاب ہے۔','This is an apple.':'یہ ایک سیب ہے۔','I am a student.':'میں طالب علم ہوں۔','Who are these?':'یہ کون ہیں؟','These are students.':'یہ طلبہ ہیں۔','That is a door.':'وہ دروازہ ہے۔','This is a pen.':'یہ ایک قلم ہے۔','Who are they?':'وہ کون ہیں؟','We are students.':'ہم طلبہ ہیں۔','They are friends.':'وہ دوست ہیں۔','That is a tree.':'وہ ایک درخت ہے۔','What are these?':'یہ کیا ہیں؟','These are apples.':'یہ سیب ہیں۔','What are these two?':'یہ دو کیا ہیں؟','These are two cats.':'یہ دو بلیاں ہیں۔','This is a cat.':'یہ ایک بلی ہے۔','This is a dog.':'یہ ایک کتا ہے۔','Who is this?':'یہ کون ہے؟','This is a male student.':'یہ ایک طالب علم ہے۔','This is a female student.':'یہ ایک طالبہ ہے۔','Good try. Look at the picture again and listen to the question.':'اچھی کوشش۔ تصویر دوبارہ دیکھیں اور سوال سنیں۔','أَحْسَنْتَ! That reply fits the picture. Say it aloud once more.':'أَحْسَنْتَ! یہ جواب تصویر کے مطابق ہے۔ اسے ایک بار پھر بلند آواز سے بولیں۔','Arabic system speech is not available in this browser.':'اس براؤزر میں عربی کی سسٹم آواز دستیاب نہیں۔','Using your device’s Arabic system voice.':'آپ کے آلے کی عربی سسٹم آواز استعمال ہو رہی ہے۔','Loading your device’s voice list…':'آپ کے آلے کی آوازوں کی فہرست لوڈ ہو رہی ہے…','No Arabic voice was found yet. If pronunciation is unavailable, install an Arabic text-to-speech voice in device settings.':'ابھی عربی آواز نہیں ملی۔ اگر تلفظ کی آواز دستیاب نہ ہو تو آلے کی ترتیبات میں عربی ٹیکسٹ ٹو اسپیچ آواز نصب کریں۔','No Arabic voice was found. Install an Arabic text-to-speech voice in device settings; the browser may use its default voice meanwhile.':'عربی آواز نہیں ملی۔ آلے کی ترتیبات میں عربی ٹیکسٹ ٹو اسپیچ آواز نصب کریں؛ فی الحال براؤزر اپنی طے شدہ آواز استعمال کر سکتا ہے۔'
 }
 const tabLabels: { id: BeginnerTab; label: [string,string]; detail: [string,string] }[] = [
   { id:'speak', label:['Picture vocabulary','تصویری الفاظ'], detail:['See, hear, and say','دیکھیں، سنیں اور بولیں'] },
@@ -151,15 +151,15 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
   })
   const say = (text: string) => speakArabic(text, setMessage)
   const chooseReply = (choice: readonly [string,string,boolean]) => {
-    if (!choice[2]) { setFeedback('Good try. Look at the picture again and listen to the question.'); return }
-    setFeedback('أَحْسَنْتَ! That reply fits the picture. Say it aloud once more.')
+    if (!choice[2]) { setFeedback(t('Good try. Look at the picture again and listen to the question.','اچھی کوشش۔ تصویر دوبارہ دیکھیں اور سوال سنیں۔')); return }
+    setFeedback(t('أَحْسَنْتَ! That reply fits the picture. Say it aloud once more.','أَحْسَنْتَ! یہ جواب تصویر کے مطابق ہے۔ اسے ایک بار پھر بلند آواز سے بولیں۔'))
     setScore(value => value + 1)
     setRound(value => value + 1)
   }
   const restartChat = () => { setRound(0); setScore(0); setFeedback('') }
 
   return <div className="app-shell beginner-app">
-    <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>Start from zero · no grammar required</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/">← Learning path</a></div></header>
+    <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{t("Start from zero · no grammar required","بالکل ابتدا سے · قواعد کے بغیر")}</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/">{t("← Learning path","← سیکھنے کا راستہ")}</a></div></header>
     <main className="language-page beginner-page">
       <div className="eyebrow">{t("MUQADDAMA · THE FOUNDATIONAL LECTURE SERIES","مقدمہ · بنیادی اسباق کا سلسلہ")}</div>
       <h1>{t("Your first steps in Arabic.","عربی میں آپ کے پہلے قدم۔")}</h1>
