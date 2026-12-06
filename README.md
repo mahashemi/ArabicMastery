@@ -27,6 +27,8 @@ The React/TypeScript/Vite app opens on a language-first pathway with a self-chec
 See:
 - [Language-First Curriculum](docs/LANGUAGE_FIRST_CURRICULUM.md)
 - [Absolute-Beginner Pathway](docs/ABSOLUTE_BEGINNER_PATHWAY.md)
+- [Four-Term Curriculum](docs/FOUR_TERM_CURRICULUM.md)
+- [Image Attributions](docs/IMAGE_ATTRIBUTIONS.md)
 - [Project Status](PROJECT_STATUS.md)
 - [Product Specification](docs/PRODUCT_SPEC.md)
 - [Hybrid Learning Plan](docs/HYBRID_LEARNING_PLAN.md)
