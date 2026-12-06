@@ -13,7 +13,7 @@
 - Home now has a term/lecture map. Existing Weeks 1–6 are linked as the currently available first six Term 1 lectures; the rest are marked planned.
 - The Muqaddama beginner path now has English/Urdu explanation choice, a 16 photo-backed vocabulary cards, category filters, singular/dual/plural and masculine/feminine discovery cards, and picture chat rounds.
 - Six Muqaddama foundation capsules are embedded in Weeks 1–6 to revisit sounds, people/gender, number, demonstratives, descriptions, and blending.
-- Epic issue #39 remains open for expansion toward 50–100 words, further lecture implementation, Arabic review, and manual device/accessibility QA.
+- Epic issue #39 remains open. Follow-ups: #43 expands Muqaddama to 50–100 words; #44 implements Term 1 lectures 7–20. Arabic review and manual device/accessibility QA remain outstanding.
 - Photos are lazy-loaded Commons thumbnails with source/license credits in docs/IMAGE_ATTRIBUTIONS.md; the learner UI links to those credits.
 - English/Urdu explanations are implemented on Home, Muqaddama, Weeks 1–6, chat, self-check, and the grammar preview. Remaining small UI strings and expanded vocabulary are follow-up work.
 
