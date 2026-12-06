@@ -131,6 +131,13 @@ Object.assign(urduCopy,{
  'They are being kept for the later grammar stage. We will return to roots, patterns, the fourteen forms, and traditional morphology after you have built enough Arabic to study those subjects in Arabic.':'انہیں بعد کے قواعد کے مرحلے کے لیے محفوظ رکھا گیا ہے۔ جب آپ اتنی عربی سیکھ لیں گے کہ عربی میں قواعد سمجھ سکیں، تب مادّوں، اوزان، چودہ صیغوں اور روایتی صرف کی طرف واپس آئیں گے۔'
 });
 
+Object.assign(urduCopy,{
+ 'My day and my home':'میرا دن اور میرا گھر',
+ 'Food, shopping, and polite requests':'کھانا، خریداری اور مؤدبانہ درخواستیں',
+ 'Places, directions, and meeting people':'جگہیں، راستے اور لوگوں سے ملاقات',
+ 'Weather, feelings, and plans':'موسم، احساسات اور منصوبے',
+ 'In class: ask, understand, and respond':'کلاس میں: پوچھیں، سمجھیں اور جواب دیں'
+});
 function localized(language:UiLanguage,text:string) { return language==='ur' ? (urduCopy[text] || text) : text }
 
 const commands = [
