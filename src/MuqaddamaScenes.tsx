@@ -41,7 +41,6 @@ export default function MuqaddamaScenes({initialScene=null}:{initialScene:string
  },[active])
  const open=(slug:string)=>{setActive(slug);window.location.hash=`#/muqaddama/scenes/${slug}`}
  const markDone=()=>{if(!active)return;setProgress(old=>{const next=old.includes(active)?old:[...old,active];try{localStorage.setItem(progressKey,JSON.stringify(next))}catch{};return next})}
- const sceneTitle=manifest.find(s=>s[0]===active)
  return <div className="app-shell scenes-app">
   <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{t('Muqaddama · Everyday Arabic','مقدمہ · روزمرہ عربی')}</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/muqaddama">{t('← Muqaddama','← مقدمہ')}</a></div></header>
   <main className="language-page scenes-page">
