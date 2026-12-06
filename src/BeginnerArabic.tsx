@@ -1,22 +1,23 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, RotateCcw, Sparkles, Volume2 } from 'lucide-react'
+import { Apple, ArrowLeft, ArrowRight, BookOpen, Cat, Check, CircleDot, DoorOpen, House, MessageCircle, Pencil, RotateCcw, Sparkles, TreePine, UsersRound, Volume2 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 type BeginnerTab = 'speak' | 'letters' | 'sounds' | 'chat'
-type PictureWord = { emoji: string; arabic: string; latin: string; meaning: string; sentence: string; sentenceMeaning: string; voice: string }
+type PictureWord = { icon: LucideIcon; arabic: string; latin: string; meaning: string; sentence: string; sentenceMeaning: string; voice: string }
 
 const pictureWords: PictureWord[] = [
-  { emoji: '📘', arabic: 'كِتَابٌ', latin: 'kitābun', meaning: 'a book', sentence: 'هٰذَا كِتَابٌ.', sentenceMeaning: 'This is a book.', voice: 'كِتَابٌ' },
-  { emoji: '🍎', arabic: 'تُفَّاحَةٌ', latin: 'tuffāḥatun', meaning: 'an apple', sentence: 'هٰذِهِ تُفَّاحَةٌ.', sentenceMeaning: 'This is an apple.', voice: 'تُفَّاحَةٌ' },
-  { emoji: '🏠', arabic: 'بَيْتٌ', latin: 'baytun', meaning: 'a house', sentence: 'هٰذَا بَيْتٌ.', sentenceMeaning: 'This is a house.', voice: 'بَيْتٌ' },
-  { emoji: '✏️', arabic: 'قَلَمٌ', latin: 'qalamun', meaning: 'a pen', sentence: 'هٰذَا قَلَمٌ.', sentenceMeaning: 'This is a pen.', voice: 'قَلَمٌ' },
-  { emoji: '🐈', arabic: 'قِطَّةٌ', latin: 'qiṭṭatun', meaning: 'a cat', sentence: 'هٰذِهِ قِطَّةٌ.', sentenceMeaning: 'This is a cat.', voice: 'قِطَّةٌ' },
-  { emoji: '⚽', arabic: 'كُرَةٌ', latin: 'kuratun', meaning: 'a ball', sentence: 'هٰذِهِ كُرَةٌ.', sentenceMeaning: 'This is a ball.', voice: 'كُرَةٌ' },
-  { emoji: '🌳', arabic: 'شَجَرَةٌ', latin: 'shajaratun', meaning: 'a tree', sentence: 'تِلْكَ شَجَرَةٌ.', sentenceMeaning: 'That is a tree.', voice: 'شَجَرَةٌ' },
-  { emoji: '🚪', arabic: 'بَابٌ', latin: 'bābun', meaning: 'a door', sentence: 'ذٰلِكَ بَابٌ.', sentenceMeaning: 'That is a door.', voice: 'بَابٌ' },
+  { icon: BookOpen, arabic: 'كِتَابٌ', latin: 'kitābun', meaning: 'a book', sentence: 'هٰذَا كِتَابٌ.', sentenceMeaning: 'This is a book.', voice: 'كِتَابٌ' },
+  { icon: Apple, arabic: 'تُفَّاحَةٌ', latin: 'tuffāḥatun', meaning: 'an apple', sentence: 'هٰذِهِ تُفَّاحَةٌ.', sentenceMeaning: 'This is an apple.', voice: 'تُفَّاحَةٌ' },
+  { icon: House, arabic: 'بَيْتٌ', latin: 'baytun', meaning: 'a house', sentence: 'هٰذَا بَيْتٌ.', sentenceMeaning: 'This is a house.', voice: 'بَيْتٌ' },
+  { icon: Pencil, arabic: 'قَلَمٌ', latin: 'qalamun', meaning: 'a pen', sentence: 'هٰذَا قَلَمٌ.', sentenceMeaning: 'This is a pen.', voice: 'قَلَمٌ' },
+  { icon: Cat, arabic: 'قِطَّةٌ', latin: 'qiṭṭatun', meaning: 'a cat', sentence: 'هٰذِهِ قِطَّةٌ.', sentenceMeaning: 'This is a cat.', voice: 'قِطَّةٌ' },
+  { icon: CircleDot, arabic: 'كُرَةٌ', latin: 'kuratun', meaning: 'a ball', sentence: 'هٰذِهِ كُرَةٌ.', sentenceMeaning: 'This is a ball.', voice: 'كُرَةٌ' },
+  { icon: TreePine, arabic: 'شَجَرَةٌ', latin: 'shajaratun', meaning: 'a tree', sentence: 'تِلْكَ شَجَرَةٌ.', sentenceMeaning: 'That is a tree.', voice: 'شَجَرَةٌ' },
+  { icon: DoorOpen, arabic: 'بَابٌ', latin: 'bābun', meaning: 'a door', sentence: 'ذٰلِكَ بَابٌ.', sentenceMeaning: 'That is a door.', voice: 'بَابٌ' },
 ]
 
 const letters = [
-  ['ا','alif','a / ā','أَسَدٌ','asadun','lion','ا ـا'],
+  ['ا','alif','hamza / long ā','أَسَدٌ','asadun','lion','ا ـا'],
   ['ب','bāʾ','b','بَيْتٌ','baytun','house','بـ ـبـ ـب'],
   ['ت','tāʾ','t','تُفَّاحَةٌ','tuffāḥatun','apple','تـ ـتـ ـت'],
   ['ث','thāʾ','th (think)','ثَوْبٌ','thawbun','garment','ثـ ـثـ ـث'],
@@ -51,16 +52,16 @@ const soundSteps = [
   { title: '2. Stretch the vowel', note: 'Alif, yāʾ, and wāw can lengthen the matching vowel sound.', forms: ['بَا','بِي','بُو'], latin: ['bā','bī','bū'], labels: ['long ā','long ī','long ū'] },
   { title: '3. Hear the ending', note: 'Tanwīn adds a light n-sound at the end of a word. Listen to the three forms.', forms: ['بًا','بٍ','بٌ'], latin: ['ban','bin','bun'], labels: ['fatḥatān','kasratān','ḍammatān'] },
   { title: '4. Stop the vowel', note: 'Sukūn means the consonant has no short vowel after it. Join the sounds slowly.', forms: ['أَبْ','بِنْ','بُتْ'], latin: ['ʾab','bin','but'], labels: ['still ending','n ending','t ending'] },
-  { title: '5. Double the consonant', note: 'Shaddah means the consonant is held/doubled. Listen carefully to the middle sound.', forms: ['رَبَّ','مُدَرِّسٌ','قِطَّةٌ'], latin: ['rabba','mudarrisun','qiṭṭatun'], labels: ['Lord','teacher','cat'] },
+  { title: '5. Double the consonant', note: 'Shaddah means the consonant is held/doubled. Listen carefully to the middle sound.', forms: ['رَبُّ','مُدَرِّسٌ','قِطَّةٌ'], latin: ['rabbu','mudarrisun','qiṭṭatun'], labels: ['Lord','teacher','cat'] },
   { title: '6. Blend sounds into words', note: 'Read the whole word smoothly, then listen and repeat.', forms: ['بَابٌ','بَيْتٌ','كِتَابٌ'], latin: ['bābun','baytun','kitābun'], labels: ['door','house','book'] },
 ]
 
 const chatRounds = [
-  { emoji:'📘', prompt:'مَا هٰذَا؟', meaning:'What is this?', choices:[['هٰذَا كِتَابٌ.','This is a book.',true],['هٰذِهِ تُفَّاحَةٌ.','This is an apple.',false],['أَنَا طَالِبٌ.','I am a student.',false]] },
-  { emoji:'🍎', prompt:'مَا هٰذِهِ؟', meaning:'What is this?', choices:[['هٰذَا بَيْتٌ.','This is a house.',false],['هٰذِهِ تُفَّاحَةٌ.','This is an apple.',true],['هُمْ أَصْدِقَاءُ.','They are friends.',false]] },
-  { emoji:'👨‍🎓👩‍🎓', prompt:'مَنْ هٰؤُلَاءِ؟', meaning:'Who are these?', choices:[['هٰؤُلَاءِ طُلَّابٌ.','These are students.',true],['ذٰلِكَ بَابٌ.','That is a door.',false],['هٰذَا قَلَمٌ.','This is a pen.',false]] },
-  { emoji:'👨‍👩‍👧‍👦', prompt:'مَنْ هُمْ؟', meaning:'Who are they?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',false],['هُمْ أَصْدِقَاءُ.','They are friends.',true],['هٰذِهِ قِطَّةٌ.','This is a cat.',false]] },
-  { emoji:'🧑‍🤝‍🧑', prompt:'مَنْ نَحْنُ؟', meaning:'Who are we?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',true],['هٰذَا كِتَابٌ.','This is a book.',false],['تِلْكَ شَجَرَةٌ.','That is a tree.',false]] },
+  { icon:BookOpen, prompt:'مَا هٰذَا؟', meaning:'What is this?', choices:[['هٰذَا كِتَابٌ.','This is a book.',true],['هٰذِهِ تُفَّاحَةٌ.','This is an apple.',false],['أَنَا طَالِبٌ.','I am a student.',false]] },
+  { icon:Apple, prompt:'مَا هٰذِهِ؟', meaning:'What is this?', choices:[['هٰذَا بَيْتٌ.','This is a house.',false],['هٰذِهِ تُفَّاحَةٌ.','This is an apple.',true],['هُمْ أَصْدِقَاءُ.','They are friends.',false]] },
+  { icon:UsersRound, prompt:'مَنْ هٰؤُلَاءِ؟', meaning:'Who are these?', choices:[['هٰؤُلَاءِ طُلَّابٌ.','These are students.',true],['ذٰلِكَ بَابٌ.','That is a door.',false],['هٰذَا قَلَمٌ.','This is a pen.',false]] },
+  { icon:UsersRound, prompt:'مَنْ هُمْ؟', meaning:'Who are they?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',false],['هُمْ أَصْدِقَاءُ.','They are friends.',true],['هٰذِهِ قِطَّةٌ.','This is a cat.',false]] },
+  { icon:UsersRound, prompt:'مَنْ نَحْنُ؟', meaning:'Who are we?', choices:[['نَحْنُ طُلَّابٌ.','We are students.',true],['هٰذَا كِتَابٌ.','This is a book.',false],['تِلْكَ شَجَرَةٌ.','That is a tree.',false]] },
 ] as const
 
 const tabLabels: { id: BeginnerTab; label: string; detail: string }[] = [
@@ -86,12 +87,29 @@ function speakArabic(text: string, setMessage: (value: string) => void) {
     utterance.voice = voice
     utterance.lang = voice.lang
     setMessage('Using your device’s Arabic system voice.')
+    synth.speak(utterance)
   } else if (voices.length === 0) {
-    setMessage('Requesting your device’s Arabic voice. If no sound plays, install an Arabic text-to-speech voice in system settings.')
+    setMessage('Loading your device’s voice list…')
+    let spoken = false
+    const speakOnce = () => {
+      if (spoken) return
+      spoken = true
+      const loadedVoice = synth.getVoices().find(item => item.lang.toLowerCase().startsWith('ar'))
+      if (loadedVoice) {
+        utterance.voice = loadedVoice
+        utterance.lang = loadedVoice.lang
+        setMessage('Using your device’s Arabic system voice.')
+      } else {
+        setMessage('No Arabic voice was found yet. If pronunciation is unavailable, install an Arabic text-to-speech voice in device settings.')
+      }
+      synth.speak(utterance)
+    }
+    synth.addEventListener('voiceschanged', speakOnce, { once: true })
+    window.setTimeout(speakOnce, 700)
   } else {
-    setMessage('No Arabic voice is installed. Add an Arabic text-to-speech voice in device settings, then try again.')
+    setMessage('No Arabic voice was found. Install an Arabic text-to-speech voice in device settings; the browser may use its default voice meanwhile.')
+    synth.speak(utterance)
   }
-  synth.speak(utterance)
 }
 
 export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: BeginnerTab }) {
@@ -139,7 +157,7 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
       {tab==='speak'&&<section className="beginner-section-card">
         <div className="beginner-section-heading"><span className="beginner-step">01</span><div><span className="section-kicker">LOOK · LISTEN · SAY</span><h2>What can you see?</h2><p>Each picture gives you one useful word and one very short sentence. Tap the speaker to hear Arabic spoken by your device.</p></div></div>
         <div className="picture-word-grid">{pictureWords.map((word,i)=><article className="picture-word-card" key={word.arabic}>
-          <div className="picture-art" aria-hidden="true">{word.emoji}</div><div className="picture-word-content"><span className="picture-index">WORD {String(i+1).padStart(2,'0')}</span><b lang="ar" dir="rtl">{word.arabic}</b><small dir="ltr">{word.latin}</small><span className="picture-meaning">{word.meaning}</span>
+          <div className="picture-art" aria-hidden="true"><word.icon size={43} strokeWidth={1.45}/></div><div className="picture-word-content"><span className="picture-index">WORD {String(i+1).padStart(2,'0')}</span><b lang="ar" dir="rtl">{word.arabic}</b><small dir="ltr">{word.latin}</small><span className="picture-meaning">{word.meaning}</span>
             <div className="picture-sentence"><strong lang="ar" dir="rtl">{word.sentence}</strong><span>{word.sentenceMeaning}</span><button type="button" onClick={()=>say(word.sentence)} aria-label={'Hear '+word.sentenceMeaning}><Volume2 size={15}/> Hear sentence</button></div>
           </div>
           <button type="button" className="picture-word-audio" onClick={()=>say(word.voice)} aria-label={'Hear '+word.meaning}><Volume2 size={16}/></button>
@@ -158,14 +176,14 @@ export default function BeginnerArabic({ initialTab = 'speak' }: { initialTab?: 
       {tab==='chat'&&<section className="beginner-section-card">
         <div className="beginner-section-heading"><span className="beginner-step">02</span><div><span className="section-kicker">PICTURE CHAT · YOUR TURN</span><h2>Can you answer the picture?</h2><p>Person 1 asks a simple question. Look at the picture and answer as Person 2. Listen first, then choose.</p></div></div>
         <div className="picture-chat-shell"><div className="picture-chat-top"><span><MessageCircle size={16}/> PERSON 1 · PARTNER</span><small>{chatComplete?'Finished':'Question '+(round+1)+' of '+chatRounds.length}</small></div>
-          {!chatComplete?<><div className="picture-chat-scene"><span>{currentRound.emoji}</span><div><b lang="ar" dir="rtl">{currentRound.prompt}</b><small>{currentRound.meaning}</small><button onClick={()=>say(currentRound.prompt)}><Volume2 size={14}/> Listen to the question</button></div></div><div className="picture-chat-replies"><span>PERSON 2 · YOU — CHOOSE YOUR REPLY</span>{currentRound.choices.map((choice,i)=><button key={i} onClick={()=>chooseReply(choice)}><b lang="ar" dir="rtl">{choice[0]}</b><small>{choice[1]}</small></button>)}</div>{feedback&&<p className="picture-chat-feedback" role="status">{feedback}</p>}</>:<div className="picture-chat-finish"><strong>مُمْتَازٌ! You finished the picture chat.</strong><p>You answered {score} picture questions. Repeat the chat and try to say each answer before choosing it.</p><button className="beginner-complete" onClick={restartChat}><RotateCcw size={15}/> Play again</button></div>}
+          {!chatComplete?<><div className="picture-chat-scene"><span><currentRound.icon size={48} strokeWidth={1.45}/></span><div><b lang="ar" dir="rtl">{currentRound.prompt}</b><small>{currentRound.meaning}</small><button onClick={()=>say(currentRound.prompt)}><Volume2 size={14}/> Listen to the question</button></div></div><div className="picture-chat-replies"><span>PERSON 2 · YOU — CHOOSE YOUR REPLY</span>{currentRound.choices.map((choice,i)=><button key={i} onClick={()=>chooseReply(choice)}><b lang="ar" dir="rtl">{choice[0]}</b><small>{choice[1]}</small></button>)}</div>{feedback&&<p className="picture-chat-feedback" role="status">{feedback}</p>}</>:<div className="picture-chat-finish"><strong>مُمْتَازٌ! You finished the picture chat.</strong><p>You answered {score} picture questions. Repeat the chat and try to say each answer before choosing it.</p><button className="beginner-complete" onClick={restartChat}><RotateCcw size={15}/> Play again</button></div>}
         </div>
         <button className="beginner-complete" onClick={()=>markDone('chat')}><Check size={16}/> {done.includes('chat')?'Area explored':'Mark this area explored'}</button>
       </section>}
 
       {tab==='letters'&&<section className="beginner-section-card">
         <div className="beginner-section-heading"><span className="beginner-step">03</span><div><span className="section-kicker">ALIF · BĀ · TĀ</span><h2>Meet the Arabic letters.</h2><p>Start with the letter, say its sound, then connect it to a familiar word. Some letters join on both sides; others do not.</p></div></div>
-        <div className="alphabet-note"><strong>How to use these cards</strong><p>Look at the large letter. Say its sound. Notice its shape in a word. Tap the speaker to hear the example word. The small row shows how its shape can change when it joins other letters.</p></div>
+        <div className="alphabet-note"><strong>How to use these cards</strong><p>Alif can carry a hamza (أَ) and can lengthen the ā sound; it does not behave like a consonant such as ب. Look at the large letter. Say its sound. Notice its shape in a word. Tap the speaker to hear the example word. The small row shows how its shape can change when it joins other letters.</p></div>
         <div className="alphabet-grid">{letters.map((letter,i)=><article key={letter[0]} className="alphabet-card"><div className="alphabet-card-top"><span>{String(i+1).padStart(2,'0')}</span><small>{letter[1]}</small></div><b lang="ar" dir="rtl">{letter[0]}</b><strong>{letter[2]}</strong><div className="alphabet-shapes" lang="ar" dir="rtl">{letter[6]}</div><div className="alphabet-example"><b lang="ar" dir="rtl">{letter[3]}</b><span dir="ltr">{letter[4]}</span><small>{letter[5]}</small></div><button onClick={()=>say(letter[3])}><Volume2 size={14}/> Hear example</button></article>)}</div>
         <button className="beginner-complete" onClick={()=>markDone('letters')}><Check size={16}/> {done.includes('letters')?'Area explored':'Mark this area explored'}</button>
       </section>}
