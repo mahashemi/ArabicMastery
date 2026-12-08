@@ -93,6 +93,9 @@ def main():
     print(f"Found {len(rows)} scene vocabulary entries.")
     # Carefully curated replacements for obvious mismatches from broad legacy searches.
     overrides={
+        ("body","ʿaynun"): "File:Human-Eye.jpg",
+        ("body","anfun"): "File:Human Nose.JPG",
+        ("body","iṣbaʿun"): "File:Fingers.jpg",
         ("body","yadun"): "File:Human hand.jpg",
         ("body","wajhun"): "File:Human faces.jpg",
         ("classroom","sabbūratun"): "File:Chalkboard at school.jpg",
