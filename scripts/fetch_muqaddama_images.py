@@ -39,7 +39,7 @@ def slug(value):
 def plain(value):
     return re.sub(r"<[^>]+>","",value or "").strip()
 
-def find_photo(term):
+def find_photo(term, strict=False):
     term_tokens=set(re.findall(r"[a-z0-9]+",term.lower()))
     term_tokens-={"a","an","the","of","and"}
     data=api({"action":"query","format":"json","generator":"search","gsrsearch":f"{term} filetype:bitmap","gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
@@ -53,7 +53,7 @@ def find_photo(term):
         description=plain(meta.get("ImageDescription",{}).get("value",""))
         searchable=(title+" "+description).lower()
         matched=term_tokens.intersection(re.findall(r"[a-z0-9]+",searchable))
-        if license_name in ALLOWED and url and matched:
+        if license_name in ALLOWED and url and (term_tokens.issubset(set(re.findall(r'[a-z0-9]+',searchable))) if strict else matched):
             return {"title":title,"url":url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
     return None
 
@@ -79,13 +79,30 @@ def main():
         for transliteration,meaning in re.findall(r'\{emoji:"[^"]*",arabic:"[^"]*",transliteration:"([^"]+)",meaning:"([^"]+)"',text):
             rows.append((source.stem,transliteration,re.sub(r"^(a|an|the)\s+","",meaning.strip(),flags=re.I)))
     print(f"Found {len(rows)} scene vocabulary entries.")
+    # Carefully curated replacements for obvious mismatches from broad legacy searches.
+    overrides={
+        ("body","yadun"): "human hand",
+        ("body","raʾsun"): "human head",
+        ("body","wajhun"): "human face",
+        ("body","fammun"): "human mouth",
+        ("classroom","sabbūratun"): "classroom chalkboard",
+        ("classroom","daftarun"): "open notebook",
+        ("classroom","waraqatun"): "sheet paper",
+        ("bedroom","furshātun"): "hair brush",
+        ("animals","baṭṭatun"): "duck bird",
+        ("dining","bayḍatun"): "chicken egg",
+        ("dining","khubzun"): "bread loaf",
+    }
+    replaced_paths=set()
     for scene,translit,meaning in rows:
         folder=PUBLIC/scene
         folder.mkdir(parents=True,exist_ok=True)
         target=folder/(slug(translit)+".jpg")
-        if target.exists() and target.stat().st_size>4000: continue
+        query=overrides.get((scene,translit))
+        if target.exists() and target.stat().st_size>4000 and not query: continue
+        if query: replaced_paths.add(target.relative_to(ROOT).as_posix())
         try:
-            photo=find_photo(meaning)
+            photo=find_photo(query or meaning,strict=bool(query))
             if not photo:
                 missing.append(f"{scene}/{translit} ({meaning})")
                 print("NO LICENSED IMAGE:",scene,translit,meaning)
@@ -163,6 +180,8 @@ def main():
         scenes_component.write_text(component_text,encoding="utf-8")
 
     existing=ATTRIBUTION.read_text(encoding="utf-8") if ATTRIBUTION.exists() else "# Muqaddama image credits\n"
+    if replaced_paths:
+        existing="\n".join(line for line in existing.splitlines() if not any(line.startswith("| "+path+" |") for path in replaced_paths))+"\n"
     known=set(re.findall(r"^\| ([^|]+) \|",existing,re.M))
     new=[]
     for path,photo in credits:
