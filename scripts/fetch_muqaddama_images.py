@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch licensed, local vocabulary photos for Muqaddama from Wikimedia Commons."""
-import json, re, time, urllib.parse, urllib.request
+import json, re, time, urllib.parse, urllib.request, urllib.error
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -8,16 +8,27 @@ SCENES=ROOT/"src/muqaddama/scenes"
 PUBLIC=ROOT/"public/images/muqaddama/words"
 BEGINNER=ROOT/"src/BeginnerArabic.tsx"
 ATTRIBUTION=PUBLIC/"ATTRIBUTION.md"
-UA="SarfMastery educational image downloader"
+UA="SarfMastery/1.0 (https://github.com/mahashemi/SarfMastery; educational vocabulary image downloader)"
 ALLOWED={"CC0 1.0","CC BY 2.0","CC BY 3.0","CC BY 4.0","CC BY-SA 3.0","CC BY-SA 4.0","Public domain","Public domain mark","PDM"}
 
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA})
-    with urllib.request.urlopen(req,timeout=40) as response:
-        return response.read(),response.headers.get("Content-Type","")
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req,timeout=40) as response:
+                return response.read(),response.headers.get("Content-Type","")
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 5:
+                raise
+            retry_after=exc.headers.get("Retry-After")
+            delay=max(int(retry_after) if retry_after and retry_after.isdigit() else 0, min(60, 10 * (attempt + 1)))
+            print(f"Wikimedia rate limit; waiting {delay}s before retry.")
+            time.sleep(delay)
+    raise RuntimeError("Wikimedia request retries exhausted")
 
 def api(params):
     raw,_=get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params))
+    time.sleep(2.0)  # Respect Wikimedia API etiquette and avoid burst traffic.
     return json.loads(raw)
 
 def slug(value):
@@ -29,14 +40,20 @@ def plain(value):
     return re.sub(r"<[^>]+>","",value or "").strip()
 
 def find_photo(term):
-    data=api({"action":"query","format":"json","generator":"search","gsrsearch":f'filetype:bitmap "{term}"',"gsrnamespace":6,"gsrlimit":15,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
-    for page in data.get("query",{}).get("pages",{}).values():
+    term_tokens=set(re.findall(r"[a-z0-9]+",term.lower()))
+    term_tokens-={"a","an","the","of","and"}
+    data=api({"action":"query","format":"json","generator":"search","gsrsearch":f"{term} filetype:bitmap","gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
+    pages=list(data.get("query",{}).get("pages",{}).values())
+    for page in pages:
         info=(page.get("imageinfo") or [{}])[0]
         meta=info.get("extmetadata",{})
         license_name=plain(meta.get("LicenseShortName",{}).get("value",""))
         url=info.get("thumburl") or info.get("url")
-        if license_name in ALLOWED and url:
-            title=page.get("title","")
+        title=page.get("title","")
+        description=plain(meta.get("ImageDescription",{}).get("value",""))
+        searchable=(title+" "+description).lower()
+        matched=term_tokens.intersection(re.findall(r"[a-z0-9]+",searchable))
+        if license_name in ALLOWED and url and matched:
             return {"title":title,"url":url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
     return None
 
