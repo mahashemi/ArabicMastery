@@ -1,53 +1,163 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Volume2 } from 'lucide-react'
-import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
-import type { ScenePack } from './muqaddama/types'
+#!/usr/bin/env python3
+"""Fetch licensed, local vocabulary photos for Muqaddama from Wikimedia Commons."""
+import json, re, time, urllib.parse, urllib.request, urllib.error
+from pathlib import Path
 
-type Loader=()=>Promise<{scene:ScenePack}>
-const loaders:Record<string,Loader>={
- classroom:()=>import('./muqaddama/scenes/classroom'),home:()=>import('./muqaddama/scenes/home'),kitchen:()=>import('./muqaddama/scenes/kitchen'),bedroom:()=>import('./muqaddama/scenes/bedroom'),family:()=>import('./muqaddama/scenes/family'),masjid:()=>import('./muqaddama/scenes/masjid'),market:()=>import('./muqaddama/scenes/market'),dining:()=>import('./muqaddama/scenes/dining'),produce:()=>import('./muqaddama/scenes/produce'),animals:()=>import('./muqaddama/scenes/animals'),nature:()=>import('./muqaddama/scenes/nature'),body:()=>import('./muqaddama/scenes/body'),clothing:()=>import('./muqaddama/scenes/clothing'),transport:()=>import('./muqaddama/scenes/transport'),public:()=>import('./muqaddama/scenes/public')
-}
-const manifest:Array<[string,string,string,string,string,string,string?]>=[
- ['classroom','Classroom','کلاس روم','🏫','Learning tools and classroom objects','تعلیمی سامان اور کلاس روم کی اشیاء','/SarfMastery/images/muqaddama/classroom.svg'],['home','Home & living room','گھر اور بیٹھک','🏠','Rooms and household objects','گھر کے کمرے اور روزمرہ اشیاء','/SarfMastery/images/muqaddama/home.svg'],['kitchen','Kitchen','باورچی خانہ','🍳','Utensils and appliances','برتن اور باورچی خانے کے آلات'],['bedroom','Bedroom & bathroom','سونے کا کمرہ اور غسل خانہ','🛏️','Personal care and bedroom objects','ذاتی صفائی اور سونے کے کمرے کی اشیاء'],['family','Family & people','خاندان اور لوگ','👨‍👩‍👧','Family members and people','خاندان کے افراد اور لوگ'],['masjid','Masjid & learning circle','مسجد اور درس گاہ','🕌','A place to pray and learn','عبادت اور علم حاصل کرنے کی جگہ'],['market','Market & shop','بازار اور دکان','🛒','People and objects when shopping','خریداری کے وقت لوگ اور اشیاء'],['dining','Food & dining','کھانا اور دسترخوان','🍽️','Meals and everyday food','روزمرہ کھانے اور غذائیں','/SarfMastery/images/muqaddama/dining.svg'],['produce','Fruit & vegetables','پھل اور سبزیاں','🥕','Fresh produce','تازہ پھل اور سبزیاں','/SarfMastery/images/muqaddama/produce.svg'],['animals','Animals & farm','جانور اور کھیت','🐄','Animals around us','ہمارے اردگرد کے جانور','/SarfMastery/images/muqaddama/animals.svg'],['nature','Garden & nature','باغ اور فطرت','🌳','Plants and the natural world','پودے اور قدرتی دنیا','/SarfMastery/images/muqaddama/nature.svg'],['body','Body & health','جسم اور صحت','🫀','Body parts and wellbeing','جسم کے حصے اور صحت'],['clothing','Clothes & personal items','لباس اور ذاتی اشیاء','👕','What we wear and carry','لباس اور ذاتی استعمال کی چیزیں'],['transport','Street & transport','سڑک اور سواری','🚗','Vehicles and roads','گاڑیاں اور سڑکیں','/SarfMastery/images/muqaddama/transport.svg'],['public','Public places','عوامی مقامات','🏥','Places around town','شہر کے مختلف مقامات']
-] as const
-const progressKey='muqaddama-scene-progress-v1'
-const imageSlug=(value:string)=>value.toLowerCase().replace(/ḥ/g,'h').replace(/ṣ/g,'s').replace(/ṭ/g,'t').replace(/ḍ/g,'d').replace(/ẓ/g,'z').replace(/[ʿʾ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'word'
-function readProgress():string[]{try{return JSON.parse(localStorage.getItem(progressKey)||'[]') as string[]}catch{return []}}
-function speak(text:string,language:string,setStatus:(s:string)=>void){
- if(typeof window==='undefined'||!('speechSynthesis'in window)){setStatus(language==='ur'?'اس براؤزر میں آواز دستیاب نہیں۔':'Speech is not available in this browser.');return}
- const synth=window.speechSynthesis
- const play=(voice:SpeechSynthesisVoice)=>{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=.8;u.onstart=()=>setStatus(language==='ur'?'عربی آواز چل رہی ہے۔':'Playing Arabic system voice.');u.onerror=()=>setStatus(language==='ur'?'آواز چل نہیں سکی۔':'The system voice could not play.');synth.speak(u)}
- const voice=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith('ar'))
- if(voice){play(voice);return}
- setStatus(language==='ur'?'عربی آوازوں کی فہرست لوڈ ہو رہی ہے…':'Loading Arabic system voices…')
- synth.addEventListener('voiceschanged',()=>{const v=synth.getVoices().find(x=>x.lang.toLowerCase().startsWith('ar'));if(v)play(v);else setStatus(language==='ur'?'عربی آواز نہیں ملی۔ آلے کی ترتیبات میں عربی آواز نصب کریں۔':'No Arabic voice found. Install one in device settings.')},{once:true})
-}
-export default function MuqaddamaScenes({initialScene=null}:{initialScene:string|null}){
- const {language}=useUiLanguage()
- const t=(en:string,ur:string)=>tr(language,en,ur)
- const [active,setActive]=useState<string|null>(initialScene)
- const [scene,setScene]=useState<ScenePack|null>(null)
- const [loading,setLoading]=useState(false)
- const [progress,setProgress]=useState<string[]>(readProgress)
- const [voiceStatus,setVoiceStatus]=useState('')
- useEffect(()=>{setActive(initialScene)},[initialScene])
- useEffect(()=>{
-  if(!active)return
-  let alive=true
-  setLoading(true);setScene(null)
-  const loader=loaders[active]
-  if(!loader){setLoading(false);return}
-  loader().then(result=>{if(alive)setScene(result.scene)}).catch(()=>{if(alive)setVoiceStatus(t('This scene could not load. Please try again.','یہ منظر لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔'))}).finally(()=>{if(alive)setLoading(false)})
-  return()=>{alive=false}
- },[active])
- const open=(slug:string)=>{setActive(slug);window.location.hash='#/muqaddama/scenes/'+slug}
- const markDone=()=>{if(!active)return;setProgress(old=>{const next=old.includes(active)?old:[...old,active];try{localStorage.setItem(progressKey,JSON.stringify(next))}catch{};return next})}
- return <div className="app-shell scenes-app">
-  <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{t('Muqaddama · Everyday Arabic','مقدمہ · روزمرہ عربی')}</small></span></a><div className="topbar-right"><LanguageSwitcher/><a className="back-link" href="#/muqaddama">{t('← Muqaddama','← مقدمہ')}</a></div></header>
-  <main className="language-page scenes-page">
-   <div className="scenes-breadcrumb"><a href="#/">{t('Learning path','سیکھنے کا راستہ')}</a><ChevronRight size={13}/><span>Muqaddama</span><ChevronRight size={13}/><span>{t('Everyday scenes','روزمرہ کے مناظر')}</span></div>
-   {active===null?<><section className="scenes-hero"><span className="section-kicker">{t('EXPLORE THE WORLD IN ARABIC','دنیا کو عربی میں پہچانیں')}</span><h1>{t('Learn the words around you.','اپنے اردگرد کی چیزوں کے نام سیکھیں۔')}</h1><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{t('Choose a familiar setting. Open one small vocabulary pack, listen to the Arabic, and practise a natural sentence.','اپنی مانوس جگہ منتخب کریں۔ ایک مختصر لفظی سبق کھولیں، عربی سنیں اور آسان جملے کی مشق کریں۔')}</p><div className="scenes-stats"><strong>15 {t('settings','مناظر')}</strong><strong>120 {t('starter words','ابتدائی الفاظ')}</strong><strong>{progress.length}/15 {t('explored','دیکھے گئے')}</strong></div></section><section className="scene-gallery">{manifest.map((item,i)=><button className={progress.includes(item[0])?'scene-card explored':'scene-card'} key={item[0]} onClick={()=>open(item[0])}><span className="scene-card-visual">{item[6]?<img src={item[6]} alt={tr(language,item[1],item[2])} loading="lazy" decoding="async" width="160" height="160"/>:item[3]}</span><span className="scene-card-copy"><small>{t('SCENE','منظر')} {String(i+1).padStart(2,'0')}</small><strong>{tr(language,item[1],item[2])}</strong><em>{tr(language,item[4],item[5])}</em><span>{t('8 starter words','۴ ابتدائی الفاظ')}</span></span>{progress.includes(item[0])?<Check size={17}/>:<ChevronRight size={17}/>}</button>)}</section><p className="scene-library-note" lang={language} dir={language==='ur'?'rtl':'ltr'}>{t('This is the first 120-word scene set. We will expand each setting in reviewed batches toward 150–200 useful words. Arabic forms are learning drafts pending qualified review.','یہ مناظر کے پہلے ۱۲۰ الفاظ ہیں۔ ہر جگہ کے الفاظ مرحلہ وار بڑھا کر ۱۵۰ تا ۲۰۰ مفید الفاظ تک پہنچائیں گے۔ عربی صیغوں کی ماہر استاد سے جانچ ابھی باقی ہے۔')}</p></>:<><button className="scene-back-button" onClick={()=>{setActive(null);window.location.hash='#/muqaddama/scenes'}}><ArrowLeft size={15}/>{t('All 15 settings','تمام ۱۵ مناظر')}</button>{loading||!scene?<div className="scene-loading" role="status">{t('Loading this setting…','یہ منظر لوڈ ہو رہا ہے…')}</div>:<><section className="scene-detail-hero"><span>{scene.emoji}</span><div><span className="section-kicker">{t('EVERYDAY SCENE','روزمرہ کا منظر')}</span><h1>{tr(language,scene.title,scene.titleUr)}</h1><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,scene.description,scene.descriptionUr)}</p></div></section><div className="scene-word-grid">{scene.words.map((word,i)=><article className="scene-word-card" key={word.arabic}><div className="scene-word-top"><span>{word.emoji}</span><small>{t('WORD','لفظ')} {String(i+1).padStart(2,'0')}</small></div><img className="scene-word-photo" src={'/SarfMastery/images/muqaddama/words/'+active+'/'+imageSlug(word.transliteration)+'.jpg'} alt={word.meaning} loading="lazy" decoding="async" width="320" height="220" style={{display:'block',width:'100%',height:148,objectFit:'cover',borderRadius:14,margin:'10px 0'}} onError={(event)=>{event.currentTarget.style.display='none'}}/><b className="scene-word-arabic" lang="ar" dir="rtl">{word.arabic}</b><span className="scene-word-translit">{word.transliteration}</span><strong className="scene-word-meaning" lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,word.meaning,word.meaningUr)}</strong><div className="scene-word-sentence"><b lang="ar" dir="rtl">{word.sentence}</b><span lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,word.sentenceMeaning,word.sentenceMeaningUr)}</span><button onClick={()=>speak(word.sentence,language,setVoiceStatus)}><Volume2 size={14}/>{t('Hear sentence','جملہ سنیں')}</button></div>{(word.dual||word.plural)&&<details className="scene-number-forms"><summary>{t('One · two · many','واحد · تثنیہ · جمع')}</summary><div><span><small>{t('ONE','واحد')}</small><b lang="ar" dir="rtl">{word.arabic}</b></span>{word.dual&&<span><small>{t('TWO','تثنیہ')}</small><b lang="ar" dir="rtl">{word.dual}</b></span>}{word.plural&&<span><small>{t('MANY','جمع')}</small><b lang="ar" dir="rtl">{word.plural}</b></span>}</div></details>}</article>)}</div><div className="scene-detail-actions"><button onClick={markDone}><Check size={15}/>{progress.includes(active)?t('Scene explored','منظر دیکھ لیا'):t('Mark scene explored','منظر مکمل کریں')}</button><button onClick={()=>{const index=manifest.findIndex(s=>s[0]===active);if(index>=0&&index<manifest.length-1)open(manifest[index+1][0]);else{setActive(null);window.location.hash='#/muqaddama/scenes'}}}>{t('Next setting','اگلا منظر')}<ArrowRight size={15}/></button></div></>}{voiceStatus&&<p className="scene-voice-status" role="status">{voiceStatus}</p>}</>}
-   <footer className="scenes-footer"><a href="#/muqaddama">{t('Return to Muqaddama','مقدمہ پر واپس جائیں')}</a><a href="https://github.com/mahashemi/SarfMastery/blob/main/docs/IMAGE_ATTRIBUTIONS.md" target="_blank" rel="noreferrer">{t('Photo credits','تصویروں کے ماخذ')}</a><span>{t('See · Hear · Say · Remember','دیکھیں · سنیں · بولیں · یاد رکھیں')}</span></footer>
-  </main>
- </div>
-}
+ROOT=Path(__file__).resolve().parents[1]
+SCENES=ROOT/"src/muqaddama/scenes"
+PUBLIC=ROOT/"public/images/muqaddama/words"
+BEGINNER=ROOT/"src/BeginnerArabic.tsx"
+ATTRIBUTION=PUBLIC/"ATTRIBUTION.md"
+UA="SarfMastery/1.0 (https://github.com/mahashemi/SarfMastery; educational vocabulary image downloader)"
+ALLOWED={"CC0 1.0","CC BY 2.0","CC BY 3.0","CC BY 4.0","CC BY-SA 3.0","CC BY-SA 4.0","Public domain","Public domain mark","PDM"}
+
+def get(url):
+    req=urllib.request.Request(url,headers={"User-Agent":UA})
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req,timeout=40) as response:
+                return response.read(),response.headers.get("Content-Type","")
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 5:
+                raise
+            retry_after=exc.headers.get("Retry-After")
+            delay=max(int(retry_after) if retry_after and retry_after.isdigit() else 0, min(60, 10 * (attempt + 1)))
+            print(f"Wikimedia rate limit; waiting {delay}s before retry.")
+            time.sleep(delay)
+    raise RuntimeError("Wikimedia request retries exhausted")
+
+def api(params):
+    raw,_=get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params))
+    time.sleep(2.0)  # Respect Wikimedia API etiquette and avoid burst traffic.
+    return json.loads(raw)
+
+def slug(value):
+    value=value.lower()
+    for a,b in (("ḥ","h"),("ṣ","s"),("ṭ","t"),("ḍ","d"),("ẓ","z"),("ʿ",""),("ʾ","")): value=value.replace(a,b)
+    return re.sub(r"[^a-z0-9]+","-",value).strip("-") or "word"
+
+def plain(value):
+    return re.sub(r"<[^>]+>","",value or "").strip()
+
+def find_photo(term):
+    term_tokens=set(re.findall(r"[a-z0-9]+",term.lower()))
+    term_tokens-={"a","an","the","of","and"}
+    data=api({"action":"query","format":"json","generator":"search","gsrsearch":f"{term} filetype:bitmap","gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
+    pages=list(data.get("query",{}).get("pages",{}).values())
+    for page in pages:
+        info=(page.get("imageinfo") or [{}])[0]
+        meta=info.get("extmetadata",{})
+        license_name=plain(meta.get("LicenseShortName",{}).get("value",""))
+        url=info.get("thumburl") or info.get("url")
+        title=page.get("title","")
+        description=plain(meta.get("ImageDescription",{}).get("value",""))
+        searchable=(title+" "+description).lower()
+        matched=term_tokens.intersection(re.findall(r"[a-z0-9]+",searchable))
+        if license_name in ALLOWED and url and matched:
+            return {"title":title,"url":url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
+    return None
+
+def save(photo,target):
+    raw,mime=get(photo["url"])
+    if len(raw)<4000: raise ValueError("image response too small")
+    if raw[:3]==b"\xff\xd8\xff":
+        target.write_bytes(raw)
+    else:
+        from PIL import Image
+        import io
+        image=Image.open(io.BytesIO(raw)).convert("RGB")
+        image.thumbnail((640,640))
+        image.save(target,"JPEG",quality=86,optimize=True)
+
+def main():
+    PUBLIC.mkdir(parents=True,exist_ok=True)
+    credits=[]
+    missing=[]
+    rows=[]
+    for source in sorted(SCENES.glob("*.ts")):
+        text=source.read_text(encoding="utf-8")
+        for transliteration,meaning in re.findall(r'\{emoji:"[^"]*",arabic:"[^"]*",transliteration:"([^"]+)",meaning:"([^"]+)"',text):
+            rows.append((source.stem,transliteration,re.sub(r"^(a|an|the)\s+","",meaning.strip(),flags=re.I)))
+    print(f"Found {len(rows)} scene vocabulary entries.")
+    for scene,translit,meaning in rows:
+        folder=PUBLIC/scene
+        folder.mkdir(parents=True,exist_ok=True)
+        target=folder/(slug(translit)+".jpg")
+        if target.exists() and target.stat().st_size>4000: continue
+        try:
+            photo=find_photo(meaning)
+            if not photo:
+                missing.append(f"{scene}/{translit} ({meaning})")
+                print("NO LICENSED IMAGE:",scene,translit,meaning)
+                continue
+            save(photo,target)
+            credits.append((target.relative_to(ROOT).as_posix(),photo))
+            print("SAVED",target.relative_to(ROOT),photo["title"],photo["license"])
+        except Exception as exc:
+            missing.append(f"{scene}/{translit} ({exc})")
+            print("FAILED:",scene,translit,exc)
+        time.sleep(.15)
+
+    # Move the existing beginner-word and picture-chat Commons photos into the same local library.
+    # Keep the repository image tree easy to browse: scene art is separate from word photos.
+    scene_art=PUBLIC.parent/"scenes"
+    scene_art.mkdir(parents=True,exist_ok=True)
+    for svg in PUBLIC.parent.glob("*.svg"):
+        svg.replace(scene_art/svg.name)
+    source=BEGINNER.read_text(encoding="utf-8")
+    urls=sorted(set(re.findall(r"https://upload\.wikimedia\.org/[^\s'\"]+",source)))
+    beginner_dir=PUBLIC/"beginner"
+    beginner_dir.mkdir(parents=True,exist_ok=True)
+    for url in urls:
+        tail=urllib.parse.unquote(url.rsplit("/",1)[-1])
+        tail=re.sub(r"^(640px-|thumb-)","",tail)
+        filename=slug(re.sub(r"\.(jpg|jpeg|png|webp)$","",tail))+".jpg"
+        target=beginner_dir/filename
+        if not target.exists():
+            # Extract Commons file title from the standard thumb URL and verify license metadata.
+            parts=urllib.parse.urlparse(url).path.split("/")
+            if "thumb" in parts:
+                thumb_index=parts.index("thumb")
+                title=urllib.parse.unquote(parts[-2]).replace("_"," ") if len(parts)>thumb_index+3 else ""
+            else:
+                title=urllib.parse.unquote(parts[-1]).replace("_"," ")
+            if title and not title.startswith("File:"): title="File:"+title
+            photo=None
+            if title:
+                data=api({"action":"query","format":"json","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
+                pages=list(data.get("query",{}).get("pages",{}).values())
+                if pages and pages[0].get("imageinfo"):
+                    info=pages[0]["imageinfo"][0]; meta=info.get("extmetadata",{})
+                    license_name=plain(meta.get("LicenseShortName",{}).get("value",""))
+                    if license_name in ALLOWED:
+                        photo={"title":pages[0].get("title",title),"url":info.get("thumburl") or url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
+            if not photo:
+                print("SKIP UNVERIFIED LEGACY IMAGE:",url)
+                continue
+            save(photo,target)
+            credits.append((target.relative_to(ROOT).as_posix(),photo))
+        source=source.replace(url,"/SarfMastery/images/muqaddama/words/beginner/"+filename)
+    BEGINNER.write_text(source,encoding="utf-8")
+    scenes_component=ROOT/"src/MuqaddamaScenes.tsx"
+    if scenes_component.exists():
+        component_text=scenes_component.read_text(encoding="utf-8")
+        component_text=component_text.replace("/images/muqaddama/classroom.svg","/images/muqaddama/scenes/classroom.svg").replace("/images/muqaddama/home.svg","/images/muqaddama/scenes/home.svg").replace("/images/muqaddama/dining.svg","/images/muqaddama/scenes/dining.svg").replace("/images/muqaddama/produce.svg","/images/muqaddama/scenes/produce.svg").replace("/images/muqaddama/animals.svg","/images/muqaddama/scenes/animals.svg").replace("/images/muqaddama/nature.svg","/images/muqaddama/scenes/nature.svg").replace("/images/muqaddama/transport.svg","/images/muqaddama/scenes/transport.svg")
+        scenes_component.write_text(component_text,encoding="utf-8")
+
+    existing=ATTRIBUTION.read_text(encoding="utf-8") if ATTRIBUTION.exists() else "# Muqaddama image credits\n"
+    known=set(re.findall(r"^\| ([^|]+) \|",existing,re.M))
+    new=[]
+    for path,photo in credits:
+        if path not in known:
+            new.append(f"| {path} | [{photo['title']}]({photo['source']}) | {photo['creator']} | [{photo['license']}]({photo['license_url']}) |")
+    if new:
+        if "## Downloaded vocabulary photographs" not in existing:
+            existing+="\n## Downloaded vocabulary photographs\n\n| Local file | Commons source | Creator | License |\n|---|---|---|---|\n"
+        existing+="\n".join(new)+"\n"
+        ATTRIBUTION.write_text(existing,encoding="utf-8")
+    report=PUBLIC/"DOWNLOAD_REPORT.md"
+    report.write_text("# Image download report\n\n"+f"- Scene vocabulary entries: {len(rows)}\n- Missing or failed: {len(missing)}\n\n"+("\n".join("- "+item for item in missing) if missing else "All scene entries have a local photo.\n"),encoding="utf-8")
+    print(f"Finished. Scene entries: {len(rows)}; missing: {len(missing)}.")
+
+if __name__=="__main__":
+    main()
