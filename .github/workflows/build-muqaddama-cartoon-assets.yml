@@ -1,0 +1,33 @@
+name: Build Muqaddama cartoon assets
+
+on:
+  push:
+    branches:
+      - assets/muqaddama-illustration-manifest
+    paths:
+      - docs/MUQADDAMA_ILLUSTRATION_MANIFEST.json
+      - scripts/fetch_muqaddama_cartoon_assets.py
+      - .github/workflows/build-muqaddama-cartoon-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  download-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and validate the 120 individual PNG illustrations
+        run: python scripts/fetch_muqaddama_cartoon_assets.py
+      - name: Commit generated artwork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/muqaddama/illustrations
+          git diff --cached --quiet || git commit -m "Add colourful Muqaddama word illustrations"
+          git push
