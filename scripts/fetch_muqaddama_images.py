@@ -72,14 +72,22 @@ def find_file(file_title):
 def save(photo,target):
     raw,mime=get(photo["url"])
     if len(raw)<4000: raise ValueError("image response too small")
-    if raw[:3]==b"\xff\xd8\xff":
-        target.write_bytes(raw)
-    else:
-        from PIL import Image
-        import io
-        image=Image.open(io.BytesIO(raw)).convert("RGB")
-        image.thumbnail((640,640))
-        image.save(target,"JPEG",quality=86,optimize=True)
+    from PIL import Image
+    import io
+    image=Image.open(io.BytesIO(raw)).convert("RGB")
+    image.thumbnail((640,640))
+    image.save(target,"JPEG",quality=82,optimize=True)
+
+def optimize_library():
+    from PIL import Image
+    for target in PUBLIC.rglob("*.jpg"):
+        try:
+            with Image.open(target) as source:
+                image=source.convert("RGB")
+                image.thumbnail((640,640))
+                image.save(target,"JPEG",quality=82,optimize=True)
+        except Exception as exc:
+            print("IMAGE OPTIMIZATION FAILED:",target.relative_to(ROOT),exc)
 
 def main():
     PUBLIC.mkdir(parents=True,exist_ok=True)
@@ -205,6 +213,7 @@ def main():
             existing+="\n## Downloaded vocabulary photographs\n\n| Local file | Commons source | Creator | License |\n|---|---|---|---|\n"
         existing+="\n".join(new)+"\n"
         ATTRIBUTION.write_text(existing,encoding="utf-8")
+    optimize_library()
     report=PUBLIC/"DOWNLOAD_REPORT.md"
     report.write_text("# Image download report\n\n"+f"- Scene vocabulary entries: {len(rows)}\n- Missing or failed: {len(missing)}\n\n"+("\n".join("- "+item for item in missing) if missing else "All scene entries have a local photo.\n"),encoding="utf-8")
     print(f"Finished. Scene entries: {len(rows)}; missing: {len(missing)}.")
