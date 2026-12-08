@@ -9,7 +9,7 @@ PUBLIC=ROOT/"public/images/muqaddama/words"
 BEGINNER=ROOT/"src/BeginnerArabic.tsx"
 ATTRIBUTION=PUBLIC/"ATTRIBUTION.md"
 UA="SarfMastery/1.0 (https://github.com/mahashemi/SarfMastery; educational vocabulary image downloader)"
-ALLOWED={"CC0 1.0","CC BY 2.0","CC BY 3.0","CC BY 4.0","CC BY-SA 3.0","CC BY-SA 4.0","Public domain","Public domain mark","PDM"}
+ALLOWED={"CC0","CC0 1.0 Universal","CC0 1.0","CC BY 2.0","CC BY 3.0","CC BY 4.0","CC BY-SA 3.0","CC BY-SA 4.0","Public domain","Public domain mark","PDM"}
 
 def get(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA})
@@ -113,7 +113,6 @@ def main():
         target=folder/(slug(translit)+".jpg")
         query=overrides.get((scene,translit))
         if target.exists() and target.stat().st_size>4000 and not query: continue
-        if query: replaced_paths.add(target.relative_to(ROOT).as_posix())
         try:
             photo=find_file(query) if query else find_photo(meaning)
             if not photo:
@@ -122,6 +121,7 @@ def main():
                 continue
             save(photo,target)
             credits.append((target.relative_to(ROOT).as_posix(),photo))
+            if query: replaced_paths.add(target.relative_to(ROOT).as_posix())
             print("SAVED",target.relative_to(ROOT),photo["title"],photo["license"])
         except Exception as exc:
             missing.append(f"{scene}/{translit} ({exc})")
