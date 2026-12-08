@@ -137,6 +137,24 @@ def main():
             save(photo,target)
             credits.append((target.relative_to(ROOT).as_posix(),photo))
         source=source.replace(url,"/SarfMastery/images/muqaddama/words/beginner/"+filename)
+    # Fill three legacy examples whose old Commons files did not have an approved reusable license.
+    replacements=[
+        ("apples fruit","apples-many.jpg"),
+        ("pen school supplies","pen-school-supplies.jpg"),
+        ("car vehicle","car.jpg"),
+    ]
+    for query,filename in replacements:
+        target=beginner_dir/filename
+        if not target.exists():
+            photo=find_photo(query)
+            if photo:
+                save(photo,target)
+                credits.append((target.relative_to(ROOT).as_posix(),photo))
+            else:
+                missing.append(f"beginner/{filename} ({query})")
+    source=source.replace("https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Apples_fruit.jpg/640px-Apples_fruit.jpg","/SarfMastery/images/muqaddama/words/beginner/apples-many.jpg")
+    source=source.replace("https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/School_Supplies.jpg/640px-School_Supplies.jpg","/SarfMastery/images/muqaddama/words/beginner/pen-school-supplies.jpg")
+    source=source.replace("https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Car_Photography.jpg/640px-Car_Photography.jpg","/SarfMastery/images/muqaddama/words/beginner/car.jpg")
     BEGINNER.write_text(source,encoding="utf-8")
     scenes_component=ROOT/"src/MuqaddamaScenes.tsx"
     if scenes_component.exists():
