@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { LanguageSwitcher, tr, useUiLanguage, type UiLanguage } from './i18n'
-import { muqaddamaFoundations, terms } from './curriculum'
+import { terms } from './curriculum'
 import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
 const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 const NooraniQaida = lazy(() => import('./NooraniQaida'))
