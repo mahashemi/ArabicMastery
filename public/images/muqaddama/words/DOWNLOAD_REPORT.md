@@ -1,6 +1,6 @@
 # Image download report
 
 - Scene vocabulary entries: 120
-- Missing or failed: 0
+- Missing or failed: 1
 
-All scene entries have a local photo.
+- animals/baṭṭatun (duck)
