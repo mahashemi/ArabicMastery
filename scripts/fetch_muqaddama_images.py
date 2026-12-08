@@ -96,7 +96,7 @@ def main():
         ("body","ʿaynun"): "File:Human-Eye.jpg",
         ("body","anfun"): "File:Human Nose.JPG",
         ("body","iṣbaʿun"): "File:Fingers.jpg",
-        ("body","yadun"): "File:Human hand.jpg",
+        ("body","yadun"): "File:Human Palm.jpg",
         ("body","wajhun"): "File:Human faces.jpg",
         ("classroom","sabbūratun"): "File:Chalkboard at school.jpg",
         ("classroom","daftarun"): "File:Person writing in a notebook while sitting at a desk.jpg",
@@ -104,7 +104,7 @@ def main():
         ("bedroom","furshātun"): "File:Hair brush.jpg",
         ("animals","baṭṭatun"): "File:Bird, Duck.jpg",
         ("dining","bayḍatun"): "File:6-Pack-Chicken-Eggs.jpg",
-        ("dining","khubzun"): "File:Loaf Of Bread.jpg",
+        ("dining","khubzun"): "File:Loaf of bread.jpg",
     }
     replaced_paths=set()
     for scene,translit,meaning in rows:
