@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Fetch licensed, local vocabulary photos for Muqaddama from Wikimedia Commons."""
+import json, re, time, urllib.parse, urllib.request
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+SCENES=ROOT/"src/muqaddama/scenes"
+PUBLIC=ROOT/"public/images/muqaddama/words"
+BEGINNER=ROOT/"src/BeginnerArabic.tsx"
+ATTRIBUTION=PUBLIC/"ATTRIBUTION.md"
+UA="SarfMastery educational image downloader"
+ALLOWED={"CC0 1.0","CC BY 2.0","CC BY 3.0","CC BY 4.0","CC BY-SA 3.0","CC BY-SA 4.0","Public domain","Public domain mark","PDM"}
+
+def get(url):
+    req=urllib.request.Request(url,headers={"User-Agent":UA})
+    with urllib.request.urlopen(req,timeout=40) as response:
+        return response.read(),response.headers.get("Content-Type","")
+
+def api(params):
+    raw,_=get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params))
+    return json.loads(raw)
+
+def slug(value):
+    value=value.lower()
+    for a,b in (("ḥ","h"),("ṣ","s"),("ṭ","t"),("ḍ","d"),("ẓ","z"),("ʿ",""),("ʾ","")): value=value.replace(a,b)
+    return re.sub(r"[^a-z0-9]+","-",value).strip("-") or "word"
+
+def plain(value):
+    return re.sub(r"<[^>]+>","",value or "").strip()
+
+def find_photo(term):
+    data=api({"action":"query","format":"json","generator":"search","gsrsearch":f'filetype:bitmap "{term}"',"gsrnamespace":6,"gsrlimit":15,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
+    for page in data.get("query",{}).get("pages",{}).values():
+        info=(page.get("imageinfo") or [{}])[0]
+        meta=info.get("extmetadata",{})
+        license_name=plain(meta.get("LicenseShortName",{}).get("value",""))
+        url=info.get("thumburl") or info.get("url")
+        if license_name in ALLOWED and url:
+            title=page.get("title","")
+            return {"title":title,"url":url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
+    return None
+
+def save(photo,target):
+    raw,mime=get(photo["url"])
+    if len(raw)<4000: raise ValueError("image response too small")
+    if raw[:3]==b"\xff\xd8\xff":
+        target.write_bytes(raw)
+    else:
+        from PIL import Image
+        import io
+        image=Image.open(io.BytesIO(raw)).convert("RGB")
+        image.thumbnail((640,640))
+        image.save(target,"JPEG",quality=86,optimize=True)
+
+def main():
+    PUBLIC.mkdir(parents=True,exist_ok=True)
+    credits=[]
+    missing=[]
+    rows=[]
+    for source in sorted(SCENES.glob("*.ts")):
+        text=source.read_text(encoding="utf-8")
+        for transliteration,meaning in re.findall(r'\{emoji:"[^"]*",arabic:"[^"]*",transliteration:"([^"]+)",meaning:"([^"]+)"',text):
+            rows.append((source.stem,transliteration,re.sub(r"^(a|an|the)\s+","",meaning.strip(),flags=re.I)))
+    print(f"Found {len(rows)} scene vocabulary entries.")
+    for scene,translit,meaning in rows:
+        folder=PUBLIC/scene
+        folder.mkdir(parents=True,exist_ok=True)
+        target=folder/(slug(translit)+".jpg")
+        if target.exists() and target.stat().st_size>4000: continue
+        try:
+            photo=find_photo(meaning)
+            if not photo:
+                missing.append(f"{scene}/{translit} ({meaning})")
+                print("NO LICENSED IMAGE:",scene,translit,meaning)
+                continue
+            save(photo,target)
+            credits.append((target.relative_to(ROOT).as_posix(),photo))
+            print("SAVED",target.relative_to(ROOT),photo["title"],photo["license"])
+        except Exception as exc:
+            missing.append(f"{scene}/{translit} ({exc})")
+            print("FAILED:",scene,translit,exc)
+        time.sleep(.15)
+
+    # Move the existing beginner-word and picture-chat Commons photos into the same local library.
+    source=BEGINNER.read_text(encoding="utf-8")
+    urls=sorted(set(re.findall(r"https://upload\.wikimedia\.org/[^\s'\"]+",source)))
+    beginner_dir=PUBLIC/"beginner"
+    beginner_dir.mkdir(parents=True,exist_ok=True)
+    for url in urls:
+        tail=urllib.parse.unquote(url.rsplit("/",1)[-1])
+        tail=re.sub(r"^(640px-|thumb-)","",tail)
+        filename=slug(re.sub(r"\.(jpg|jpeg|png|webp)$","",tail))+".jpg"
+        target=beginner_dir/filename
+        if not target.exists():
+            # Extract Commons file title from the standard thumb URL and verify license metadata.
+            match=re.search(r"/thumb/([^/]+)/",url)
+            title=urllib.parse.unquote(match.group(1)).replace("_"," ") if match else ""
+            if title and not title.startswith("File:"): title="File:"+title
+            photo=None
+            if title:
+                data=api({"action":"query","format":"json","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
+                pages=list(data.get("query",{}).get("pages",{}).values())
+                if pages and pages[0].get("imageinfo"):
+                    info=pages[0]["imageinfo"][0]; meta=info.get("extmetadata",{})
+                    license_name=plain(meta.get("LicenseShortName",{}).get("value",""))
+                    if license_name in ALLOWED:
+                        photo={"title":pages[0].get("title",title),"url":info.get("thumburl") or url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
+            if not photo:
+                print("SKIP UNVERIFIED LEGACY IMAGE:",url)
+                continue
+            save(photo,target)
+            credits.append((target.relative_to(ROOT).as_posix(),photo))
+        source=source.replace(url,"/SarfMastery/images/muqaddama/words/beginner/"+filename)
+    BEGINNER.write_text(source,encoding="utf-8")
+
+    existing=ATTRIBUTION.read_text(encoding="utf-8") if ATTRIBUTION.exists() else "# Muqaddama image credits\n"
+    known=set(re.findall(r"^\| ([^|]+) \|",existing,re.M))
+    new=[]
+    for path,photo in credits:
+        if path not in known:
+            new.append(f"| {path} | [{photo['title']}]({photo['source']}) | {photo['creator']} | [{photo['license']}]({photo['license_url']}) |")
+    if new:
+        if "## Downloaded vocabulary photographs" not in existing:
+            existing+="\n## Downloaded vocabulary photographs\n\n| Local file | Commons source | Creator | License |\n|---|---|---|---|\n"
+        existing+="\n".join(new)+"\n"
+        ATTRIBUTION.write_text(existing,encoding="utf-8")
+    report=PUBLIC/"DOWNLOAD_REPORT.md"
+    report.write_text("# Image download report\n\n"+f"- Scene vocabulary entries: {len(rows)}\n- Missing or failed: {len(missing)}\n\n"+("\n".join("- "+item for item in missing) if missing else "All scene entries have a local photo.\n"),encoding="utf-8")
+    print(f"Finished. Scene entries: {len(rows)}; missing: {len(missing)}.")
+
+if __name__=="__main__":
+    main()
