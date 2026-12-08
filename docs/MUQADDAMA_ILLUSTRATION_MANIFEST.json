@@ -1,0 +1,1067 @@
+{
+  "schemaVersion": 1,
+  "project": "SarfMastery Muqaddama",
+  "purpose": "Authoritative inventory for the first illustrated Muqaddama vocabulary set. Existing Arabic and translations are copied from the current lesson modules and remain subject to linguistic review.",
+  "illustrationSpec": {
+    "style": "cohesive child-friendly flat cartoon vector",
+    "background": "transparent or soft neutral",
+    "format": "individual SVG per vocabulary item",
+    "noEmbeddedText": true,
+    "languageLabels": "rendered by the app, never baked into artwork",
+    "target": "small reusable word-card illustration; scene banners handled separately"
+  },
+  "themeCount": 15,
+  "existingWordCount": 120,
+  "themes": [
+    {
+      "id": "animals",
+      "title": "Animals & farm",
+      "existingItems": [
+        {
+          "emoji": "🐄",
+          "arabic": "بَقَرَةٌ",
+          "transliteration": "baqaratun",
+          "english": "a cow",
+          "image": "/images/muqaddama/illustrations/animals/baqaratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐑",
+          "arabic": "خَرُوفٌ",
+          "transliteration": "kharūfun",
+          "english": "a sheep",
+          "image": "/images/muqaddama/illustrations/animals/kharufun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐐",
+          "arabic": "مَاعِزٌ",
+          "transliteration": "māʿizun",
+          "english": "a goat",
+          "image": "/images/muqaddama/illustrations/animals/maizun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐪",
+          "arabic": "جَمَلٌ",
+          "transliteration": "jamalun",
+          "english": "a camel",
+          "image": "/images/muqaddama/illustrations/animals/jamalun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐎",
+          "arabic": "حِصَانٌ",
+          "transliteration": "ḥiṣānun",
+          "english": "a horse",
+          "image": "/images/muqaddama/illustrations/animals/hisanun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐔",
+          "arabic": "دَجَاجَةٌ",
+          "transliteration": "dajājatun",
+          "english": "a chicken",
+          "image": "/images/muqaddama/illustrations/animals/dajajatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🦆",
+          "arabic": "بَطَّةٌ",
+          "transliteration": "baṭṭatun",
+          "english": "a duck",
+          "image": "/images/muqaddama/illustrations/animals/battatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐇",
+          "arabic": "أَرْنَبٌ",
+          "transliteration": "arnabun",
+          "english": "a rabbit",
+          "image": "/images/muqaddama/illustrations/animals/arnabun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "title": "Bedroom & bathroom",
+      "existingItems": [
+        {
+          "emoji": "🛏️",
+          "arabic": "سَرِيرٌ",
+          "transliteration": "sarīrun",
+          "english": "a bed",
+          "image": "/images/muqaddama/illustrations/bedroom/sarirun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪞",
+          "arabic": "مِرْآةٌ",
+          "transliteration": "mirʾātun",
+          "english": "a mirror",
+          "image": "/images/muqaddama/illustrations/bedroom/miratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧼",
+          "arabic": "صَابُونٌ",
+          "transliteration": "ṣābūnun",
+          "english": "soap",
+          "image": "/images/muqaddama/illustrations/bedroom/sabunun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪥",
+          "arabic": "فُرْشَاةٌ",
+          "transliteration": "furshātun",
+          "english": "a brush",
+          "image": "/images/muqaddama/illustrations/bedroom/furshatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🛏️",
+          "arabic": "وِسَادَةٌ",
+          "transliteration": "wisādatun",
+          "english": "a pillow",
+          "image": "/images/muqaddama/illustrations/bedroom/wisadatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧣",
+          "arabic": "بَطَّانِيَّةٌ",
+          "transliteration": "baṭṭāniyyatun",
+          "english": "a blanket",
+          "image": "/images/muqaddama/illustrations/bedroom/battaniyyatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧻",
+          "arabic": "مِنْشَفَةٌ",
+          "transliteration": "minshafatun",
+          "english": "a towel",
+          "image": "/images/muqaddama/illustrations/bedroom/minshafatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪥",
+          "arabic": "فُرْشَاةُ أَسْنَانٍ",
+          "transliteration": "furshātu asnānin",
+          "english": "a toothbrush",
+          "image": "/images/muqaddama/illustrations/bedroom/furshatu-asnanin.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Body & health",
+      "existingItems": [
+        {
+          "emoji": "👁️",
+          "arabic": "عَيْنٌ",
+          "transliteration": "ʿaynun",
+          "english": "an eye",
+          "image": "/images/muqaddama/illustrations/body/aynun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👂",
+          "arabic": "أُذُنٌ",
+          "transliteration": "udhunun",
+          "english": "an ear",
+          "image": "/images/muqaddama/illustrations/body/udhunun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👃",
+          "arabic": "أَنْفٌ",
+          "transliteration": "anfun",
+          "english": "a nose",
+          "image": "/images/muqaddama/illustrations/body/anfun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "✋",
+          "arabic": "يَدٌ",
+          "transliteration": "yadun",
+          "english": "a hand",
+          "image": "/images/muqaddama/illustrations/body/yadun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧠",
+          "arabic": "رَأْسٌ",
+          "transliteration": "raʾsun",
+          "english": "a head",
+          "image": "/images/muqaddama/illustrations/body/rasun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🙂",
+          "arabic": "وَجْهٌ",
+          "transliteration": "wajhun",
+          "english": "a face",
+          "image": "/images/muqaddama/illustrations/body/wajhun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👄",
+          "arabic": "فَمٌ",
+          "transliteration": "fammun",
+          "english": "a mouth",
+          "image": "/images/muqaddama/illustrations/body/fammun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "☝️",
+          "arabic": "إِصْبَعٌ",
+          "transliteration": "iṣbaʿun",
+          "english": "a finger",
+          "image": "/images/muqaddama/illustrations/body/isbaun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "classroom",
+      "title": "Classroom",
+      "existingItems": [
+        {
+          "emoji": "📋",
+          "arabic": "سَبُّورَةٌ",
+          "transliteration": "sabbūratun",
+          "english": "a board",
+          "image": "/images/muqaddama/illustrations/classroom/sabburatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪑",
+          "arabic": "كُرْسِيٌّ",
+          "transliteration": "kursiyyun",
+          "english": "a chair",
+          "image": "/images/muqaddama/illustrations/classroom/kursiyyun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📓",
+          "arabic": "دَفْتَرٌ",
+          "transliteration": "daftarun",
+          "english": "a notebook",
+          "image": "/images/muqaddama/illustrations/classroom/daftarun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📏",
+          "arabic": "مِسْطَرَةٌ",
+          "transliteration": "misṭaratun",
+          "english": "a ruler",
+          "image": "/images/muqaddama/illustrations/classroom/mistaratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧽",
+          "arabic": "مِمْحَاةٌ",
+          "transliteration": "mimḥātun",
+          "english": "an eraser",
+          "image": "/images/muqaddama/illustrations/classroom/mimhatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "✏️",
+          "arabic": "مِبْرَاةٌ",
+          "transliteration": "mibrātun",
+          "english": "a sharpener",
+          "image": "/images/muqaddama/illustrations/classroom/mibratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📄",
+          "arabic": "وَرَقَةٌ",
+          "transliteration": "waraqatun",
+          "english": "a sheet of paper",
+          "image": "/images/muqaddama/illustrations/classroom/waraqatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🕒",
+          "arabic": "سَاعَةٌ",
+          "transliteration": "sāʿatun",
+          "english": "a clock",
+          "image": "/images/muqaddama/illustrations/classroom/saatun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "clothing",
+      "title": "Clothes & personal items",
+      "existingItems": [
+        {
+          "emoji": "👕",
+          "arabic": "قَمِيصٌ",
+          "transliteration": "qamīṣun",
+          "english": "a shirt",
+          "image": "/images/muqaddama/illustrations/clothing/qamisun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👗",
+          "arabic": "فُسْتَانٌ",
+          "transliteration": "fustānun",
+          "english": "a dress",
+          "image": "/images/muqaddama/illustrations/clothing/fustanun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👟",
+          "arabic": "حِذَاءٌ",
+          "transliteration": "ḥidhāʾun",
+          "english": "a shoe",
+          "image": "/images/muqaddama/illustrations/clothing/hidhaun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧣",
+          "arabic": "وِشَاحٌ",
+          "transliteration": "wishāḥun",
+          "english": "a scarf",
+          "image": "/images/muqaddama/illustrations/clothing/wishahun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👖",
+          "arabic": "سِرْوَالٌ",
+          "transliteration": "sirwālun",
+          "english": "trousers",
+          "image": "/images/muqaddama/illustrations/clothing/sirwalun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧥",
+          "arabic": "مِعْطَفٌ",
+          "transliteration": "miʿṭafun",
+          "english": "a coat",
+          "image": "/images/muqaddama/illustrations/clothing/mitafun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧦",
+          "arabic": "جَوْرَبٌ",
+          "transliteration": "jawrabun",
+          "english": "a sock",
+          "image": "/images/muqaddama/illustrations/clothing/jawrabun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧢",
+          "arabic": "قُبَّعَةٌ",
+          "transliteration": "qubbaʿatun",
+          "english": "a hat",
+          "image": "/images/muqaddama/illustrations/clothing/qubbaatun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "dining",
+      "title": "Food & dining",
+      "existingItems": [
+        {
+          "emoji": "🍞",
+          "arabic": "خُبْزٌ",
+          "transliteration": "khubzun",
+          "english": "bread",
+          "image": "/images/muqaddama/illustrations/dining/khubzun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍚",
+          "arabic": "أَرُزٌّ",
+          "transliteration": "aruzzun",
+          "english": "rice",
+          "image": "/images/muqaddama/illustrations/dining/aruzzun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🥚",
+          "arabic": "بَيْضَةٌ",
+          "transliteration": "bayḍatun",
+          "english": "an egg",
+          "image": "/images/muqaddama/illustrations/dining/baydatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🥛",
+          "arabic": "حَلِيبٌ",
+          "transliteration": "ḥalībun",
+          "english": "milk",
+          "image": "/images/muqaddama/illustrations/dining/halibun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🥩",
+          "arabic": "لَحْمٌ",
+          "transliteration": "laḥmun",
+          "english": "meat",
+          "image": "/images/muqaddama/illustrations/dining/lahmun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍗",
+          "arabic": "دَجَاجَةٌ",
+          "transliteration": "dajājatun",
+          "english": "a chicken",
+          "image": "/images/muqaddama/illustrations/dining/dajajatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🐟",
+          "arabic": "سَمَكَةٌ",
+          "transliteration": "samakah",
+          "english": "a fish",
+          "image": "/images/muqaddama/illustrations/dining/samakah.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🌴",
+          "arabic": "تَمْرٌ",
+          "transliteration": "tamrun",
+          "english": "dates",
+          "image": "/images/muqaddama/illustrations/dining/tamrun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "title": "Family & people",
+      "existingItems": [
+        {
+          "emoji": "👩",
+          "arabic": "أُمٌّ",
+          "transliteration": "ummun",
+          "english": "a mother",
+          "image": "/images/muqaddama/illustrations/family/ummun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👨",
+          "arabic": "أَبٌ",
+          "transliteration": "abun",
+          "english": "a father",
+          "image": "/images/muqaddama/illustrations/family/abun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👦",
+          "arabic": "أَخٌ",
+          "transliteration": "akhun",
+          "english": "a brother",
+          "image": "/images/muqaddama/illustrations/family/akhun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👧",
+          "arabic": "أُخْتٌ",
+          "transliteration": "ukhtun",
+          "english": "a sister",
+          "image": "/images/muqaddama/illustrations/family/ukhtun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👴",
+          "arabic": "جَدٌّ",
+          "transliteration": "jaddun",
+          "english": "a grandfather",
+          "image": "/images/muqaddama/illustrations/family/jaddun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👵",
+          "arabic": "جَدَّةٌ",
+          "transliteration": "jaddatun",
+          "english": "a grandmother",
+          "image": "/images/muqaddama/illustrations/family/jaddatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👦",
+          "arabic": "وَلَدٌ",
+          "transliteration": "waladun",
+          "english": "a boy",
+          "image": "/images/muqaddama/illustrations/family/waladun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👧",
+          "arabic": "بِنْتٌ",
+          "transliteration": "bintun",
+          "english": "a girl",
+          "image": "/images/muqaddama/illustrations/family/bintun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home & living room",
+      "existingItems": [
+        {
+          "emoji": "🛋️",
+          "arabic": "أَرِيكَةٌ",
+          "transliteration": "arīkatun",
+          "english": "a sofa",
+          "image": "/images/muqaddama/illustrations/home/arikatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "💡",
+          "arabic": "مِصْبَاحٌ",
+          "transliteration": "miṣbāḥun",
+          "english": "a lamp",
+          "image": "/images/muqaddama/illustrations/home/misbahun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🗝️",
+          "arabic": "مِفْتَاحٌ",
+          "transliteration": "miftāḥun",
+          "english": "a key",
+          "image": "/images/muqaddama/illustrations/home/miftahun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪟",
+          "arabic": "نَافِذَةٌ",
+          "transliteration": "nāfidhatun",
+          "english": "a window",
+          "image": "/images/muqaddama/illustrations/home/nafidhatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪑",
+          "arabic": "طَاوِلَةٌ",
+          "transliteration": "ṭāwilatun",
+          "english": "a table",
+          "image": "/images/muqaddama/illustrations/home/tawilatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🪟",
+          "arabic": "سِتَارَةٌ",
+          "transliteration": "sitāratun",
+          "english": "a curtain",
+          "image": "/images/muqaddama/illustrations/home/sitaratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧶",
+          "arabic": "سَجَّادَةٌ",
+          "transliteration": "sajjādatun",
+          "english": "a carpet",
+          "image": "/images/muqaddama/illustrations/home/sajjadatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🗄️",
+          "arabic": "رَفٌّ",
+          "transliteration": "raffun",
+          "english": "a shelf",
+          "image": "/images/muqaddama/illustrations/home/raffun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "title": "Kitchen",
+      "existingItems": [
+        {
+          "emoji": "🥄",
+          "arabic": "مِلْعَقَةٌ",
+          "transliteration": "milʿaqatun",
+          "english": "a spoon",
+          "image": "/images/muqaddama/illustrations/kitchen/milaqatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍴",
+          "arabic": "شَوْكَةٌ",
+          "transliteration": "shawkah",
+          "english": "a fork",
+          "image": "/images/muqaddama/illustrations/kitchen/shawkah.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍽️",
+          "arabic": "صَحْنٌ",
+          "transliteration": "ṣaḥnun",
+          "english": "a plate",
+          "image": "/images/muqaddama/illustrations/kitchen/sahnun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🫖",
+          "arabic": "إِبْرِيقٌ",
+          "transliteration": "ibrīqun",
+          "english": "a jug",
+          "image": "/images/muqaddama/illustrations/kitchen/ibriqun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍲",
+          "arabic": "قِدْرٌ",
+          "transliteration": "qidrun",
+          "english": "a cooking pot",
+          "image": "/images/muqaddama/illustrations/kitchen/qidrun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍳",
+          "arabic": "مِقْلَاةٌ",
+          "transliteration": "miqlātun",
+          "english": "a frying pan",
+          "image": "/images/muqaddama/illustrations/kitchen/miqlatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🥤",
+          "arabic": "كُوبٌ",
+          "transliteration": "kūbun",
+          "english": "a cup",
+          "image": "/images/muqaddama/illustrations/kitchen/kubun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🔪",
+          "arabic": "سِكِّينٌ",
+          "transliteration": "sikkīnun",
+          "english": "a knife",
+          "image": "/images/muqaddama/illustrations/kitchen/sikkinun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "Market & shop",
+      "existingItems": [
+        {
+          "emoji": "🏪",
+          "arabic": "مَتْجَرٌ",
+          "transliteration": "matjarun",
+          "english": "a shop",
+          "image": "/images/muqaddama/illustrations/market/matjarun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧺",
+          "arabic": "سَلَّةٌ",
+          "transliteration": "sallatun",
+          "english": "a basket",
+          "image": "/images/muqaddama/illustrations/market/sallatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "⚖️",
+          "arabic": "مِيزَانٌ",
+          "transliteration": "mīzānun",
+          "english": "a scale",
+          "image": "/images/muqaddama/illustrations/market/mizanun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "💰",
+          "arabic": "نُقُودٌ",
+          "transliteration": "nuqūdun",
+          "english": "money",
+          "image": "/images/muqaddama/illustrations/market/nuqudun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧑‍💼",
+          "arabic": "بَائِعٌ",
+          "transliteration": "bāʾiʿun",
+          "english": "a seller",
+          "image": "/images/muqaddama/illustrations/market/baiun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧍",
+          "arabic": "مُشْتَرٍ",
+          "transliteration": "mushtarin",
+          "english": "a buyer",
+          "image": "/images/muqaddama/illustrations/market/mushtarin.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🏷️",
+          "arabic": "سِعْرٌ",
+          "transliteration": "siʿrun",
+          "english": "a price",
+          "image": "/images/muqaddama/illustrations/market/sirun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧾",
+          "arabic": "فَاتُورَةٌ",
+          "transliteration": "fātūratun",
+          "english": "a receipt",
+          "image": "/images/muqaddama/illustrations/market/faturatun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "masjid",
+      "title": "Masjid & learning circle",
+      "existingItems": [
+        {
+          "emoji": "🕌",
+          "arabic": "مَسْجِدٌ",
+          "transliteration": "masjidun",
+          "english": "a mosque",
+          "image": "/images/muqaddama/illustrations/masjid/masjidun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📖",
+          "arabic": "مُصْحَفٌ",
+          "transliteration": "muṣḥafun",
+          "english": "a Qur'an copy",
+          "image": "/images/muqaddama/illustrations/masjid/mushafun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧎",
+          "arabic": "سَجَّادَةٌ",
+          "transliteration": "sajjādatun",
+          "english": "a prayer mat",
+          "image": "/images/muqaddama/illustrations/masjid/sajjadatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "👳",
+          "arabic": "إِمَامٌ",
+          "transliteration": "imāmun",
+          "english": "an imam",
+          "image": "/images/muqaddama/illustrations/masjid/imamun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🗼",
+          "arabic": "مِئْذَنَةٌ",
+          "transliteration": "miʾdhanatun",
+          "english": "a minaret",
+          "image": "/images/muqaddama/illustrations/masjid/midhanatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🕌",
+          "arabic": "قُبَّةٌ",
+          "transliteration": "qubbatun",
+          "english": "a dome",
+          "image": "/images/muqaddama/illustrations/masjid/qubbatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📚",
+          "arabic": "رَحْلٌ",
+          "transliteration": "raḥlun",
+          "english": "a bookstand",
+          "image": "/images/muqaddama/illustrations/masjid/rahlun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧎",
+          "arabic": "مُصَلٍّ",
+          "transliteration": "muṣallin",
+          "english": "a worshipper",
+          "image": "/images/muqaddama/illustrations/masjid/musallin.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "nature",
+      "title": "Garden & nature",
+      "existingItems": [
+        {
+          "emoji": "🌸",
+          "arabic": "زَهْرَةٌ",
+          "transliteration": "zahratun",
+          "english": "a flower",
+          "image": "/images/muqaddama/illustrations/nature/zahratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍃",
+          "arabic": "وَرَقَةٌ",
+          "transliteration": "waraqatun",
+          "english": "a leaf",
+          "image": "/images/muqaddama/illustrations/nature/waraqatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "☀️",
+          "arabic": "شَمْسٌ",
+          "transliteration": "shamsun",
+          "english": "the sun",
+          "image": "/images/muqaddama/illustrations/nature/shamsun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "☁️",
+          "arabic": "سَحَابَةٌ",
+          "transliteration": "saḥābatun",
+          "english": "a cloud",
+          "image": "/images/muqaddama/illustrations/nature/sahabatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🌱",
+          "arabic": "بَذْرَةٌ",
+          "transliteration": "badhratun",
+          "english": "a seed",
+          "image": "/images/muqaddama/illustrations/nature/badhratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🌙",
+          "arabic": "قَمَرٌ",
+          "transliteration": "qamarun",
+          "english": "the moon",
+          "image": "/images/muqaddama/illustrations/nature/qamarun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🌧️",
+          "arabic": "مَطَرٌ",
+          "transliteration": "maṭarun",
+          "english": "rain",
+          "image": "/images/muqaddama/illustrations/nature/matarun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🏞️",
+          "arabic": "نَهْرٌ",
+          "transliteration": "nahrun",
+          "english": "a river",
+          "image": "/images/muqaddama/illustrations/nature/nahrun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "produce",
+      "title": "Fruit & vegetables",
+      "existingItems": [
+        {
+          "emoji": "🍌",
+          "arabic": "مَوْزَةٌ",
+          "transliteration": "mawzatun",
+          "english": "a banana",
+          "image": "/images/muqaddama/illustrations/produce/mawzatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍊",
+          "arabic": "بُرْتُقَالَةٌ",
+          "transliteration": "burtuqālatun",
+          "english": "an orange",
+          "image": "/images/muqaddama/illustrations/produce/burtuqalatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍋",
+          "arabic": "لَيْمُونَةٌ",
+          "transliteration": "laymūnatun",
+          "english": "a lemon",
+          "image": "/images/muqaddama/illustrations/produce/laymunatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🥒",
+          "arabic": "خِيَارٌ",
+          "transliteration": "khiyārun",
+          "english": "a cucumber",
+          "image": "/images/muqaddama/illustrations/produce/khiyarun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍎",
+          "arabic": "تُفَّاحَةٌ",
+          "transliteration": "tuffāḥatun",
+          "english": "an apple",
+          "image": "/images/muqaddama/illustrations/produce/tuffahatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍅",
+          "arabic": "طَمَاطِمُ",
+          "transliteration": "ṭamāṭimu",
+          "english": "tomatoes",
+          "image": "/images/muqaddama/illustrations/produce/tamatimu.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🍉",
+          "arabic": "بَطِّيخَةٌ",
+          "transliteration": "baṭṭīkhah",
+          "english": "a watermelon",
+          "image": "/images/muqaddama/illustrations/produce/battikhah.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🧅",
+          "arabic": "بَصَلَةٌ",
+          "transliteration": "baṣalatun",
+          "english": "an onion",
+          "image": "/images/muqaddama/illustrations/produce/basalatun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "title": "Public places",
+      "existingItems": [
+        {
+          "emoji": "🏥",
+          "arabic": "مُسْتَشْفًى",
+          "transliteration": "mustashfan",
+          "english": "a hospital",
+          "image": "/images/muqaddama/illustrations/public/mustashfan.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "💊",
+          "arabic": "صَيْدَلِيَّةٌ",
+          "transliteration": "ṣaydaliyyatun",
+          "english": "a pharmacy",
+          "image": "/images/muqaddama/illustrations/public/saydaliyyatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📚",
+          "arabic": "مَكْتَبَةٌ",
+          "transliteration": "maktabatun",
+          "english": "a library",
+          "image": "/images/muqaddama/illustrations/public/maktabatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🌳",
+          "arabic": "حَدِيقَةٌ",
+          "transliteration": "ḥadīqatun",
+          "english": "a park",
+          "image": "/images/muqaddama/illustrations/public/hadiqatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🏥",
+          "arabic": "عِيَادَةٌ",
+          "transliteration": "ʿiyādatun",
+          "english": "a clinic",
+          "image": "/images/muqaddama/illustrations/public/iyadatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🏢",
+          "arabic": "مَكْتَبٌ",
+          "transliteration": "maktabun",
+          "english": "an office",
+          "image": "/images/muqaddama/illustrations/public/maktabun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "📮",
+          "arabic": "مَكْتَبُ الْبَرِيدِ",
+          "transliteration": "maktabu l-barīdi",
+          "english": "a post office",
+          "image": "/images/muqaddama/illustrations/public/maktabu-l-baridi.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🚪",
+          "arabic": "مَدْخَلٌ",
+          "transliteration": "madkhalun",
+          "english": "an entrance",
+          "image": "/images/muqaddama/illustrations/public/madkhalun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "title": "Street & transport",
+      "existingItems": [
+        {
+          "emoji": "🚙",
+          "arabic": "سَيَّارَةٌ",
+          "transliteration": "sayyāratun",
+          "english": "a car",
+          "image": "/images/muqaddama/illustrations/transport/sayyaratun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🚌",
+          "arabic": "حَافِلَةٌ",
+          "transliteration": "ḥāfilatun",
+          "english": "a bus",
+          "image": "/images/muqaddama/illustrations/transport/hafilatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🚲",
+          "arabic": "دَرَّاجَةٌ",
+          "transliteration": "darrājatun",
+          "english": "a bicycle",
+          "image": "/images/muqaddama/illustrations/transport/darrajatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🚆",
+          "arabic": "قِطَارٌ",
+          "transliteration": "qiṭārun",
+          "english": "a train",
+          "image": "/images/muqaddama/illustrations/transport/qitarun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "✈️",
+          "arabic": "طَائِرَةٌ",
+          "transliteration": "ṭāʾiratun",
+          "english": "an aeroplane",
+          "image": "/images/muqaddama/illustrations/transport/tairatun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🚤",
+          "arabic": "قَارِبٌ",
+          "transliteration": "qāribun",
+          "english": "a boat",
+          "image": "/images/muqaddama/illustrations/transport/qaribun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🌉",
+          "arabic": "جِسْرٌ",
+          "transliteration": "jisrun",
+          "english": "a bridge",
+          "image": "/images/muqaddama/illustrations/transport/jisrun.svg",
+          "assetStatus": "planned"
+        },
+        {
+          "emoji": "🛣️",
+          "arabic": "طَرِيقٌ",
+          "transliteration": "ṭarīqun",
+          "english": "a road",
+          "image": "/images/muqaddama/illustrations/transport/tariqun.svg",
+          "assetStatus": "planned"
+        }
+      ]
+    }
+  ]
+}
