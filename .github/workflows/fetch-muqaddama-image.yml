@@ -1,0 +1,62 @@
+name: Fetch Muqaddama Commons image
+
+on:
+  push:
+    branches:
+      - feat/muqaddama-commons-image-fetch
+    paths:
+      - .github/workflows/fetch-muqaddama-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download verified CC0 school supplies photograph
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/images/muqaddama/words
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 \
+            'https://upload.wikimedia.org/wikipedia/commons/c/cb/School_Supplies.jpg' \
+            --output public/images/muqaddama/words/school-supplies.jpg
+          file public/images/muqaddama/words/school-supplies.jpg
+          test -s public/images/muqaddama/words/school-supplies.jpg
+          # Guard against an HTML error page being saved with a .jpg extension.
+          file public/images/muqaddama/words/school-supplies.jpg | grep -qi 'JPEG image'
+
+      - name: Record source and license
+        shell: bash
+        run: |
+          cat > public/images/muqaddama/words/ATTRIBUTION.md <<'EOF'
+          # Muqaddama word photographs
+
+          | Local file | Source | Creator | License |
+          |---|---|---|---|
+          | school-supplies.jpg | https://commons.wikimedia.org/wiki/File:School_Supplies.jpg | TheUltimateGrass | CC0 1.0 Universal |
+
+          Retrieved from the Wikimedia Commons original file URL. The creator dedicated this work to the public domain under CC0 1.0.
+          EOF
+
+      - name: Commit image asset to this branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/images/muqaddama/words/school-supplies.jpg public/images/muqaddama/words/ATTRIBUTION.md
+          if git diff --cached --quiet; then
+            echo 'No new image changes to commit.'
+          else
+            git commit -m 'Add locally stored Muqaddama school supplies photo'
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
