@@ -1,12 +1,14 @@
-name: Fetch Muqaddama Commons image
+name: Fetch Muqaddama vocabulary photos
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feat/muqaddama-commons-image-fetch
     paths:
+      - scripts/fetch_muqaddama_images.py
       - .github/workflows/fetch-muqaddama-image.yml
-  workflow_dispatch:
+      - src/muqaddama/scenes/*.ts
 
 permissions:
   contents: write
@@ -18,45 +20,25 @@ jobs:
       - name: Check out working branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: \${{ github.ref_name }}
           fetch-depth: 0
 
-      - name: Download verified CC0 school supplies photograph
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p public/images/muqaddama/words
-          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 \
-            'https://upload.wikimedia.org/wikipedia/commons/c/cb/School_Supplies.jpg' \
-            --output public/images/muqaddama/words/school-supplies.jpg
-          file public/images/muqaddama/words/school-supplies.jpg
-          test -s public/images/muqaddama/words/school-supplies.jpg
-          # Guard against an HTML error page being saved with a .jpg extension.
-          file public/images/muqaddama/words/school-supplies.jpg | grep -qi 'JPEG image'
+      - name: Install image processing dependency
+        run: python -m pip install --disable-pip-version-check Pillow
 
-      - name: Record source and license
-        shell: bash
-        run: |
-          cat > public/images/muqaddama/words/ATTRIBUTION.md <<'EOF'
-          # Muqaddama word photographs
+      - name: Download verified, licensed photos
+        run: python scripts/fetch_muqaddama_images.py
 
-          | Local file | Source | Creator | License |
-          |---|---|---|---|
-          | school-supplies.jpg | https://commons.wikimedia.org/wiki/File:School_Supplies.jpg | TheUltimateGrass | CC0 1.0 Universal |
-
-          Retrieved from the Wikimedia Commons original file URL. The creator dedicated this work to the public domain under CC0 1.0.
-          EOF
-
-      - name: Commit image asset to this branch
+      - name: Commit local image library and source credits
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/images/muqaddama/words/school-supplies.jpg public/images/muqaddama/words/ATTRIBUTION.md
+          git add public/images/muqaddama/words src/BeginnerArabic.tsx
           if git diff --cached --quiet; then
-            echo 'No new image changes to commit.'
+            echo 'No image changes to commit.'
           else
-            git commit -m 'Add locally stored Muqaddama school supplies photo'
-            git push origin "HEAD:${{ github.ref_name }}"
+            git commit -m 'Add local Muqaddama vocabulary photo library'
+            git push origin "HEAD:\${{ github.ref_name }}"
           fi
