@@ -40,5 +40,7 @@ jobs:
             echo 'No image changes to commit.'
           else
             git commit -m 'Add local Muqaddama vocabulary photo library'
-            git fetch origin "${{ github.ref_name }}"\n            git rebase "origin/${{ github.ref_name }}"\n            git push origin "HEAD:${{ github.ref_name }}"
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
