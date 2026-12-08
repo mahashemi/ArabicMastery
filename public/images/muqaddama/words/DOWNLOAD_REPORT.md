@@ -1,7 +1,6 @@
 # Image download report
 
 - Scene vocabulary entries: 120
-- Missing or failed: 2
+- Missing or failed: 0
 
-- body/yadun (hand)
-- dining/khubzun (bread)
+All scene entries have a local photo.
