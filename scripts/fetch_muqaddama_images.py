@@ -82,6 +82,11 @@ def main():
         time.sleep(.15)
 
     # Move the existing beginner-word and picture-chat Commons photos into the same local library.
+    # Keep the repository image tree easy to browse: scene art is separate from word photos.
+    scene_art=PUBLIC.parent/"scenes"
+    scene_art.mkdir(parents=True,exist_ok=True)
+    for svg in PUBLIC.parent.glob("*.svg"):
+        svg.replace(scene_art/svg.name)
     source=BEGINNER.read_text(encoding="utf-8")
     urls=sorted(set(re.findall(r"https://upload\.wikimedia\.org/[^\s'\"]+",source)))
     beginner_dir=PUBLIC/"beginner"
@@ -93,8 +98,12 @@ def main():
         target=beginner_dir/filename
         if not target.exists():
             # Extract Commons file title from the standard thumb URL and verify license metadata.
-            match=re.search(r"/thumb/([^/]+)/",url)
-            title=urllib.parse.unquote(match.group(1)).replace("_"," ") if match else ""
+            parts=urllib.parse.urlparse(url).path.split("/")
+            if "thumb" in parts:
+                thumb_index=parts.index("thumb")
+                title=urllib.parse.unquote(parts[-2]).replace("_"," ") if len(parts)>thumb_index+3 else ""
+            else:
+                title=urllib.parse.unquote(parts[-1]).replace("_"," ")
             if title and not title.startswith("File:"): title="File:"+title
             photo=None
             if title:
@@ -112,6 +121,11 @@ def main():
             credits.append((target.relative_to(ROOT).as_posix(),photo))
         source=source.replace(url,"/SarfMastery/images/muqaddama/words/beginner/"+filename)
     BEGINNER.write_text(source,encoding="utf-8")
+    scenes_component=ROOT/"src/MuqaddamaScenes.tsx"
+    if scenes_component.exists():
+        component_text=scenes_component.read_text(encoding="utf-8")
+        component_text=component_text.replace("/images/muqaddama/classroom.svg","/images/muqaddama/scenes/classroom.svg").replace("/images/muqaddama/home.svg","/images/muqaddama/scenes/home.svg").replace("/images/muqaddama/dining.svg","/images/muqaddama/scenes/dining.svg").replace("/images/muqaddama/produce.svg","/images/muqaddama/scenes/produce.svg").replace("/images/muqaddama/animals.svg","/images/muqaddama/scenes/animals.svg").replace("/images/muqaddama/nature.svg","/images/muqaddama/scenes/nature.svg").replace("/images/muqaddama/transport.svg","/images/muqaddama/scenes/transport.svg")
+        scenes_component.write_text(component_text,encoding="utf-8")
 
     existing=ATTRIBUTION.read_text(encoding="utf-8") if ATTRIBUTION.exists() else "# Muqaddama image credits\n"
     known=set(re.findall(r"^\| ([^|]+) \|",existing,re.M))
