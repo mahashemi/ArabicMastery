@@ -1,6 +1,7 @@
 # Image download report
 
 - Scene vocabulary entries: 120
-- Missing or failed: 1
+- Missing or failed: 2
 
-- animals/baṭṭatun (duck)
+- body/yadun (hand)
+- dining/khubzun (bread)
