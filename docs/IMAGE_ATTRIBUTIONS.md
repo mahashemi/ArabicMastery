@@ -2,7 +2,7 @@
 
 ## Current 15-scene gallery
 
-The Muqaddama scene gallery uses seven original, repository-local SVG illustrations in `public/images/muqaddama/`:
+The Muqaddama scene gallery uses seven original, repository-local SVG illustrations in `public/images/muqaddama/scenes/`:
 
 - `classroom.svg` — classroom supplies and chalkboard
 - `home.svg` — living-room furniture

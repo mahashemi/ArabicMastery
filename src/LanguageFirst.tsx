@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { LanguageSwitcher, tr, useUiLanguage, type UiLanguage } from './i18n'
-import { muqaddamaFoundations, terms } from './curriculum'
+import { terms } from './curriculum'
 import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Sparkles, RotateCcw, UserRound, MessageCircle } from 'lucide-react'
 const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 const NooraniQaida = lazy(() => import('./NooraniQaida'))
@@ -313,36 +313,19 @@ function sayArabic(text:string) {
 function CourseMap() {
   const { language } = useUiLanguage()
   const copy = (value:{en:string;ur:string}) => value[language]
-  return <>
-    <section className="muqaddama-path-card">
-      <div className="muqaddama-path-heading">
-        <div><span className="section-kicker">{tr(language,"FOUNDATION · WOVEN THROUGH THE FIRST WEEKS","بنیاد · ابتدائی ہفتوں میں شامل")}</span><h2>Muqaddama · مُقَدِّمَة</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,'The foundations are revisited across the early lectures: sounds, words, people, number, and useful sentences. This is not a separate grammar course.','یہ بنیادی موضوعات ابتدائی اسباق میں بار بار آئیں گے: آوازیں، الفاظ، لوگ، تعداد اور آسان جملے۔ یہ قواعد کا الگ کورس نہیں ہے۔')}</p></div>
-        <a className="primary-button" href="#/muqaddama">{tr(language,'Open Muqaddama','مقدمہ شروع کریں')} <ChevronRight size={16}/></a>
-      </div>
-      <div className="muqaddama-foundations-grid">{muqaddamaFoundations.map((item,index)=><article key={item.title.en}>
-        <span className="muqaddama-foundation-number">{String(index+1).padStart(2,'0')}</span>
-        <div><strong lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(item.title)}</strong><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(item.detail)}</p></div>
-      </article>)}</div>
-    </section>
-    <section className="term-curriculum-section">
-      <div className="language-section-heading"><span className="section-kicker">{tr(language,"THE FOUR-TERM JOURNEY","چار ٹرمز کا سفر")}</span><h2>{tr(language,'Three language levels, then grammar','زبان کے تین درجے، پھر قواعد')}</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,'Each level contains 20 planned lectures. Available lessons are linked; future lectures are clearly marked as planned.','ہر درجے میں ۲۰ اسباق رکھے گئے ہیں۔ جو اسباق تیار ہیں ان کے روابط موجود ہیں، باقی منصوبہ بندی میں ہیں۔')}</p></div>
-      <div className="term-curriculum-grid">{terms.map(term=><details className={'term-curriculum-card term-'+term.number} key={term.number} open={term.number===1}>
-        <summary>
-          <span className="term-level-label">{tr(language,term.level,term.number===4?"قواعد کا درجہ":`درجہ ${term.number}`)} · {tr(language,'20 lectures','۲۰ اسباق')}</span>
-          <strong lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.title)}</strong>
-          <small lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.summary)}</small>
-          <span className="term-open-hint">{tr(language,'View lecture plan','اسباق دیکھیں')} <ChevronRight size={14}/></span>
-        </summary>
-        <div className="term-curriculum-body"><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.outcome)}</p>
-          <ol className="lecture-plan-list">{term.lectures.map(lecture=><li key={lecture.number} className={lecture.status==='available'?'lecture-available':'lecture-planned'}>
-            <span className="lecture-number">{String(lecture.number).padStart(2,'0')}</span>
-            <span className="lecture-title" lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(lecture.title)}</span>
-            {lecture.route?<a href={lecture.route}>{tr(language,'Open','کھولیں')} <ChevronRight size={13}/></a>:<span className="lecture-status">{tr(language,'Planned','زیرِ منصوبہ')}</span>}
-          </li>)}</ol>
-        </div>
-      </details>)}</div>
-    </section>
-  </>
+  return <section className="learning-path-section">
+    <div className="language-section-heading"><span className="section-kicker">{tr(language,"YOUR SEVEN LEARNING STAGES","آپ کے سیکھنے کے سات مراحل")}</span><h2>{tr(language,"One clear path, from the first letter to grammar","پہلے حرف سے قواعد تک ایک واضح راستہ")}</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{tr(language,"Begin with reading, build everyday Arabic, progress through three language terms, and then study Ṣarf and Naḥw as separate subjects.","قرأت سے آغاز کریں، روزمرہ عربی سیکھیں، زبان کے تین ٹرم مکمل کریں، پھر صرف اور نحو الگ الگ پڑھیں۔")}</p></div>
+    <div className="learning-path-grid">
+      <a className="learning-path-card path-qaida" href="#/pre-level-1"><span className="learning-path-number">01</span><span className="learning-path-kicker">{tr(language,"PRE-LEVEL 1 · START FROM ZERO","پری لیول ۱ · بالکل ابتدا سے")}</span><span className="learning-path-arabic" lang="ar" dir="rtl">نُورَانِي قَاعِدَة</span><strong>{tr(language,"Noorani Qaida","نورانی قاعدہ")}</strong><span className="learning-path-description">{tr(language,"Build the complete reading foundation: letters, sounds, joining, vowel marks, blending, and practice.","حروف، آوازوں، جڑائی، حرکات، الفاظ بنانے اور قرأت کی مکمل بنیاد۔")}</span><span className="learning-path-action">{tr(language,"Start reading","قرأت شروع کریں")} <ChevronRight size={15}/></span></a>
+      <a className="learning-path-card path-muqaddama" href="#/muqaddama"><span className="learning-path-number">02</span><span className="learning-path-kicker">{tr(language,"BEGINNER · PICTURES AND SPEAKING","ابتدائی · تصاویر اور گفتگو")}</span><span className="learning-path-arabic" lang="ar" dir="rtl">مُقَدِّمَة</span><strong>Muqaddama · مقدمہ</strong><span className="learning-path-description">{tr(language,"Build everyday Arabic through pictures, familiar places, people, and short conversations. Sounds, words, numbers, and useful sentence patterns are revisited throughout—not taught as a separate grammar course.","تصویروں، مانوس جگہوں، لوگوں اور مختصر گفتگو کے ذریعے روزمرہ عربی سیکھیں۔ آوازوں، الفاظ، اعداد اور مفید جملوں کی ساخت کو ابتدائی اسباق میں بار بار دہرایا جائے گا، الگ قواعد کے کورس کے طور پر نہیں۔")}</span><span className="learning-path-action">{tr(language,"Explore Muqaddama","مقدمہ شروع کریں")} <ChevronRight size={15}/></span></a>
+      {terms.filter(term=>term.number<=3).map(term=><details className={`learning-path-card path-term path-term-${term.number}`} key={term.number}>
+        <summary><span className="learning-path-number">{String(term.number+2).padStart(2,'0')}</span><span className="learning-path-kicker">{tr(language,`LANGUAGE STAGE · TERM ${term.number}`,`زبان کا مرحلہ · ٹرم ${term.number}`)}</span><strong lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.title)}</strong><span className="learning-path-description" lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.summary)}</span><span className="learning-path-action">{tr(language,"View the 20-lecture plan","۲۰ اسباق کا منصوبہ دیکھیں")} <ChevronRight size={15}/></span></summary>
+        <div className="learning-path-details"><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(term.outcome)}</p><ol className="lecture-plan-list">{term.lectures.map(lecture=><li key={lecture.number} className={lecture.status==='available'?'lecture-available':'lecture-planned'}><span className="lecture-number">{String(lecture.number).padStart(2,'0')}</span><span className="lecture-title" lang={language} dir={language==='ur'?'rtl':'ltr'}>{copy(lecture.title)}</span>{lecture.route?<a href={lecture.route}>{tr(language,'Open','کھولیں')} <ChevronRight size={13}/></a>:<span className="lecture-status">{tr(language,'Planned','زیرِ منصوبہ')}</span>}</li>)}</ol></div>
+      </details>)}
+      <a className="learning-path-card path-sarf" href="#/grammar-preview/sarf"><span className="learning-path-number">06</span><span className="learning-path-kicker">{tr(language,"LATER STAGE · AFTER TERM 3 · SARF","بعد کا مرحلہ · ٹرم ۳ کے بعد · صرف")}</span><span className="learning-path-arabic" lang="ar" dir="rtl">عِلْمُ الصَّرْف</span><strong>Sarf · علم الصرف</strong><span className="learning-path-description">{tr(language,"Understand roots, patterns, verb forms, the fourteen ṣīghahs, and how Arabic words are built.","مادّے، اوزان، افعال کی گردان، چودہ صیغے اور عربی الفاظ کی ساخت سمجھیں۔")}</span><span className="learning-path-action">{tr(language,"Explore Sarf","صرف کا تعارف")} <ChevronRight size={15}/></span></a>
+      <a className="learning-path-card path-nahw" href="#/grammar-preview/nahw"><span className="learning-path-number">07</span><span className="learning-path-kicker">{tr(language,"LATER STAGE · AFTER TERM 3 · NAHW","بعد کا مرحلہ · ٹرم ۳ کے بعد · نحو")}</span><span className="learning-path-arabic" lang="ar" dir="rtl">عِلْمُ النَّحْو</span><strong>Nahw · علم النحو</strong><span className="learning-path-description">{tr(language,"Learn how words work together: sentence types, case endings, subjects, objects, and grammatical relationships.","جملے کی اقسام، اعراب، فاعل، مفعول اور الفاظ کے باہمی نحوی تعلقات سیکھیں۔")}</span><span className="learning-path-action">{tr(language,"Explore Nahw","نحو کا تعارف")} <ChevronRight size={15}/></span></a>
+    </div>
+  </section>
 }
 
 function Home() {
@@ -353,11 +336,11 @@ function Home() {
     <header className="topbar"><a className="brand" href="#/"><span className="brand-mark" lang="ar" dir="rtl">عَرَبِيَّة</span><span className="brand-copy"><strong>ARABIC LEARNING</strong><small>{t("Language first · Grammar next","پہلے زبان · پھر قواعد")}</small></span></a><div className="topbar-right"><LanguageSwitcher/><span className="streak"><Sparkles size={15}/> {t("A little Arabic every day","ہر روز تھوڑی سی عربی")}</span><span className="profile-mark"><GraduationCap size={16}/></span></div></header>
     <main className="language-page language-home-page">
       <section className="language-hero"><div className="eyebrow">{t('YOUR JOURNEY INTO ARABIC','عربی سیکھنے کا سفر')}</div><h1>{t('Learn to use Arabic.','عربی بولنا اور سمجھنا سیکھیں۔')}<br/><em>{t('Then learn how it works.','پھر اس کے قواعد سمجھیں۔')}</em></h1><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{t('First understand and use the language in real situations. When Arabic explanations become comfortable, we will study grammar in Arabic itself—and later connect it to traditional Hawza texts.','پہلے حقیقی حالات میں عربی سمجھیں اور استعمال کریں۔ جب عربی میں وضاحت سمجھنا آسان ہو جائے تو قواعد بھی عربی ہی میں پڑھیں گے، اور پھر حوزوی متون سے رابطہ قائم کریں گے۔')}</p><div className="language-hero-actions"><a className="primary-button" href={done?'#/week/01':'#/diagnostic'}>{done?t('Continue Week 1','سبق ۱ جاری رکھیں'):t('Find my starting point','اپنا ابتدائی مرحلہ منتخب کریں')} <ChevronRight size={16}/></a><span>{t('20–30 minutes a day · progress at your pace','روزانہ ۲۰ تا ۳۰ منٹ · اپنی رفتار سے')}</span></div></section>
-      <section className="prelevel-entry"><div className="prelevel-entry-icon" lang="ar" dir="rtl">اَبْجَدِيَّةٌ</div><div className="prelevel-entry-copy"><span className="section-kicker">{t('PRE-LEVEL 1 · START FROM ZERO','پری لیول ۱ · بالکل ابتدا سے')}</span><h2>{t('Learn to read Arabic with Noorani Qaida.','نورانی قاعدہ کے ذریعے عربی پڑھنا سیکھیں۔')}</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{t('A complete reading path through letters, sounds, joining, vowel marks, blending, and practice. No previous Arabic knowledge required.','حروف، آوازوں، جڑائی، حرکات، الفاظ بنانے اور قرأت کی مکمل مشق۔ پہلے سے عربی جاننا ضروری نہیں۔')}</p><div className="beginner-entry-tags"><span>20 learning units</span><span>Arabic system voice</span><span>English · Urdu</span></div></div><a className="primary-button" href="#/pre-level-1">{t('Start Pre-Level 1','پری لیول ۱ شروع کریں')} <ChevronRight size={16}/></a></section>
-      <section className="absolute-beginner-entry"><div><span className="section-kicker">{t('READY TO LEARN EVERYDAY ARABIC?','روزمرہ عربی سیکھنے کے لیے تیار ہیں؟')}</span><h2>{t('Learn words and sentences through pictures.','تصویروں کے ذریعے الفاظ اور جملے سیکھیں۔')}</h2><p lang={language} dir={language==='ur'?'rtl':'ltr'}>{t('Explore familiar places, learn useful objects and people words, and practise tiny conversations — without grammar lessons.','مانوس جگہوں، روزمرہ اشیاء اور لوگوں کے نام سیکھیں اور آسان گفتگو کی مشق کریں — قواعد کے اسباق کے بغیر۔')}</p><div className="beginner-entry-tags"><span>Scene vocabulary</span><span>Picture conversations</span><span>Speak from day one</span></div></div><a className="primary-button" href="#/muqaddama">{t('Start the Muqaddama','مقدمہ شروع کریں')} <ChevronRight size={16}/></a></section>
+      
+      
        <section className="language-principle-grid"><article><Headphones/><strong>{t("Hear and understand","سنیں اور سمجھیں")}</strong><p lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("Start with meaningful phrases and short conversations.","معنی خیز جملوں اور مختصر گفتگو سے آغاز کریں۔")}</p></article><article><BookOpen/><strong>{t("Read and notice","پڑھیں اور غور کریں")}</strong><p lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("Meet Arabic in context before memorising grammar labels.","قواعد کی اصطلاحات یاد کرنے سے پہلے عربی کو سیاق و سباق میں سمجھیں۔")}</p></article><article><Brain/><strong>{t("Speak and write","بولیں اور لکھیں")}</strong><p lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("Use what you learn, retrieve it, and make it your own.","جو سیکھیں اسے بولنے، یاد کرنے اور اپنے جملوں میں استعمال کرنے کی مشق کریں۔")}</p></article></section>
       <CourseMap/>      <section className="language-start-card"><div><span className="section-kicker">YOUR FIRST WEEK</span><h2>Greetings and classroom Arabic</h2><p>Learn to greet someone, introduce yourself, ask a simple question, and understand common classroom instructions.</p><div className="language-start-meta"><span>4 skill areas</span><span>14 useful phrases</span><span>Short daily practice</span></div></div><a className="primary-button" href="#/week/01">Start Week 1 <ChevronRight size={16}/></a></section>
-      <section className="language-grammar-note"><div className="language-grammar-lock"><GraduationCap/></div><div><strong>Where did the Sarf lessons go?</strong><p>They are being kept for the later grammar stage. We will return to roots, patterns, the fourteen forms, and traditional morphology after you have built enough Arabic to study those subjects in Arabic.</p><a href="#/grammar-preview">See what comes later <ChevronRight size={14}/></a></div></section>
+      
       <footer className="footer"><span>ARABIC LEARNING <b lang="ar">عَرَبِيَّة</b></span><span>Understand · Use · Reflect · Master</span></footer>
     </main>
   </div>
@@ -692,10 +675,14 @@ function ScenarioWeek({week}:{week:ScenarioWeekData}) {
  </main></Shell>
 }
 
-function GrammarPreview() {
+function GrammarPreview({stage}:{stage:'sarf'|'nahw'|'all'}) {
  const {language}=useUiLanguage()
  const t=(en:string,ur:string)=>tr(language,en,ur)
- return <Shell title={t("The later grammar stage","قواعد کا اگلا مرحلہ")}><main className="language-page"><div className="eyebrow">{t("STAGE 04 · AFTER ARABIC READINESS","مرحلہ ۰۴ · عربی کی بنیاد کے بعد")}</div><h1>{t("Grammar, taught in Arabic.","قواعد، عربی زبان میں۔")}</h1><p className="language-page-lead" lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("The formal Sarf lessons are retained for this stage. They are not the beginner entry course.","باقاعدہ صرف کے اسباق اسی مرحلے کے لیے محفوظ ہیں۔ یہ بالکل نئے سیکھنے والوں کا ابتدائی کورس نہیں۔")}</p><div className="language-grammar-note"><GraduationCap/><div><strong>{t("What will you study here?","یہاں آپ کیا پڑھیں گے؟")}</strong><p lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("Word categories, roots and patterns, past and present forms, pronouns, the fourteen ṣīghahs, common Abwāb, derived nouns, sound and weak verbs, iʿlāl, and idghām—first through simple Arabic explanations, with optional English, Persian, or Urdu support.","اسم، فعل اور حرف، مادّے اور اوزان، ماضی و مضارع، ضمائر، چودہ صیغے، مشہور ابواب، مشتق اسماء، صحیح و معتل افعال، اعلال اور ادغام — پہلے آسان عربی وضاحتوں کے ساتھ، اور ضرورت پر انگریزی، فارسی یا اردو مدد بھی۔")}</p></div></div><a className="quiet-button" href="#/">{t("Return to language learning","زبان سیکھنے کے راستے پر واپس جائیں")}</a></main></Shell>
+ const isSarf=stage==='sarf'
+ const title=stage==='all'?t("Sarf and Nahw","صرف اور نحو"):isSarf?"Sarf · علم الصرف":"Nahw · علم النحو"
+ const description=stage==='all'?t("Formal grammar begins after you have built a working foundation in Arabic.","عربی کی عملی بنیاد مضبوط ہونے کے بعد باقاعدہ قواعد شروع ہوں گے۔"):isSarf?t("Ṣarf studies how Arabic words are formed and how verbs and derived words change across patterns.","صرف میں عربی الفاظ کی ساخت، افعال کی گردان اور مختلف اوزان پر الفاظ کی تبدیلی پڑھی جاتی ہے۔"):t("Naḥw studies how words function together in sentences and how grammatical relationships are expressed.","نحو میں جملے کے اندر الفاظ کے کردار اور ان کے باہمی نحوی تعلقات کا مطالعہ کیا جاتا ہے۔")
+ const topics=stage==='all'?["Word categories and sentence types","Sarf: roots, patterns, and the fourteen forms","Nahw: case endings and sentence relationships"]:isSarf?["Roots and the Ṣarfī Mīzān","Past, present, command, and prohibition","The fourteen ṣīghahs","Mujarrad and mazīd patterns and common Abwāb","Maṣdar and derived nouns","Sound, weak, hamzated, and doubled roots","Iʿlāl and idghām"]:["The word: noun, verb, and particle","Nominal and verbal sentences","Case endings and iʿrāb","Subject, predicate, and object","Prepositions and genitive phrases","Iḍāfah, adjectives, and agreement","Pronouns and reference"]
+ return <Shell title={title}><main className="language-page"><div className="eyebrow">{t("STAGE 06–07 · AFTER ARABIC READINESS","مرحلہ ۶–۷ · عربی کی بنیاد کے بعد")}</div><h1>{stage==='all'?t("Grammar, taught in Arabic.","قواعد، عربی زبان میں۔"):title}</h1><p className="language-page-lead" lang={language} dir={language==="ur"?"rtl":"ltr"}>{description}</p><div className="language-grammar-note"><GraduationCap/><div><strong>{t("What will you study?","آپ کیا پڑھیں گے؟")}</strong><p>{topics.join(" · ")}</p><p>{t("These are separate learning paths. Their detailed lecture sequences will open as the language foundation is completed.","یہ دو الگ تعلیمی راستے ہیں۔ زبان کی بنیاد مکمل ہونے کے ساتھ ان کے تفصیلی اسباق دستیاب ہوں گے۔")}</p></div></div><a className="quiet-button" href="#/">{t("Return to the seven learning stages","سات تعلیمی مراحل پر واپس جائیں")}</a></main></Shell>
 }
 
 export default function LanguageFirstApp({route}:{route:string}) {
@@ -716,6 +703,8 @@ export default function LanguageFirstApp({route}:{route:string}) {
  if(route==='#/week/04') return <ScenarioWeek week={scenarioWeeks['04']}/>
  if(route==='#/week/05') return <ScenarioWeek week={scenarioWeeks['05']}/>
  if(route==='#/week/06') return <ScenarioWeek week={scenarioWeeks['06']}/>
- if(route==='#/grammar-preview') return <GrammarPreview/>
+ if(route==='#/grammar-preview/sarf') return <GrammarPreview stage='sarf'/>
+ if(route==='#/grammar-preview/nahw') return <GrammarPreview stage='nahw'/>
+ if(route==='#/grammar-preview') return <GrammarPreview stage='all'/>
  return <Home/>
 }

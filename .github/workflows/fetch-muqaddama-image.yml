@@ -1,0 +1,46 @@
+name: Fetch Muqaddama vocabulary photos
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/muqaddama-commons-image-fetch
+    paths:
+      - scripts/fetch_muqaddama_images.py
+      - .github/workflows/fetch-muqaddama-image.yml
+      - src/muqaddama/scenes/*.ts
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Install image processing dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Download verified, licensed photos
+        run: python scripts/fetch_muqaddama_images.py
+
+      - name: Commit local image library and source credits
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/images/muqaddama/words src/BeginnerArabic.tsx
+          if git diff --cached --quiet; then
+            echo 'No image changes to commit.'
+          else
+            git commit -m 'Add local Muqaddama vocabulary photo library'
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
