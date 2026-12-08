@@ -1036,3 +1036,5 @@ details.learning-path-card{padding:0}
 .path-sarf{background:linear-gradient(145deg,#f4f0e9,#fffefa 75%)}
 .path-nahw{background:linear-gradient(145deg,#f1eff5,#fffefa 75%)}
 @media(max-width:620px){.learning-path-grid{grid-template-columns:1fr;gap:12px}.learning-path-card,.learning-path-card>summary{min-height:0;padding:19px}.learning-path-card>strong{font-size:20px}.learning-path-number{top:16px;right:17px}.learning-path-details{padding:0 14px 14px}.learning-path-section{margin-top:30px}}
+
+.learning-path-card>summary>strong{color:#2c4938;font:500 22px/1.25 Georgia,serif}
