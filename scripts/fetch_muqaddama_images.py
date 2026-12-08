@@ -57,6 +57,18 @@ def find_photo(term, strict=False):
             return {"title":title,"url":url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
     return None
 
+def find_file(file_title):
+    title=file_title if file_title.startswith("File:") else "File:"+file_title
+    data=api({"action":"query","format":"json","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":640})
+    pages=list(data.get("query",{}).get("pages",{}).values())
+    if not pages or not pages[0].get("imageinfo"): return None
+    page=pages[0]; info=page["imageinfo"][0]; meta=info.get("extmetadata",{})
+    license_name=plain(meta.get("LicenseShortName",{}).get("value",""))
+    url=info.get("thumburl") or info.get("url")
+    if license_name not in ALLOWED or not url: return None
+    actual_title=page.get("title",title)
+    return {"title":actual_title,"url":url,"source":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(actual_title.replace(" ","_")),"creator":plain(meta.get("Artist",{}).get("value","Unknown")),"license":license_name,"license_url":meta.get("LicenseUrl",{}).get("value","")}
+
 def save(photo,target):
     raw,mime=get(photo["url"])
     if len(raw)<4000: raise ValueError("image response too small")
@@ -81,17 +93,15 @@ def main():
     print(f"Found {len(rows)} scene vocabulary entries.")
     # Carefully curated replacements for obvious mismatches from broad legacy searches.
     overrides={
-        ("body","yadun"): "human hand",
-        ("body","raʾsun"): "human head",
-        ("body","wajhun"): "human face",
-        ("body","fammun"): "human mouth",
-        ("classroom","sabbūratun"): "classroom chalkboard",
-        ("classroom","daftarun"): "open notebook",
-        ("classroom","waraqatun"): "sheet paper",
-        ("bedroom","furshātun"): "hair brush",
-        ("animals","baṭṭatun"): "duck bird",
-        ("dining","bayḍatun"): "chicken egg",
-        ("dining","khubzun"): "bread loaf",
+        ("body","yadun"): "File:Human hand.jpg",
+        ("body","wajhun"): "File:Human faces.jpg",
+        ("classroom","sabbūratun"): "File:Chalkboard at school.jpg",
+        ("classroom","daftarun"): "File:Person writing in a notebook while sitting at a desk.jpg",
+        ("classroom","waraqatun"): "File:Plain sheet of paper.jpg",
+        ("bedroom","furshātun"): "File:Hair brush.jpg",
+        ("animals","baṭṭatun"): "File:Bird, Duck.jpg",
+        ("dining","bayḍatun"): "File:6-Pack-Chicken-Eggs.jpg",
+        ("dining","khubzun"): "File:Loaf Of Bread.jpg",
     }
     replaced_paths=set()
     for scene,translit,meaning in rows:
@@ -102,7 +112,7 @@ def main():
         if target.exists() and target.stat().st_size>4000 and not query: continue
         if query: replaced_paths.add(target.relative_to(ROOT).as_posix())
         try:
-            photo=find_photo(query or meaning,strict=bool(query))
+            photo=find_file(query) if query else find_photo(meaning)
             if not photo:
                 missing.append(f"{scene}/{translit} ({meaning})")
                 print("NO LICENSED IMAGE:",scene,translit,meaning)
