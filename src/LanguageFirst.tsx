@@ -703,6 +703,8 @@ export default function LanguageFirstApp({route}:{route:string}) {
  if(route==='#/week/04') return <ScenarioWeek week={scenarioWeeks['04']}/>
  if(route==='#/week/05') return <ScenarioWeek week={scenarioWeeks['05']}/>
  if(route==='#/week/06') return <ScenarioWeek week={scenarioWeeks['06']}/>
- if(route==='#/grammar-preview/sarf') return <GrammarPreview stage='sarf'/>\n if(route==='#/grammar-preview/nahw') return <GrammarPreview stage='nahw'/>\n if(route==='#/grammar-preview') return <GrammarPreview stage='all'/>
+ if(route==='#/grammar-preview/sarf') return <GrammarPreview stage='sarf'/>
+ if(route==='#/grammar-preview/nahw') return <GrammarPreview stage='nahw'/>
+ if(route==='#/grammar-preview') return <GrammarPreview stage='all'/>
  return <Home/>
 }
