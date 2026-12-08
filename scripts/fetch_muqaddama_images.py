@@ -215,7 +215,10 @@ def main():
         ATTRIBUTION.write_text(existing,encoding="utf-8")
     optimize_library()
     report=PUBLIC/"DOWNLOAD_REPORT.md"
-    report.write_text("# Image download report\n\n"+f"- Scene vocabulary entries: {len(rows)}\n- Missing or failed: {len(missing)}\n\n"+("\n".join("- "+item for item in missing) if missing else "All scene entries have a local photo.\n"),encoding="utf-8")
+    scene_images=[p for p in PUBLIC.rglob("*.jpg") if p.parent.name!="beginner"]
+    beginner_images=list((PUBLIC/"beginner").glob("*.jpg"))
+    total_bytes=sum(p.stat().st_size for p in scene_images+beginner_images)
+    report.write_text("# Image download report\n\n"+f"- Scene vocabulary entries: {len(rows)}\n- Local scene photos: {len(scene_images)}\n- Beginner lesson photos: {len(beginner_images)}\n- Total local JPEGs: {len(scene_images)+len(beginner_images)}\n- Optimized library size: {total_bytes/1024/1024:.2f} MB\n- Missing or failed: {len(missing)}\n\n"+("\n".join("- "+item for item in missing) if missing else "All scene entries have a local photo.\n"),encoding="utf-8")
     print(f"Finished. Scene entries: {len(rows)}; missing: {len(missing)}.")
 
 if __name__=="__main__":
