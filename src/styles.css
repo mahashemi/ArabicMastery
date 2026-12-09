@@ -1070,3 +1070,20 @@ details.learning-path-card{padding:0}
 .scene-word-modal-keyboard{margin:10px 0 0;color:#a0a494;text-align:center;font-size:9px;line-height:1.6}
 @media(min-width:650px){.scene-word-image-wrap{height:185px}}
 @media(max-width:480px){.scene-word-modal-backdrop{padding:9px}.scene-word-modal{max-height:94dvh;padding:14px 14px 13px;border-radius:19px}.scene-word-image-wrap{height:145px}.scene-word-modal-image{height:clamp(175px,30vh,245px)}.scene-word-modal-forms{gap:6px}.scene-word-modal-forms b{font-size:17px}}
+
+
+/* Shared illustrated vocabulary-card primitive */
+.scene-word-card-primitive{height:100%;min-width:0}
+.scene-word-expand-hint{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #e3eae0;border-radius:10px;background:#f6f8f2;color:#70866f;cursor:pointer}
+.scene-word-expand-hint:hover{border-color:#c8d8c4;background:#edf3e9;color:#42664e}
+.scene-number-forms-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px;border-top:1px solid #edf0e9;padding-top:10px}
+.scene-number-forms-card .scene-number-example{min-width:0}
+.scene-number-forms-card .scene-number-example b{font-size:clamp(10px,1.3vw,13px);line-height:1.75}
+.scene-number-forms-card .scene-number-example span{font-size:8px;line-height:1.35}
+.scene-number-forms-card .scene-number-example button{display:grid;place-items:center;width:25px;height:25px;margin:2px auto 0;border:1px solid #e0e8dd;border-radius:50%;background:#f8faf5;color:#57775b;cursor:pointer}
+.scene-word-modal-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%;margin-top:12px}
+.scene-word-modal-example{display:grid;justify-items:center;align-content:start;gap:6px;min-width:0;padding:10px 7px;border:1px solid #e7ece3;border-radius:12px;background:#fbfcf8;text-align:center}
+.scene-word-modal-example>small{color:#8f9b8b;font-size:8px;font-weight:800;letter-spacing:.08em}
+.scene-word-modal-example>b{color:#315b47;font:700 16px/1.8 var(--arabic-font),serif;overflow-wrap:anywhere}
+.scene-word-modal-example>span{color:#7b8778;font-size:9px;line-height:1.5}
+.scene-word-modal-example>button{display:grid;place-items:center;width:28px;height:28px;border:1px solid #e0e8dd;border-radius:50%;background:#fff;color:#57775b;cursor:pointer}
