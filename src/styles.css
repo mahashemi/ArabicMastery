@@ -1031,3 +1031,25 @@ details.learning-path-card{padding:0}
 .scene-word-modal-example>b{color:#315b47;font:700 16px/1.8 var(--arabic-font),serif;overflow-wrap:anywhere}
 .scene-word-modal-example>span{color:#7b8778;font-size:9px;line-height:1.5}
 .scene-word-modal-example>button{display:grid;place-items:center;width:28px;height:28px;border:1px solid #e0e8dd;border-radius:50%;background:#fff;color:#57775b;cursor:pointer}
+
+
+/* Mobile-first vocabulary card readability */
+@media(max-width:649px){
+  .scene-word-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .scene-word-card{padding:16px;border-radius:18px}
+  .scene-word-image-wrap{height:170px}
+  .scene-word-arabic{font-size:clamp(28px,7vw,34px);margin-top:12px}
+  .scene-word-translit{font-size:11px}
+  .scene-word-meaning{font-size:14px;margin:7px 0 12px}
+  .scene-number-forms-card{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:13px;padding-top:12px}
+  .scene-number-forms-card .scene-number-example{padding:10px 6px;gap:7px;border-radius:12px}
+  .scene-number-forms-card .scene-number-example small{font-size:10px;letter-spacing:.04em}
+  .scene-number-forms-card .scene-number-example b{font-size:clamp(15px,4.2vw,18px);line-height:1.9}
+  .scene-number-forms-card .scene-number-example span{font-size:10px;line-height:1.5}
+  .scene-number-forms-card .scene-number-example button{width:30px;height:30px}
+}
+@media(min-width:650px){
+  .scene-number-forms-card .scene-number-example small{font-size:9px}
+  .scene-number-forms-card .scene-number-example b{font-size:clamp(14px,1.5vw,17px)}
+  .scene-number-forms-card .scene-number-example span{font-size:9px}
+}
