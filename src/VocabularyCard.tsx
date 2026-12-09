@@ -1,7 +1,7 @@
 import { Maximize2, Volume2 } from 'lucide-react'
 import type { SceneWord } from './muqaddama/types'
 
-type Example = { label: string; arabic: string; meaning: string }
+export type VocabularyExample = { label: string; arabic: string; meaning: string; meaningUr: string }
 
 type Props = {
   word: SceneWord
@@ -13,14 +13,15 @@ type Props = {
   t: (english: string, urdu: string) => string
 }
 
-function buildExamples(word: SceneWord, t: Props['t']): Example[] {
-  const examples: Example[] = []
+export function buildVocabularyExamples(word: SceneWord, t: Props['t']): VocabularyExample[] {
+  const examples: VocabularyExample[] = []
 
   if (word.number !== 'plural') {
     examples.push({
       label: t('ONE', 'واحد'),
       arabic: word.sentence,
       meaning: word.sentenceMeaning,
+      meaningUr: word.sentenceMeaningUr,
     })
   }
 
@@ -28,7 +29,8 @@ function buildExamples(word: SceneWord, t: Props['t']): Example[] {
     examples.push({
       label: t('TWO', 'تثنیہ'),
       arabic: (word.gender === 'm' ? 'هَذَانِ' : 'هَاتَانِ') + ' ' + word.dual + '.',
-      meaning: t('These are two.', 'یہ دو ہیں۔'),
+      meaning: 'These are two.',
+      meaningUr: 'یہ دو ہیں۔',
     })
   }
 
@@ -36,7 +38,8 @@ function buildExamples(word: SceneWord, t: Props['t']): Example[] {
     examples.push({
       label: t('MANY', 'جمع'),
       arabic: (word.human ? 'هَؤُلَاءِ' : 'هَذِهِ') + ' ' + word.plural + '.',
-      meaning: t(word.human ? 'These are people.' : 'These are several.', word.human ? 'یہ لوگ ہیں۔' : 'یہ کئی ہیں۔'),
+      meaning: word.human ? 'These are people.' : 'These are several.',
+      meaningUr: word.human ? 'یہ لوگ ہیں۔' : 'یہ کئی ہیں۔',
     })
   }
 
@@ -44,7 +47,7 @@ function buildExamples(word: SceneWord, t: Props['t']): Example[] {
 }
 
 export default function VocabularyCard({ word, index, language, imageSrc, onExpand, onSpeak, t }: Props) {
-  const examples = buildExamples(word, t)
+  const examples = buildVocabularyExamples(word, t)
 
   return (
     <article className="scene-word-card scene-word-card-primitive">
@@ -88,7 +91,7 @@ export default function VocabularyCard({ word, index, language, imageSrc, onExpa
           <div className="scene-number-example" key={example.label}>
             <small>{example.label}</small>
             <b lang="ar" dir="rtl">{example.arabic}</b>
-            <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaning)}</span>
+            <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
             <button
               type="button"
               onClick={() => onSpeak(example.arabic)}
