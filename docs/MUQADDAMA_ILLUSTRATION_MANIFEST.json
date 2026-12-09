@@ -3,16 +3,16 @@
   "project": "SarfMastery Muqaddama",
   "purpose": "Authoritative inventory for the first illustrated Muqaddama vocabulary set. Existing Arabic and translations are copied from the current lesson modules and remain subject to linguistic review.",
   "illustrationSpec": {
-    "style": "cohesive full-colour child-friendly cartoon pictograms from the OpenMoji Color set",
+    "style": "cohesive colourful anime-inspired storybook illustrations; all human figures in modest Islamic attire",
     "background": "transparent PNG artwork; app card supplies the soft scene background",
     "format": "individual PNG per vocabulary item, 618×618 source artwork",
     "noEmbeddedText": true,
     "languageLabels": "Arabic, transliteration, and translations remain editable app text",
     "target": "small reusable word-card illustration; scene banners handled separately",
-    "source": "OpenMoji Color, CC BY-SA 4.0; see public/images/muqaddama/illustrations/ATTRIBUTION.md"
+    "source": "Original AI-generated artwork for new items; prior assets retain provenance in ATTRIBUTION.md"
   },
   "themeCount": 15,
-  "existingWordCount": 120,
+  "existingWordCount": 127,
   "themes": [
     {
       "id": "animals",
@@ -291,6 +291,62 @@
           "english": "a clock",
           "image": "/images/muqaddama/illustrations/classroom/saatun.png",
           "assetStatus": "download-scripted"
+        },
+        {
+          "emoji": "🗺️",
+          "arabic": "خَرِيطَةُ الْعَالَمِ",
+          "transliteration": "kharitatu al-alam",
+          "english": "a world map",
+          "image": "/images/muqaddama/illustrations/classroom/kharitatu-al-alam.png",
+          "assetStatus": "generated"
+        },
+        {
+          "emoji": "🗓️",
+          "arabic": "تَقْوِيمٌ",
+          "transliteration": "taqwimun",
+          "english": "a calendar",
+          "image": "/images/muqaddama/illustrations/classroom/taqwimun.png",
+          "assetStatus": "generated"
+        },
+        {
+          "emoji": "👨🏻‍🏫",
+          "arabic": "مُعَلِّمٌ",
+          "transliteration": "muallimun",
+          "english": "a male teacher",
+          "image": "/images/muqaddama/illustrations/classroom/muallimun.png",
+          "assetStatus": "generated"
+        },
+        {
+          "emoji": "👩🏻‍🏫",
+          "arabic": "مُعَلِّمَةٌ",
+          "transliteration": "muallimatun",
+          "english": "a female teacher",
+          "image": "/images/muqaddama/illustrations/classroom/muallimatun.png",
+          "assetStatus": "pending-islamic-attire-artwork"
+        },
+        {
+          "emoji": "👨🏻‍🎓",
+          "arabic": "طَالِبٌ",
+          "transliteration": "talibun",
+          "english": "a male student",
+          "image": "/images/muqaddama/illustrations/classroom/talibun.png",
+          "assetStatus": "pending-islamic-attire-artwork"
+        },
+        {
+          "emoji": "👩🏻‍🎓",
+          "arabic": "طَالِبَةٌ",
+          "transliteration": "talibatun",
+          "english": "a female student",
+          "image": "/images/muqaddama/illustrations/classroom/talibatun.png",
+          "assetStatus": "pending-islamic-attire-artwork"
+        },
+        {
+          "emoji": "👨🏻‍🎓👩🏻‍🎓",
+          "arabic": "طُلَّابٌ",
+          "transliteration": "tullabun",
+          "english": "students",
+          "image": "/images/muqaddama/illustrations/classroom/tullabun.png",
+          "assetStatus": "pending-islamic-attire-artwork"
         }
       ]
     },
