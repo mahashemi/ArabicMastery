@@ -13,7 +13,7 @@ const manifest:Array<[string,string,string,string,string,string,string?]>=[
 const progressKey='muqaddama-scene-progress-v1'
 const imageSlug=(value:string)=>value.toLowerCase().replace(/ā/g,'a').replace(/ī/g,'i').replace(/ū/g,'u').replace(/ḥ/g,'h').replace(/ṣ/g,'s').replace(/ṭ/g,'t').replace(/ḍ/g,'d').replace(/ẓ/g,'z').replace(/[ʿʾ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'word'
 function numberExamples(word:SceneWord,t:(en:string,ur:string)=>string){
- const examples=[{label:t('ONE','واحد'),arabic:word.sentence,meaning:t(word.sentenceMeaning,word.sentenceMeaningUr)}]
+ const examples=word.number==='plural'?[]:[{label:t('ONE','واحد'),arabic:word.sentence,meaning:t(word.sentenceMeaning,word.sentenceMeaningUr)}]
  if(word.dual)examples.push({label:t('TWO','تثنیہ'),arabic:(word.gender==='m'?'هَذَانِ':'هَاتَانِ')+' '+word.dual+'.',meaning:t('These are two.','یہ دو ہیں۔')})
  if(word.plural)examples.push({label:t('MANY','جمع'),arabic:(word.human?'هَؤُلَاءِ':'هَذِهِ')+' '+word.plural+'.',meaning:t(word.human?'These are people.':'These are several.',word.human?'یہ لوگ ہیں۔':'یہ کئی ہیں۔')})
  return examples
