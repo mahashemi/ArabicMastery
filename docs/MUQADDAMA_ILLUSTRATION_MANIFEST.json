@@ -12,7 +12,7 @@
     "source": "OpenMoji Color, CC BY-SA 4.0; see public/images/muqaddama/illustrations/ATTRIBUTION.md"
   },
   "themeCount": 15,
-  "existingWordCount": 120,
+  "existingWordCount": 127,
   "themes": [
     {
       "id": "animals",
@@ -291,6 +291,62 @@
           "english": "a clock",
           "image": "/images/muqaddama/illustrations/classroom/saatun.png",
           "assetStatus": "download-scripted"
+        },
+        {
+          "emoji": "🟩",
+          "arabic": "سَبُّورَةٌ سَوْدَاءُ",
+          "transliteration": "sabbūratun-sawdāʾu",
+          "english": "a blackboard",
+          "image": "/images/muqaddama/illustrations/classroom/sabburatun-sawdau.png",
+          "assetStatus": "storybook-pending"
+        },
+        {
+          "emoji": "🗺️",
+          "arabic": "خَرِيطَةُ الْعَالَمِ",
+          "transliteration": "kharīṭatul-ʿālam",
+          "english": "a world map",
+          "image": "/images/muqaddama/illustrations/classroom/kharitatul-alam.png",
+          "assetStatus": "storybook-pending"
+        },
+        {
+          "emoji": "🗓️",
+          "arabic": "تَقْوِيمٌ",
+          "transliteration": "taqwīmun",
+          "english": "a calendar",
+          "image": "/images/muqaddama/illustrations/classroom/taqwimun.png",
+          "assetStatus": "storybook-pending"
+        },
+        {
+          "emoji": "👨‍🏫",
+          "arabic": "مُعَلِّمٌ",
+          "transliteration": "muʿallimun",
+          "english": "a male teacher",
+          "image": "/images/muqaddama/illustrations/classroom/muallimun.png",
+          "assetStatus": "storybook-pending"
+        },
+        {
+          "emoji": "👩‍🏫",
+          "arabic": "مُعَلِّمَةٌ",
+          "transliteration": "muʿallimatun",
+          "english": "a female teacher",
+          "image": "/images/muqaddama/illustrations/classroom/muallimatun.png",
+          "assetStatus": "storybook-pending"
+        },
+        {
+          "emoji": "👨‍🎓",
+          "arabic": "طَالِبٌ",
+          "transliteration": "ṭālibun",
+          "english": "a male student",
+          "image": "/images/muqaddama/illustrations/classroom/talibun.png",
+          "assetStatus": "storybook-pending"
+        },
+        {
+          "emoji": "👩‍🎓",
+          "arabic": "طَالِبَةٌ",
+          "transliteration": "ṭālibatun",
+          "english": "a female student",
+          "image": "/images/muqaddama/illustrations/classroom/talibatun.png",
+          "assetStatus": "storybook-pending"
         }
       ]
     },
