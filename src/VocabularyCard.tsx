@@ -1,0 +1,104 @@
+import { Maximize2, Volume2 } from 'lucide-react'
+import type { SceneWord } from './muqaddama/types'
+
+type Example = { label: string; arabic: string; meaning: string }
+
+type Props = {
+  word: SceneWord
+  index: number
+  language: string
+  imageSrc: string
+  onExpand: () => void
+  onSpeak: (text: string) => void
+  t: (english: string, urdu: string) => string
+}
+
+function buildExamples(word: SceneWord, t: Props['t']): Example[] {
+  const examples: Example[] = []
+
+  if (word.number !== 'plural') {
+    examples.push({
+      label: t('ONE', 'واحد'),
+      arabic: word.sentence,
+      meaning: word.sentenceMeaning,
+    })
+  }
+
+  if (word.dual) {
+    examples.push({
+      label: t('TWO', 'تثنیہ'),
+      arabic: (word.gender === 'm' ? 'هَذَانِ' : 'هَاتَانِ') + ' ' + word.dual + '.',
+      meaning: t('These are two.', 'یہ دو ہیں۔'),
+    })
+  }
+
+  if (word.plural) {
+    examples.push({
+      label: t('MANY', 'جمع'),
+      arabic: (word.human ? 'هَؤُلَاءِ' : 'هَذِهِ') + ' ' + word.plural + '.',
+      meaning: t(word.human ? 'These are people.' : 'These are several.', word.human ? 'یہ لوگ ہیں۔' : 'یہ کئی ہیں۔'),
+    })
+  }
+
+  return examples
+}
+
+export default function VocabularyCard({ word, index, language, imageSrc, onExpand, onSpeak, t }: Props) {
+  const examples = buildExamples(word, t)
+
+  return (
+    <article className="scene-word-card scene-word-card-primitive">
+      <div className="scene-word-top">
+        <small>{t('WORD', 'لفظ')} {String(index + 1).padStart(2, '0')}</small>
+        <button
+          type="button"
+          className="scene-word-expand-hint"
+          aria-label={t('Expand word card: ' + word.meaning, 'کارڈ کھولیں: ' + word.meaningUr)}
+          onClick={onExpand}
+        >
+          <Maximize2 size={15} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="scene-word-image-wrap">
+        <img
+          className="scene-word-photo"
+          src={imageSrc}
+          alt={word.meaning}
+          loading="lazy"
+          decoding="async"
+          width="320"
+          height="220"
+          onError={(event) => {
+            event.currentTarget.style.display = 'none'
+            event.currentTarget.nextElementSibling?.classList.remove('is-hidden')
+          }}
+        />
+        <span className="scene-word-fallback is-hidden" aria-hidden="true">{word.emoji}</span>
+      </div>
+
+      <b className="scene-word-arabic" lang="ar" dir="rtl">{word.arabic}</b>
+      <span className="scene-word-translit">{word.transliteration}</span>
+      <strong className="scene-word-meaning" lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
+        {t(word.meaning, word.meaningUr)}
+      </strong>
+
+      <div className="scene-number-forms scene-number-forms-card" aria-label={t('One, two, and many sentence examples', 'واحد، تثنیہ اور جمع کے جملے')}>
+        {examples.map((example) => (
+          <div className="scene-number-example" key={example.label}>
+            <small>{example.label}</small>
+            <b lang="ar" dir="rtl">{example.arabic}</b>
+            <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaning)}</span>
+            <button
+              type="button"
+              onClick={() => onSpeak(example.arabic)}
+              aria-label={t('Hear ' + example.label, 'سنیں ' + example.label)}
+            >
+              <Volume2 size={13} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </article>
+  )
+}
