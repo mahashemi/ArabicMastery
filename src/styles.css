@@ -1038,3 +1038,40 @@ details.learning-path-card{padding:0}
 @media(max-width:620px){.learning-path-grid{grid-template-columns:1fr;gap:12px}.learning-path-card,.learning-path-card>summary{min-height:0;padding:19px}.learning-path-card>strong{font-size:20px}.learning-path-number{top:16px;right:17px}.learning-path-details{padding:0 14px 14px}.learning-path-section{margin-top:30px}}
 
 .learning-path-card>summary>strong{color:#2c4938;font:500 22px/1.25 Georgia,serif}
+
+
+/* Muqaddama illustrated vocabulary cards and expanded word viewer */
+.scene-word-card-interactive{cursor:zoom-in;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.scene-word-card-interactive:hover{transform:translateY(-3px);border-color:#b9cdb8;box-shadow:0 12px 26px rgba(37,71,48,.09)}
+.scene-word-card-interactive:focus-visible{outline:3px solid #8eae8d;outline-offset:3px}
+.scene-word-expand-hint{color:#879783;font-size:8px}
+.scene-word-image-wrap{display:grid;place-items:center;position:relative;width:100%;height:174px;margin:9px 0 7px;overflow:hidden;border-radius:13px;background:linear-gradient(145deg,#f3f6ed,#fbf8ed)}
+.scene-word-photo{display:block;width:100%;height:100%;padding:8px;object-fit:contain;transition:transform .2s ease}
+.scene-word-card-interactive:hover .scene-word-photo{transform:scale(1.035)}
+.scene-word-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:58px}
+.scene-word-fallback.is-hidden{display:none}
+.scene-word-modal-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:rgba(20,35,27,.64);backdrop-filter:blur(5px)}
+.scene-word-modal{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,520px);max-height:min(92dvh,900px);overflow:auto;padding:20px 24px 18px;border:1px solid #e2e9df;border-radius:24px;background:#fffefa;box-shadow:0 24px 80px rgba(0,0,0,.24);overscroll-behavior:contain}
+.scene-word-modal-toolbar{display:flex;align-items:center;justify-content:space-between;width:100%;color:#9aa18f;font-size:9px;font-weight:800;letter-spacing:.1em}
+.scene-word-modal-close{display:grid;place-items:center;width:34px;height:34px;border:1px solid #e7eae2;border-radius:50%;background:#f8faf5;color:#45644b;font-size:25px;line-height:1}
+.scene-word-modal-image{display:grid;place-items:center;width:min(100%,360px);height:clamp(190px,34vh,300px);margin:7px auto 10px;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#f1f5ea,#fbf6e8)}
+.scene-word-modal-image img{display:block;width:100%;height:100%;padding:10px;object-fit:contain}
+.scene-word-modal-image .scene-word-fallback{font-size:92px}
+.scene-word-modal-arabic{color:#315b47;text-align:center;font:700 clamp(32px,6vw,43px)/1.7 var(--arabic-font),serif}
+.scene-word-modal-translit{color:#8a9486;font-size:12px;direction:ltr}
+.scene-word-modal-meaning{margin:6px 0 14px;color:#526b52;text-align:center;font-size:16px}
+.scene-word-modal-sentence{display:grid;gap:7px;width:100%;padding:13px;border-radius:13px;background:#f5f7f1;text-align:center}
+.scene-word-modal-sentence>b{color:#3e6048;font:700 21px/1.7 var(--arabic-font),serif}
+.scene-word-modal-sentence>span{color:#7b8778;font-size:11px}
+.scene-word-modal-sentence>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;justify-self:center;margin-top:3px;padding:8px 13px;border:1px solid #e0e8dd;border-radius:999px;background:#fffefa;color:#57775b;font-size:10px}
+.scene-word-modal-forms{display:flex;justify-content:center;gap:12px;width:100%;margin-top:13px}
+.scene-word-modal-forms>span{display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;padding:9px 5px;border:1px solid #e9ede5;border-radius:10px}
+.scene-word-modal-forms small{color:#9aa18f;font-size:8px;letter-spacing:.08em}
+.scene-word-modal-forms b{color:#315b47;font:700 20px/1.6 var(--arabic-font),serif}
+.scene-word-modal-nav{display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:16px}
+.scene-word-modal-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 15px;border:1px solid #dfe8dc;border-radius:12px;background:#f5f8f2;color:#42664e;font-size:11px;font-weight:700}
+.scene-word-modal-nav button:last-child{margin-left:auto;border-color:#365e45;background:#365e45;color:#fffefa}
+.scene-word-modal-nav button:disabled{opacity:.35;cursor:not-allowed}
+.scene-word-modal-keyboard{margin:10px 0 0;color:#a0a494;text-align:center;font-size:9px;line-height:1.6}
+@media(min-width:650px){.scene-word-image-wrap{height:185px}}
+@media(max-width:480px){.scene-word-modal-backdrop{padding:9px}.scene-word-modal{max-height:94dvh;padding:14px 14px 13px;border-radius:19px}.scene-word-image-wrap{height:145px}.scene-word-modal-image{height:clamp(175px,30vh,245px)}.scene-word-modal-forms{gap:6px}.scene-word-modal-forms b{font-size:17px}}
