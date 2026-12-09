@@ -14,6 +14,6 @@ export const scene:ScenePack={title:"Classroom",titleUr:"کلاس روم",descri
     ,{emoji:"👩🏻‍🏫",arabic:"مُعَلِّمَةٌ",transliteration:"muallimatun",meaning:"a female teacher",meaningUr:"استانی",sentence:"هٰذِهِ مُعَلِّمَةٌ.",sentenceMeaning:"This is a female teacher.",sentenceMeaningUr:"یہ ایک استانی ہیں۔",dual:"مُعَلِّمَتَانِ",plural:"مُعَلِّمَاتٌ",human:true,gender:"f"}
     ,{emoji:"👨🏻‍🎓",arabic:"طَالِبٌ",transliteration:"talibun",meaning:"a male student",meaningUr:"طالب علم",sentence:"هٰذَا طَالِبٌ.",sentenceMeaning:"This is a student.",sentenceMeaningUr:"یہ ایک طالب علم ہے۔",dual:"طَالِبَانِ",plural:"طُلَّابٌ",human:true,gender:"m"}
     ,{emoji:"👩🏻‍🎓",arabic:"طَالِبَةٌ",transliteration:"talibatun",meaning:"a female student",meaningUr:"طالبہ",sentence:"هٰذِهِ طَالِبَةٌ.",sentenceMeaning:"This is a female student.",sentenceMeaningUr:"یہ ایک طالبہ ہے۔",dual:"طَالِبَتَانِ",plural:"طَالِبَاتٌ",human:true,gender:"f"}
-    ,{emoji:"👨🏻‍🎓👩🏻‍🎓",arabic:"طُلَّابٌ",transliteration:"tullabun",meaning:"students",meaningUr:"طلبہ",sentence:"هٰؤُلَاءِ طُلَّابٌ.",sentenceMeaning:"These are students.",sentenceMeaningUr:"یہ طلبہ ہیں۔",plural:"طُلَّابٌ",human:true,gender:"m"}
+    ,{emoji:"👨🏻‍🎓👩🏻‍🎓",arabic:"طُلَّابٌ",number:"plural",transliteration:"tullabun",meaning:"students",meaningUr:"طلبہ",sentence:"هٰؤُلَاءِ طُلَّابٌ.",sentenceMeaning:"These are students.",sentenceMeaningUr:"یہ طلبہ ہیں۔",plural:"طُلَّابٌ",human:true,gender:"m"}
 
 ]}
