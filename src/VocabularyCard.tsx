@@ -1,4 +1,5 @@
 import { Maximize2, Volume2 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { SceneWord } from './muqaddama/types'
 
 export type VocabularyExample = { label: string; arabic: string; meaning: string; meaningUr: string }
@@ -7,8 +8,9 @@ type Props = {
   word: SceneWord
   index: number
   language: string
-  imageSrc: string
-  onExpand: () => void
+  imageSrc?: string
+  fallback?: ReactNode
+  onExpand?: () => void
   onSpeak: (text: string) => void
   t: (english: string, urdu: string) => string
 }
@@ -53,18 +55,18 @@ export default function VocabularyCard({ word, index, language, imageSrc, onExpa
     <article className="scene-word-card scene-word-card-primitive">
       <div className="scene-word-top">
         <small>{t('WORD', 'لفظ')} {String(index + 1).padStart(2, '0')}</small>
-        <button
+        {onExpand && <button
           type="button"
           className="scene-word-expand-hint"
           aria-label={t('Expand word card: ' + word.meaning, 'کارڈ کھولیں: ' + word.meaningUr)}
           onClick={onExpand}
         >
           <Maximize2 size={15} aria-hidden="true" />
-        </button>
+        </button>}
       </div>
 
       <div className="scene-word-image-wrap">
-        <img
+        {imageSrc ? <img
           className="scene-word-photo"
           src={imageSrc}
           alt={word.meaning}
@@ -76,8 +78,8 @@ export default function VocabularyCard({ word, index, language, imageSrc, onExpa
             event.currentTarget.style.display = 'none'
             event.currentTarget.nextElementSibling?.classList.remove('is-hidden')
           }}
-        />
-        <span className="scene-word-fallback is-hidden" aria-hidden="true">{word.emoji}</span>
+        /> : null}
+        <span className={imageSrc ? 'scene-word-fallback is-hidden' : 'scene-word-fallback'} aria-hidden="true">{fallback ?? word.emoji}</span>
       </div>
 
       <b className="scene-word-arabic" lang="ar" dir="rtl">{word.arabic}</b>
