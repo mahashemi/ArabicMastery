@@ -745,7 +745,7 @@
 .beginner-disclaimer{margin:14px 0 0;font-size:9px;line-height:1.7;color:#96968a}
 @media(max-width:850px){.alphabet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.absolute-beginner-entry{align-items:flex-start;flex-direction:column;padding:21px}.beginner-overview{grid-template-columns:1fr}.beginner-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.beginner-chunk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.alphabet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.qaida-step-list{grid-template-columns:repeat(2,minmax(0,1fr))}.beginner-next-card{align-items:flex-start;flex-direction:column}}
-@media(max-width:480px){.beginner-section-heading{grid-template-columns:37px minmax(0,1fr);gap:10px}.beginner-step{width:35px;height:35px;border-radius:10px}.picture-word-content>b{font-size:22px}.alphabet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.picture-chat-scene{gap:12px;padding:14px}.picture-chat-scene>span{width:65px;height:65px;font-size:34px}.picture-chat-scene b{font-size:22px}.beginner-tabs button{padding:11px 10px}.beginner-tabs button strong{font-size:10px}.sound-practice-card{padding:14px}}
+@media(max-width:480px){.beginner-section-heading{grid-template-columns:37px minmax(0,1fr);gap:10px}.beginner-step{width:35px;height:35px;border-radius:10px}.alphabet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.picture-chat-scene{gap:12px;padding:14px}.picture-chat-scene>span{width:65px;height:65px;font-size:34px}.picture-chat-scene b{font-size:22px}.beginner-tabs button{padding:11px 10px}.beginner-tabs button strong{font-size:10px}.sound-practice-card{padding:14px}}
 @media(max-width:360px){.beginner-chunk-grid{grid-template-columns:1fr}.beginner-tabs{gap:6px}.beginner-tabs button{padding:9px 8px}}
 
 
@@ -841,7 +841,7 @@
 .gender-pair-grid p{margin:2px 0 0;color:#7b8478;font-size:10px}
 .picture-chat-scene>span img{display:block;width:112px;height:100px;object-fit:cover;border-radius:12px}
 @media(max-width:850px){.muqaddama-foundations-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gender-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.number-pattern-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.muqaddama-path-heading{align-items:flex-start;flex-direction:column}.muqaddama-path-heading>.primary-button{width:100%;justify-content:center}.muqaddama-foundations-grid,.term-curriculum-grid,.number-pattern-grid{grid-template-columns:1fr}.term-curriculum-card summary{padding:17px}.term-curriculum-card summary:after{right:15px}.lecture-plan-list li{grid-template-columns:26px minmax(0,1fr) auto;gap:6px;padding:8px 6px}.lecture-title{font-size:10px}.picture-word-card .gender-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.language-switcher select{min-height:34px;padding:6px 8px;font-size:11px}}
+@media(max-width:620px){.muqaddama-path-heading{align-items:flex-start;flex-direction:column}.muqaddama-path-heading>.primary-button{width:100%;justify-content:center}.muqaddama-foundations-grid,.term-curriculum-grid,.number-pattern-grid{grid-template-columns:1fr}.term-curriculum-card summary{padding:17px}.term-curriculum-card summary:after{right:15px}.lecture-plan-list li{grid-template-columns:26px minmax(0,1fr) auto;gap:6px;padding:8px 6px}.lecture-title{font-size:10px}.gender-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.language-switcher select{min-height:34px;padding:6px 8px;font-size:11px}}
 @media(max-width:380px){.gender-pair-grid{grid-template-columns:1fr}}
 
 
