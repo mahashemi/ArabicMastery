@@ -1,9 +1,10 @@
-# Muqaddama artwork notes
+# Muqaddama interim artwork credits
 
-All Muqaddama artwork is bundled locally with the application.
+The current compact vocabulary pictograms in `artwork/{scene}-{word}.png` are from the **OpenMoji Color** collection by the OpenMoji project (Hochschule für Gestaltung Schwäbisch Gmünd). They are interim artwork, not the final storybook-style illustrations planned for the learning cards.
 
-- Vocabulary illustrations: `artwork/{scene}-{word}.png`
-- Setting thumbnails: `artwork/setting-{scene}.svg`
-- Arabic words, transliteration, meanings, and example sentences are rendered as live text, never baked into the artwork.
+- Source: https://github.com/hfg-gmuend/openmoji
+- Artwork directory: https://github.com/hfg-gmuend/openmoji/tree/master/color/618x618
+- License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+- License text: https://creativecommons.org/licenses/by-sa/4.0/
 
-This file records the asset layout, not a blanket license grant. Check the source and current terms for any generated or third-party artwork before redistributing individual assets outside this project.
+The goal is to replace these interim pictograms with the polished Figma-generated illustrations already being developed for Muqaddama. Keep this attribution until every OpenMoji file has been replaced or removed.
