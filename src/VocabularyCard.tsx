@@ -51,7 +51,7 @@ export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
   return examples
 }
 
-export default function VocabularyCard({ word, index, language, imageSrc, onExpand, onSpeak, t }: Props) {
+export default function VocabularyCard({ word, index, language, imageSrc, fallback, onExpand, onSpeak, t }: Props) {
   const examples = buildVocabularyExamples(word)
 
   return (
