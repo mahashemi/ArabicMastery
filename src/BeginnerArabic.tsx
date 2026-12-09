@@ -1,16 +1,16 @@
 import { useState } from 'react'
-import { Apple, ArrowLeft, ArrowRight, BookOpen, Cat, Check, ChevronRight, CircleDot, Droplets, Fish, GlassWater, House, MessageCircle, Pencil, RotateCcw, Sparkles, TreePine, UsersRound, Wheat, Volume2 } from 'lucide-react'
+import { Apple, ArrowLeft, ArrowRight, BookOpen, Cat, Check, ChevronRight, MessageCircle, RotateCcw, Sparkles, UsersRound, Volume2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
 import VocabularyCard from './VocabularyCard'
 
 type BeginnerTab = 'speak' | 'patterns' | 'letters' | 'sounds' | 'chat'
-type PatternWord = { icon: LucideIcon; arabic: string; latin: string; meaning: string; meaningUr: string; sentence: string; sentenceMeaning: string; sentenceMeaningUr: string; voice: string; dual?: string; plural?: string; gender: 'masculine' | 'feminine' }
+type PatternWord = { icon: LucideIcon; arabic: string; latin: string; meaning: string; meaningUr: string; sentence: string; sentenceMeaning: string; sentenceMeaningUr: string; dual?: string; plural?: string; gender: 'masculine' | 'feminine' }
 
 const patternWords: PatternWord[] = [
-  { icon:BookOpen, arabic:'كِتَابٌ', latin:'kitābun', meaning:'a book', meaningUr:'ایک کتاب', sentence:'هٰذَا كِتَابٌ.', sentenceMeaning:'This is a book.', sentenceMeaningUr:'یہ ایک کتاب ہے۔', voice:'كِتَابٌ', dual:'كِتَابَانِ', plural:'كُتُبٌ', gender:'masculine' },
-  { icon:Apple, arabic:'تُفَّاحَةٌ', latin:'tuffāḥatun', meaning:'an apple', meaningUr:'ایک سیب', sentence:'هٰذِهِ تُفَّاحَةٌ.', sentenceMeaning:'This is an apple.', sentenceMeaningUr:'یہ ایک سیب ہے۔', voice:'تُفَّاحَةٌ', dual:'تُفَّاحَتَانِ', plural:'تُفَّاحَاتٌ', gender:'feminine' },
-  { icon:Cat, arabic:'قِطَّةٌ', latin:'qiṭṭatun', meaning:'a cat', meaningUr:'ایک بلی', sentence:'هٰذِهِ قِطَّةٌ.', sentenceMeaning:'This is a cat.', sentenceMeaningUr:'یہ ایک بلی ہے۔', voice:'قِطَّةٌ', dual:'قِطَّتَانِ', plural:'قِطَطٌ', gender:'feminine' },
+  { icon:BookOpen, arabic:'كِتَابٌ', latin:'kitābun', meaning:'a book', meaningUr:'ایک کتاب', sentence:'هٰذَا كِتَابٌ.', sentenceMeaning:'This is a book.', sentenceMeaningUr:'یہ ایک کتاب ہے۔', dual:'كِتَابَانِ', plural:'كُتُبٌ', gender:'masculine' },
+  { icon:Apple, arabic:'تُفَّاحَةٌ', latin:'tuffāḥatun', meaning:'an apple', meaningUr:'ایک سیب', sentence:'هٰذِهِ تُفَّاحَةٌ.', sentenceMeaning:'This is an apple.', sentenceMeaningUr:'یہ ایک سیب ہے۔', dual:'تُفَّاحَتَانِ', plural:'تُفَّاحَاتٌ', gender:'feminine' },
+  { icon:Cat, arabic:'قِطَّةٌ', latin:'qiṭṭatun', meaning:'a cat', meaningUr:'ایک بلی', sentence:'هٰذِهِ قِطَّةٌ.', sentenceMeaning:'This is a cat.', sentenceMeaningUr:'یہ ایک بلی ہے۔', dual:'قِطَّتَانِ', plural:'قِطَطٌ', gender:'feminine' },
 ]
 
 const letters = [
@@ -153,7 +153,7 @@ export default function BeginnerArabic({ initialTab = 'patterns' }: { initialTab
       <div className="eyebrow">{t("MUQADDAMA · THE FOUNDATIONAL LECTURE SERIES","مقدمہ · بنیادی اسباق کا سلسلہ")}</div>
       <h1>{t("Your first steps in Arabic.","عربی میں آپ کے پہلے قدم۔")}</h1>
       <a className="scene-library-entry" href="#/muqaddama/scenes"><span className="scene-library-entry-icon">🏡</span><span><strong>{t("Explore 15 everyday settings","روزمرہ کے ۱۵ مناظر دیکھیں")}</strong><small>{t("Classroom · home · masjid · market · nature and more","کلاس روم · گھر · مسجد · بازار · فطرت اور بہت کچھ")}</small></span><ChevronRight size={17}/></a>
-      <p className="language-page-lead" lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("No grammar terms. No memorising tables. Look at a photograph, hear a sound, say a little Arabic, and build confidence one small step at a time.","قواعد کی اصطلاحات یا جدول یاد کرنے کی ضرورت نہیں۔ تصویر دیکھیں، آواز سنیں، عربی بولیں اور آہستہ آہستہ اعتماد پیدا کریں۔")}</p>
+      <p className="language-page-lead" lang={language} dir={language==="ur"?"rtl":"ltr"}>{t("No grammar terms. No memorising tables. Look at an illustration, hear a sound, say a little Arabic, and build confidence one small step at a time.","قواعد کی اصطلاحات یا جدول یاد کرنے کی ضرورت نہیں۔ تصویر دیکھیں، آواز سنیں، عربی بولیں اور آہستہ آہستہ اعتماد پیدا کریں۔")}</p>
       <div className="beginner-overview">
         <div><Sparkles/><span><strong>{t("Start with meaning","معنی سے آغاز کریں")}</strong><small>{t("See it · hear it · say it","دیکھیں · سنیں · بولیں")}</small></span></div>
         <div><BookOpen/><span><strong>{t("Learn the letters","حروف سیکھیں")}</strong><small>{t("Only if you need them","اگر ضرورت ہو")}</small></span></div>
