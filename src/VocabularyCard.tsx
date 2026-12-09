@@ -2,7 +2,7 @@ import { Maximize2, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SceneWord } from './muqaddama/types'
 
-export type VocabularyExample = { label: string; arabic: string; meaning: string; meaningUr: string }
+export type VocabularyExample = { label: 'ONE' | 'TWO' | 'MANY'; labelUr: string; arabic: string; meaning: string; meaningUr: string }
 
 type Props = {
   word: SceneWord
@@ -15,12 +15,13 @@ type Props = {
   t: (english: string, urdu: string) => string
 }
 
-export function buildVocabularyExamples(word: SceneWord, t: Props['t']): VocabularyExample[] {
+export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
   const examples: VocabularyExample[] = []
 
   if (word.number !== 'plural') {
     examples.push({
-      label: t('ONE', 'واحد'),
+      label: 'ONE',
+      labelUr: 'واحد',
       arabic: word.sentence,
       meaning: word.sentenceMeaning,
       meaningUr: word.sentenceMeaningUr,
@@ -29,7 +30,8 @@ export function buildVocabularyExamples(word: SceneWord, t: Props['t']): Vocabul
 
   if (word.dual) {
     examples.push({
-      label: t('TWO', 'تثنیہ'),
+      label: 'TWO',
+      labelUr: 'تثنیہ',
       arabic: (word.gender === 'm' ? 'هَذَانِ' : 'هَاتَانِ') + ' ' + word.dual + '.',
       meaning: 'These are two.',
       meaningUr: 'یہ دو ہیں۔',
@@ -38,7 +40,8 @@ export function buildVocabularyExamples(word: SceneWord, t: Props['t']): Vocabul
 
   if (word.plural) {
     examples.push({
-      label: t('MANY', 'جمع'),
+      label: 'MANY',
+      labelUr: 'جمع',
       arabic: (word.human ? 'هَؤُلَاءِ' : 'هَذِهِ') + ' ' + word.plural + '.',
       meaning: word.human ? 'These are people.' : 'These are several.',
       meaningUr: word.human ? 'یہ لوگ ہیں۔' : 'یہ کئی ہیں۔',
@@ -49,7 +52,7 @@ export function buildVocabularyExamples(word: SceneWord, t: Props['t']): Vocabul
 }
 
 export default function VocabularyCard({ word, index, language, imageSrc, onExpand, onSpeak, t }: Props) {
-  const examples = buildVocabularyExamples(word, t)
+  const examples = buildVocabularyExamples(word)
 
   return (
     <article className="scene-word-card scene-word-card-primitive">
@@ -91,13 +94,13 @@ export default function VocabularyCard({ word, index, language, imageSrc, onExpa
       <div className="scene-number-forms scene-number-forms-card" aria-label={t('One, two, and many sentence examples', 'واحد، تثنیہ اور جمع کے جملے')}>
         {examples.map((example) => (
           <div className="scene-number-example" key={example.label}>
-            <small>{example.label}</small>
+            <small>{t(example.label, example.labelUr)}</small>
             <b lang="ar" dir="rtl">{example.arabic}</b>
             <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
             <button
               type="button"
               onClick={() => onSpeak(example.arabic)}
-              aria-label={t('Hear ' + example.label, 'سنیں ' + example.label)}
+              aria-label={t('Hear ' + example.label, 'سنیں ' + example.labelUr)}
             >
               <Volume2 size={13} />
             </button>
