@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { UiLanguageProvider } from './i18n'
 
 const LanguageFirstApp = lazy(() => import('./LanguageFirst'))
+const ArabicSurvival = lazy(() => import('./ArabicSurvival'))
 
 function AppLoading() {
   return (
@@ -23,7 +24,7 @@ export default function App() {
 
   return (
     <Suspense fallback={<AppLoading />}>
-      <UiLanguageProvider><LanguageFirstApp route={route} /></UiLanguageProvider>
+      <UiLanguageProvider>{route.startsWith('#/game/survival') ? <ArabicSurvival /> : <LanguageFirstApp route={route} />}</UiLanguageProvider>
     </Suspense>
   )
 }
