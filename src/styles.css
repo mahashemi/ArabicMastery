@@ -1079,11 +1079,6 @@ details.learning-path-card{padding:0}
 .scene-quantity-illustration.quantity-many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;padding:3px 12%}
 .scene-quantity-illustration.quantity-many .scene-quantity-item{max-width:100%;width:100%;height:100%}
 .scene-quantity-illustration.quantity-many .scene-quantity-item:last-child{grid-column:2}
-.scene-quantity-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px auto 2px}
-.scene-quantity-controls button{border:1px solid #dfe7dc;border-radius:999px;background:#fffefa;color:#718071;padding:7px 13px;font-size:10px;font-weight:700}
-.scene-quantity-controls button.selected{border-color:#7d9d80;background:#eaf2e8;color:#315b47;box-shadow:inset 0 0 0 1px #7d9d80}
-.scene-quantity-controls-modal{margin:12px auto 2px}
-.scene-quantity-controls-modal button{padding:8px 17px;font-size:11px}
 .scene-word-card-fallback{display:grid;place-items:center}
 .scene-word-modal-image .scene-quantity-illustration{min-height:210px}
 .picture-chat-page{max-width:900px}
@@ -1123,7 +1118,6 @@ details.learning-path-card{padding:0}
  .picture-chat-round{padding:14px}
  .picture-chat-options{grid-template-columns:minmax(0,1fr)}
  .picture-chat-prompt{gap:8px;flex-wrap:wrap}
- .scene-quantity-controls button{padding:7px 10px}
  .scene-quantity-illustration.quantity-many{padding:3px 5%}
 }
 
