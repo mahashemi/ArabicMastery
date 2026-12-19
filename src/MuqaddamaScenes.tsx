@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Volume2 } from 'lucide-react'
 import VocabularyCard, { buildVocabularyExamples, QuantityIllustration, quantityOptions, type QuantityMode } from './VocabularyCard'
 import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
-import type { ScenePack } from './muqaddama/types'
+import type { ScenePack, SceneWord } from './muqaddama/types'
 
 type Loader=()=>Promise<{scene:ScenePack}>
 const loaders:Record<string,Loader>={
