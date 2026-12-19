@@ -129,31 +129,19 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
             onSpeak(example.arabic)
           }
           return (
-            <div
+            <button
+              type="button"
               className={selected ? 'scene-number-example is-selected' : 'scene-number-example'}
               key={example.label}
-              role="button"
-              tabIndex={0}
               aria-pressed={selected}
+              aria-label={t('Select and hear ' + example.label + ' form', example.labelUr + ' صیغہ منتخب کریں اور سنیں')}
               onClick={selectExample}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  selectExample()
-                }
-              }}
             >
               <small>{t(example.label, example.labelUr)}</small>
               <b lang="ar" dir="rtl">{example.arabic}</b>
               <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
-              <button
-                type="button"
-                onClick={(event) => { event.stopPropagation(); selectExample() }}
-                aria-label={t('Hear ' + example.label, 'سنیں ' + example.labelUr)}
-              >
-                <Volume2 size={13} />
-              </button>
-            </div>
+              <span className="scene-number-example-audio" aria-hidden="true"><Volume2 size={13} /></span>
+            </button>
           )
         })}
       </div>
