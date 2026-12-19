@@ -1053,3 +1053,73 @@ details.learning-path-card{padding:0}
   .scene-number-forms-card .scene-number-example b{font-size:clamp(14px,1.5vw,17px)}
   .scene-number-forms-card .scene-number-example span{font-size:9px}
 }
+
+
+/* Consolidated Muqaddama landing: exactly two learner-facing entry points. */
+.muqaddama-home-page{max-width:1080px;padding-top:56px}
+.muqaddama-home-page>h1{max-width:760px}
+.muqaddama-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:34px 0 22px}
+.muqaddama-entry-card{min-height:270px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:25px;border:1px solid #e1e6dc;border-radius:18px;background:#fffefa;box-shadow:0 10px 28px #243a3109;transition:transform .18s,box-shadow .18s,border-color .18s}
+.muqaddama-entry-card:hover{transform:translateY(-3px);border-color:#b9cbb9;box-shadow:0 14px 32px #243a3112}
+.muqaddama-entry-scenes{background:linear-gradient(145deg,#fbfdf8,#f1f5ec)}
+.muqaddama-entry-chat{background:linear-gradient(145deg,#fffefa,#f6f2e8)}
+.muqaddama-entry-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:#e8efe5;color:#315b47;font-size:30px}
+.muqaddama-entry-chat .muqaddama-entry-icon{background:#f0eadc;color:#8a7046}
+.muqaddama-entry-card .section-kicker{margin-top:5px}
+.muqaddama-entry-card>strong{font:500 clamp(22px,2.4vw,29px)/1.2 Georgia,serif;color:#294338}
+.muqaddama-entry-description{color:#758075;font-size:12px;line-height:1.7;max-width:390px}
+.muqaddama-entry-action{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:10px;color:#35624d;font-size:11px;font-weight:800}
+.muqaddama-home-note{margin-top:24px;color:#8b9187;font-size:11px;line-height:1.7}
+.scene-quantity-illustration{width:100%;height:100%;min-height:120px;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.scene-quantity-item{display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:100%;height:100%;aspect-ratio:1}
+.scene-quantity-item img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain}
+.scene-quantity-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:clamp(34px,6vw,58px)}
+.scene-quantity-illustration.quantity-two{gap:4px;padding:0 8%}
+.scene-quantity-illustration.quantity-two .scene-quantity-item{max-width:48%}
+.scene-quantity-illustration.quantity-many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;padding:3px 12%}
+.scene-quantity-illustration.quantity-many .scene-quantity-item{max-width:100%;width:100%;height:100%}
+.scene-quantity-illustration.quantity-many .scene-quantity-item:last-child{grid-column:2}
+.scene-quantity-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px auto 2px}
+.scene-quantity-controls button{border:1px solid #dfe7dc;border-radius:999px;background:#fffefa;color:#718071;padding:7px 13px;font-size:10px;font-weight:700}
+.scene-quantity-controls button.selected{border-color:#7d9d80;background:#eaf2e8;color:#315b47;box-shadow:inset 0 0 0 1px #7d9d80}
+.scene-quantity-controls-modal{margin:12px auto 2px}
+.scene-quantity-controls-modal button{padding:8px 17px;font-size:11px}
+.scene-word-card-fallback{display:grid;place-items:center}
+.scene-word-modal-image .scene-quantity-illustration{min-height:210px}
+.picture-chat-page{max-width:900px}
+.picture-chat-round{margin-top:28px;padding:20px;border:1px solid #e4e8df;border-radius:18px;background:#fffefa;box-shadow:0 10px 28px #243a3109}
+.picture-chat-round-top{display:flex;align-items:center;justify-content:space-between;color:#68806d;font-size:10px;font-weight:800;letter-spacing:.1em}
+.picture-chat-round-top>span{display:flex;align-items:center;gap:8px}
+.picture-chat-round-top small{font-size:11px;letter-spacing:0}
+.picture-chat-prompt{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 12px;padding:13px;border-radius:12px;background:#f4f6ef}
+.picture-chat-prompt>b{font:700 25px/1.6 var(--arabic-font),serif;color:#315b47}
+.picture-chat-prompt>span{font-size:12px;color:#68776a}
+.picture-chat-prompt>button{display:grid;place-items:center;width:32px;height:32px;border:1px solid #dfe7dc;border-radius:50%;background:#fff;color:#54765d}
+.picture-chat-object{position:relative;display:grid;place-items:center;min-height:230px;padding:14px;background:#fafbf7;border:1px solid #edf0e8;border-radius:14px}
+.picture-chat-object>img{width:min(100%,320px);height:220px;object-fit:contain}
+.picture-chat-object>span{font-size:66px}
+.picture-chat-object>small{position:absolute;left:12px;bottom:10px;color:#9aa094;font-size:9px}
+.picture-chat-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.picture-chat-options button{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px;border:1px solid #e5e9e1;border-radius:12px;background:#fff;text-align:left;color:#405448}
+.picture-chat-options button:disabled{opacity:.9;cursor:default}
+.picture-chat-options button.correct{border-color:#77a17c;background:#eff7ed}
+.picture-chat-options button.incorrect{border-color:#d6a0a0;background:#fff3f1}
+.picture-chat-options button>span{color:#a7a48f;font-size:10px}
+.picture-chat-options button>strong{font-size:12px}
+.picture-chat-feedback{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:11px}
+.picture-chat-feedback.correct{background:#eff7ed;color:#356346}
+.picture-chat-feedback.incorrect{background:#fff4ef;color:#9b5b4b}
+.picture-chat-feedback button{display:flex;align-items:center;gap:5px;border:0;background:transparent;color:inherit;font-weight:800;white-space:nowrap}
+.picture-chat-loading{margin-top:24px;padding:25px;border:1px solid #e5e9e1;border-radius:14px;background:#fffefa;color:#718071;font-size:12px}
+.picture-chat-finish{display:grid;justify-items:center;gap:12px;margin-top:28px;padding:32px;border:1px solid #e5e9e1;border-radius:18px;background:#fffefa;text-align:center;color:#45644e}
+.picture-chat-finish h2{margin:0;font:500 26px Georgia,serif}
+.picture-chat-finish p{color:#788477;font-size:13px}
+@media(max-width:649px){
+ .muqaddama-entry-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:24px}
+ .muqaddama-entry-card{min-height:230px;padding:20px}
+ .picture-chat-round{padding:14px}
+ .picture-chat-options{grid-template-columns:minmax(0,1fr)}
+ .picture-chat-prompt{gap:8px;flex-wrap:wrap}
+ .scene-quantity-controls button{padding:7px 10px}
+ .scene-quantity-illustration.quantity-many{padding:3px 5%}
+}
