@@ -1104,8 +1104,11 @@ details.learning-path-card{padding:0}
 .picture-chat-options button:disabled{opacity:.9;cursor:default}
 .picture-chat-options button.correct{border-color:#77a17c;background:#eff7ed}
 .picture-chat-options button.incorrect{border-color:#d6a0a0;background:#fff3f1}
-.picture-chat-options button>span{color:#a7a48f;font-size:10px}
-.picture-chat-options button>strong{font-size:12px}
+.picture-chat-options button>span:first-child{color:#a7a48f;font-size:10px;flex:0 0 22px}
+.picture-chat-option-copy{display:grid;gap:3px;min-width:0}
+.picture-chat-option-copy>b{font:700 18px/1.7 var(--arabic-font),serif;color:#315b47}
+.picture-chat-option-copy>small{font-size:9px;color:#8a9588}
+.picture-chat-option-copy>strong{font-size:11px;color:#536456}
 .picture-chat-feedback{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:11px}
 .picture-chat-feedback.correct{background:#eff7ed;color:#356346}
 .picture-chat-feedback.incorrect{background:#fff4ef;color:#9b5b4b}
