@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, MessageCircle } from 'lucide-react'
+import { ArrowRight, MessageCircle } from 'lucide-react'
 import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
 
 export default function MuqaddamaHome() {
