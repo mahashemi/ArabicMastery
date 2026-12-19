@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, MessageCircle, RotateCcw, Volume2 } from 'lucide-react'
+import { ArrowRight, Check, MessageCircle, RotateCcw, Volume2 } from 'lucide-react'
 import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
 import type { ScenePack, SceneWord } from './muqaddama/types'
 
