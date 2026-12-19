@@ -56,6 +56,7 @@ export default function MuqaddamaPictureChat() {
   const { language } = useUiLanguage()
   const t = (english: string, urdu: string) => tr(language, english, urdu)
   const [rounds, setRounds] = useState<Round[]>([])
+  const [vocabulary, setVocabulary] = useState<SceneItem[]>([])
   const [roundIndex, setRoundIndex] = useState(0)
   const [selected, setSelected] = useState<Option | null>(null)
   const [feedback, setFeedback] = useState('')
@@ -86,6 +87,7 @@ export default function MuqaddamaPictureChat() {
         if (!alive) return
         const items = packs.flatMap(({ slug, scene }) => scene.words.map((word) => ({ slug, scene, word })))
         if (items.length < 4) throw new Error('Not enough scene vocabulary for a picture-chat round.')
+        setVocabulary(items)
         setRounds(makeRounds(items))
         setLoading(false)
       })
@@ -113,7 +115,7 @@ export default function MuqaddamaPictureChat() {
     setFeedback('')
   }
   const restart = () => {
-    setRounds((old) => makeRounds(old.map((round) => round.item).concat([]).length ? old.map((round) => round.item) : []))
+    setRounds(makeRounds(vocabulary))
     setRoundIndex(0)
     setSelected(null)
     setFeedback('')
