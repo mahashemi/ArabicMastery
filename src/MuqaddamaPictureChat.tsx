@@ -4,7 +4,7 @@ import { LanguageSwitcher, tr, useUiLanguage } from './i18n'
 import type { ScenePack, SceneWord } from './muqaddama/types'
 
 type SceneItem = { slug: string; scene: ScenePack; word: SceneWord }
-type Option = { meaning: string; meaningUr: string; correct: boolean }
+type Option = { arabic: string; transliteration: string; meaning: string; meaningUr: string; correct: boolean }
 type Round = { item: SceneItem; options: Option[] }
 
 const sceneLoaders: Array<[string, () => Promise<{ scene: ScenePack }>]> = [
@@ -66,12 +66,14 @@ export default function MuqaddamaPictureChat() {
 
   const makeRounds = (items: SceneItem[]) => shuffle(items).slice(0, 10).map((item) => {
     const alternatives = shuffle(items.filter((candidate) =>
-      candidate.word.meaning !== item.word.meaning &&
-      candidate.word.meaningUr !== item.word.meaningUr
+      candidate.word.arabic !== item.word.arabic &&
+      candidate.word.meaning !== item.word.meaning
     )).slice(0, 3)
     const options = shuffle([
-      { meaning: item.word.meaning, meaningUr: item.word.meaningUr, correct: true },
+      { arabic: item.word.arabic, transliteration: item.word.transliteration, meaning: item.word.meaning, meaningUr: item.word.meaningUr, correct: true },
       ...alternatives.map((candidate) => ({
+        arabic: candidate.word.arabic,
+        transliteration: candidate.word.transliteration,
         meaning: candidate.word.meaning,
         meaningUr: candidate.word.meaningUr,
         correct: false,
@@ -149,7 +151,7 @@ export default function MuqaddamaPictureChat() {
               <small>{current.item.scene.title}</small>
             </div>
             <div className="picture-chat-options">
-              {current.options.map((option, index) => <button type="button" key={option.meaning + index} disabled={Boolean(selected)} className={selected === option ? (option.correct ? 'correct' : 'incorrect') : ''} onClick={() => choose(option)}><span>{String(index + 1).padStart(2, '0')}</span><strong lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{tr(language, option.meaning, option.meaningUr)}</strong></button>)}
+              {current.options.map((option, index) => <button type="button" key={option.meaning + index} disabled={Boolean(selected)} className={selected === option ? (option.correct ? 'correct' : 'incorrect') : ''} onClick={() => choose(option)}><span>{String(index + 1).padStart(2, '0')}</span><span className="picture-chat-option-copy"><b lang="ar" dir="rtl">{option.arabic}</b><small dir="ltr">{option.transliteration}</small><strong lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{tr(language, option.meaning, option.meaningUr)}</strong></span></button>)}
             </div>
             {feedback && <div className={selected?.correct ? 'picture-chat-feedback correct' : 'picture-chat-feedback incorrect'} role="status">{feedback}<button type="button" onClick={next}>{t('Next question', 'اگلا سوال')} <ArrowRight size={15} /></button></div>}
           </section>
