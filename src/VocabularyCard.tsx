@@ -1,4 +1,4 @@
-import { Maximize2, Volume2 } from 'lucide-react'
+import { Mars, Maximize2, Venus, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SceneWord } from './muqaddama/types'
 
@@ -65,7 +65,8 @@ export function GenderIndicator({ gender, language, t }: { gender: 'm' | 'f'; la
   const masculine = gender === 'm'
   return (
     <span className={masculine ? 'scene-word-gender masculine' : 'scene-word-gender feminine'} lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
-      {t(masculine ? 'Masculine noun · مُذَكَّر' : 'Feminine noun · مُؤَنَّث', masculine ? 'مذکر اسم' : 'مؤنث اسم')}
+      {masculine ? <Mars size={13} aria-hidden="true" /> : <Venus size={13} aria-hidden="true" />}
+      <span>{t(masculine ? 'Masculine noun · مُذَكَّر' : 'Feminine noun · مُؤَنَّث', masculine ? 'مذکر اسم' : 'مؤنث اسم')}</span>
     </span>
   )
 }
@@ -123,6 +124,10 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
         {examples.map((example) => {
           const mode: QuantityMode = example.label === 'ONE' ? 'one' : example.label === 'TWO' ? 'two' : 'many'
           const selected = quantity === mode
+          const selectExample = () => {
+            onQuantityChange?.(mode)
+            onSpeak(example.arabic)
+          }
           return (
             <div
               className={selected ? 'scene-number-example is-selected' : 'scene-number-example'}
@@ -130,11 +135,11 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
               role="button"
               tabIndex={0}
               aria-pressed={selected}
-              onClick={() => onQuantityChange?.(mode)}
+              onClick={selectExample}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault()
-                  onQuantityChange?.(mode)
+                  selectExample()
                 }
               }}
             >
@@ -143,7 +148,7 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
               <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
               <button
                 type="button"
-                onClick={(event) => { event.stopPropagation(); onSpeak(example.arabic) }}
+                onClick={(event) => { event.stopPropagation(); selectExample() }}
                 aria-label={t('Hear ' + example.label, 'سنیں ' + example.labelUr)}
               >
                 <Volume2 size={13} />
