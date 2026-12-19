@@ -13,7 +13,9 @@
 
 Qaida completion should lead to Muqaddama, not directly to formal grammar. Spoken picture lessons remain accessible in parallel.
 
-## Twenty-unit original syllabus
+## Core syllabus and concluding review
+
+The original syllabus below contains 20 core units. Two short, independently loaded review units are appended in the app so the former Muqaddama literacy cards now sit at the end of Noorani Qaida: Unit 21 reviews Alif Bā and the letter set; Unit 22 is the cumulative sound-building ladder.
 
 | Unit | Focus | Learner can… |
 |---|---|---|
@@ -37,6 +39,8 @@ Qaida completion should lead to Muqaddama, not directly to formal grammar. Spoke
 | 18 | Nūn sākinah, tanwīn, mīm sākinah, and ghunnah | recognise and practise the core beginner recitation patterns |
 | 19 | Qalqalah, stopping, and reading signs | apply basic sound release and stopping awareness |
 | 20 | Cumulative reading and readiness check | read progressively longer original, fully-vowelled practice passages |
+| 21 | Alif Bā · letter review | recognise and name the Arabic letters from alif to yāʾ, including hamzah |
+| 22 | Build sounds and words · final sound ladder | combine short/long vowels, tanwīn, sukūn, shaddah, syllables, words, and short phrases |
 
 The final sequence, terminology, articulation guidance, tajwīd coverage, and examples require review by a qualified Qur'an-reading teacher before being labelled teacher-approved. This syllabus describes an original learning pathway; it does not reproduce any commercial Noorani Qaida edition.
 
