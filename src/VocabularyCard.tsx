@@ -65,7 +65,8 @@ export function GenderIndicator({ gender, language, t }: { gender: 'm' | 'f'; la
   const masculine = gender === 'm'
   return (
     <span className={masculine ? 'scene-word-gender masculine' : 'scene-word-gender feminine'} lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
-      {t(masculine ? 'Masculine noun · مُذَكَّر' : 'Feminine noun · مُؤَنَّث', masculine ? 'مذکر اسم' : 'مؤنث اسم')}
+      <span className="scene-word-gender-symbol" aria-hidden="true">{masculine ? '♂' : '♀'}</span>
+      <span>{t(masculine ? 'Masculine noun · مُذَكَّر' : 'Feminine noun · مُؤَنَّث', masculine ? 'مذکر اسم' : 'مؤنث اسم')}</span>
     </span>
   )
 }
@@ -123,32 +124,24 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
         {examples.map((example) => {
           const mode: QuantityMode = example.label === 'ONE' ? 'one' : example.label === 'TWO' ? 'two' : 'many'
           const selected = quantity === mode
+          const selectExample = () => {
+            onQuantityChange?.(mode)
+            onSpeak(example.arabic)
+          }
           return (
-            <div
+            <button
+              type="button"
               className={selected ? 'scene-number-example is-selected' : 'scene-number-example'}
               key={example.label}
-              role="button"
-              tabIndex={0}
               aria-pressed={selected}
-              onClick={() => onQuantityChange?.(mode)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  onQuantityChange?.(mode)
-                }
-              }}
+              aria-label={t('Select and hear ' + example.label + ' form', example.labelUr + ' صیغہ منتخب کریں اور سنیں')}
+              onClick={selectExample}
             >
               <small>{t(example.label, example.labelUr)}</small>
               <b lang="ar" dir="rtl">{example.arabic}</b>
               <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
-              <button
-                type="button"
-                onClick={(event) => { event.stopPropagation(); onSpeak(example.arabic) }}
-                aria-label={t('Hear ' + example.label, 'سنیں ' + example.labelUr)}
-              >
-                <Volume2 size={13} />
-              </button>
-            </div>
+              <span className="scene-number-example-audio" aria-hidden="true"><Volume2 size={13} /></span>
+            </button>
           )
         })}
       </div>
