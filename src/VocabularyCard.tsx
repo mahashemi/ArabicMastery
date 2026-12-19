@@ -56,13 +56,6 @@ export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
 }
 
 
-export function quantityOptions(word: SceneWord): QuantityMode[] {
-  const options: QuantityMode[] = []
-  if (word.number !== 'plural') options.push('one')
-  if (word.dual) options.push('two')
-  if (word.plural) options.push('many')
-  return options
-}
 
 export function QuantityIllustration({ word, imageSrc, quantity, fallback }: { word: SceneWord; imageSrc?: string; quantity: QuantityMode; fallback?: ReactNode }) {
   const count = quantity === 'one' ? 1 : quantity === 'two' ? 2 : 5
@@ -86,7 +79,6 @@ export function QuantityIllustration({ word, imageSrc, quantity, fallback }: { w
 
 export default function VocabularyCard({ word, index, language, imageSrc, fallback, onExpand, onSpeak, t, quantity = 'one', onQuantityChange }: Props) {
   const examples = buildVocabularyExamples(word)
-  const availableQuantities = quantityOptions(word)
 
   return (
     <article className="scene-word-card scene-word-card-primitive">
@@ -105,11 +97,6 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
       <div className="scene-word-image-wrap">
         <QuantityIllustration word={word} imageSrc={imageSrc} quantity={quantity} fallback={fallback} />
       </div>
-      {availableQuantities.length > 1 && onQuantityChange && <div className="scene-quantity-controls" aria-label={t('Show one, two, or many', 'ایک، دو یا کئی دکھائیں')}>
-        {availableQuantities.map((mode) => <button type="button" key={mode} aria-pressed={quantity === mode} className={quantity === mode ? 'selected' : ''} onClick={() => onQuantityChange(mode)}>
-          {t(mode === 'one' ? 'One' : mode === 'two' ? 'Two' : 'Many', mode === 'one' ? 'ایک' : mode === 'two' ? 'دو' : 'بہت سے')}
-        </button>)}
-      </div>}
 
       <b className="scene-word-arabic" lang="ar" dir="rtl">{word.arabic}</b>
       <span className="scene-word-translit">{word.transliteration}</span>
