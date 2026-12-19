@@ -32,7 +32,7 @@ export const lesson = {
     { arabic: "و · ـو · وَرْدَةٌ", transliteration: "wāw · wardatun", meaning: "w / ū · rose" },
     { arabic: "ي · يـ ـيـ ـي · يَدٌ", transliteration: "yāʾ · yadun", meaning: "y / ī · hand" },
     { arabic: "ء", transliteration: "hamzah", meaning: "hamzah" }
-
+  ],
   prompt: "Which letter is bāʾ?",
   options: ["ب", "ت", "ث"],
   answer: "ب"
