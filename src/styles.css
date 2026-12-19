@@ -1163,6 +1163,7 @@ details.learning-path-card{padding:0}
 .scene-word-arabic-selected{font-size:clamp(34px,4.8vw,42px);line-height:1.8}
 .scene-word-modal-arabic.scene-word-arabic-selected{font-size:clamp(36px,6.2vw,48px)}
 .scene-word-gender{display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:center;max-width:100%;margin:0 auto 10px;padding:5px 10px;border:1px solid #e8ebe3;border-radius:999px;background:#f8f9f5;color:#788476;font-size:9px;font-weight:650;line-height:1.5;text-align:center}
+.scene-word-gender-symbol{font-size:14px;font-weight:800;line-height:1}
 .scene-word-gender.masculine{border-color:#e4e9e2;color:#64776a}
 .scene-word-gender.feminine{border-color:#ece7df;color:#8a7863}
 @media(max-width:649px){

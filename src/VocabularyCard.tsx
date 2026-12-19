@@ -1,4 +1,4 @@
-import { Mars, Maximize2, Venus, Volume2 } from 'lucide-react'
+import { Maximize2, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SceneWord } from './muqaddama/types'
 
@@ -65,7 +65,7 @@ export function GenderIndicator({ gender, language, t }: { gender: 'm' | 'f'; la
   const masculine = gender === 'm'
   return (
     <span className={masculine ? 'scene-word-gender masculine' : 'scene-word-gender feminine'} lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
-      {masculine ? <Mars size={13} aria-hidden="true" /> : <Venus size={13} aria-hidden="true" />}
+      <span className="scene-word-gender-symbol" aria-hidden="true">{masculine ? '♂' : '♀'}</span>
       <span>{t(masculine ? 'Masculine noun · مُذَكَّر' : 'Feminine noun · مُؤَنَّث', masculine ? 'مذکر اسم' : 'مؤنث اسم')}</span>
     </span>
   )
