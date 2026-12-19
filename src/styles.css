@@ -1157,3 +1157,16 @@ details.learning-path-card{padding:0}
 .scene-word-modal-example:focus-visible{outline:3px solid #9ab99a;outline-offset:2px}
 .scene-number-forms-card .scene-number-example.is-selected,
 .scene-word-modal-example.is-selected{border-color:#7d9d80;background:#edf4e9;box-shadow:inset 0 0 0 1px #7d9d80}
+
+
+/* Selected quantity is the primary, readable Arabic form; noun gender stays visible but secondary. */
+.scene-word-arabic-selected{font-size:clamp(34px,4.8vw,42px);line-height:1.8}
+.scene-word-modal-arabic.scene-word-arabic-selected{font-size:clamp(36px,6.2vw,48px)}
+.scene-word-gender{display:inline-flex;align-items:center;justify-content:center;align-self:center;max-width:100%;margin:0 auto 10px;padding:5px 10px;border:1px solid #e8ebe3;border-radius:999px;background:#f8f9f5;color:#788476;font-size:9px;font-weight:650;line-height:1.5;text-align:center}
+.scene-word-gender.masculine{border-color:#e4e9e2;color:#64776a}
+.scene-word-gender.feminine{border-color:#ece7df;color:#8a7863}
+@media(max-width:649px){
+ .scene-word-arabic-selected{font-size:clamp(32px,8.5vw,39px);margin-top:8px}
+ .scene-word-modal-arabic.scene-word-arabic-selected{font-size:clamp(34px,8vw,43px)}
+ .scene-word-gender{font-size:9px;margin-bottom:8px}
+}
