@@ -52,7 +52,19 @@ const notesUr=[
  'آہستہ پڑھیں، پھر روانی سے دہرائیں۔ اپنی ادائیگی کسی ماہر استاد کو سنائیں۔','الف سے یاء تک حروف کو دائیں سے بائیں پڑھیں۔ ملتے جلتے حروف کے نقطوں پر غور کریں اور آوازوں کی ادائیگی استاد سے سیکھیں۔','مختصر حرکات سے آغاز کریں، پھر لمبی آوازوں، تنوین، سکون اور تشدید کی مشق کریں۔ آخر میں آوازوں کو ملا کر مکمل لفظ اور مختصر جملہ پڑھیں۔'
 ]
 const key='noorani-qaida-progress-v1'
-function readProgress():number[]{try{return JSON.parse(localStorage.getItem(key)||'[]') as number[]}catch{return []}}
+function readProgress():number[]{
+ try{
+  const saved=localStorage.getItem(key)
+  if(saved!==null){
+   const parsed=JSON.parse(saved)
+   if(Array.isArray(parsed)) return parsed.filter((value):value is number=>Number.isInteger(value)&&value>=1&&value<=22)
+  }
+  const legacy=JSON.parse(localStorage.getItem('arabic-zero-beginner-progress')||'[]') as string[]
+  const migrated=[...(legacy.includes('letters')?[21]:[]),...(legacy.includes('sounds')?[22]:[])]
+  if(migrated.length) localStorage.setItem(key,JSON.stringify(migrated))
+  return migrated
+ }catch{return []}
+}
 function speakArabic(text:string,language:string,onStatus:(s:string)=>void){
  if(typeof window==='undefined'||!('speechSynthesis' in window)){onStatus(language==='ur'?'اس براؤزر میں آواز دستیاب نہیں۔':'Speech is not available in this browser.');return}
  const synth=window.speechSynthesis
