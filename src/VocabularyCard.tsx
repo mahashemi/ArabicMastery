@@ -37,8 +37,8 @@ export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
       label: 'TWO',
       labelUr: 'تثنیہ',
       arabic: (word.gender === 'm' ? 'هَذَانِ' : 'هَاتَانِ') + ' ' + word.dual + '.',
-      meaning: 'These are two.',
-      meaningUr: 'یہ دو ہیں۔',
+      meaning: 'Two · ' + word.meaning,
+      meaningUr: 'دو · ' + word.meaningUr,
     })
   }
 
@@ -47,15 +47,28 @@ export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
       label: 'MANY',
       labelUr: 'جمع',
       arabic: (word.human ? 'هَؤُلَاءِ' : 'هَذِهِ') + ' ' + word.plural + '.',
-      meaning: word.human ? 'These are people.' : 'These are several.',
-      meaningUr: word.human ? 'یہ لوگ ہیں۔' : 'یہ کئی ہیں۔',
+      meaning: 'Several · ' + word.meaning,
+      meaningUr: 'کئی · ' + word.meaningUr,
     })
   }
 
   return examples
 }
 
+export function selectedVocabularyExample(word: SceneWord, quantity: QuantityMode): VocabularyExample | undefined {
+  const label = quantity === 'one' ? 'ONE' : quantity === 'two' ? 'TWO' : 'MANY'
+  const examples = buildVocabularyExamples(word)
+  return examples.find(example => example.label === label) ?? examples[0]
+}
 
+export function GenderIndicator({ gender, language, t }: { gender: 'm' | 'f'; language: string; t: (english: string, urdu: string) => string }) {
+  const masculine = gender === 'm'
+  return (
+    <span className={masculine ? 'scene-word-gender masculine' : 'scene-word-gender feminine'} lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
+      {t(masculine ? 'Masculine noun · مُذَكَّر' : 'Feminine noun · مُؤَنَّث', masculine ? 'مذکر اسم' : 'مؤنث اسم')}
+    </span>
+  )
+}
 
 export function QuantityIllustration({ word, imageSrc, quantity, fallback }: { word: SceneWord; imageSrc?: string; quantity: QuantityMode; fallback?: ReactNode }) {
   const count = quantity === 'one' ? 1 : quantity === 'two' ? 2 : 5
@@ -79,6 +92,7 @@ export function QuantityIllustration({ word, imageSrc, quantity, fallback }: { w
 
 export default function VocabularyCard({ word, index, language, imageSrc, fallback, onExpand, onSpeak, t, quantity = 'one', onQuantityChange }: Props) {
   const examples = buildVocabularyExamples(word)
+  const selectedExample = selectedVocabularyExample(word, quantity)
 
   return (
     <article className="scene-word-card scene-word-card-primitive">
@@ -98,13 +112,14 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
         <QuantityIllustration word={word} imageSrc={imageSrc} quantity={quantity} fallback={fallback} />
       </div>
 
-      <b className="scene-word-arabic" lang="ar" dir="rtl">{word.arabic}</b>
+      <b className="scene-word-arabic scene-word-arabic-selected" lang="ar" dir="rtl" aria-live="polite">{selectedExample?.arabic ?? word.arabic}</b>
       <span className="scene-word-translit">{word.transliteration}</span>
-      <strong className="scene-word-meaning" lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
-        {t(word.meaning, word.meaningUr)}
+      <strong className="scene-word-meaning" lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'} aria-live="polite">
+        {selectedExample ? t(selectedExample.meaning, selectedExample.meaningUr) : t(word.meaning, word.meaningUr)}
       </strong>
+      <GenderIndicator gender={word.gender} language={language} t={t} />
 
-      <div className="scene-number-forms scene-number-forms-card" aria-label={t('Choose a number form to update the picture', 'تصویر بدلنے کے لیے عددی صیغہ منتخب کریں')}>
+      <div className="scene-number-forms scene-number-forms-card" aria-label={t('Choose a number form to update the picture and word', 'تصویر اور لفظ بدلنے کے لیے عددی صیغہ منتخب کریں')}>
         {examples.map((example) => {
           const mode: QuantityMode = example.label === 'ONE' ? 'one' : example.label === 'TWO' ? 'two' : 'many'
           const selected = quantity === mode
