@@ -117,21 +117,38 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
         {t(word.meaning, word.meaningUr)}
       </strong>
 
-      <div className="scene-number-forms scene-number-forms-card" aria-label={t('One, two, and many sentence examples', 'واحد، تثنیہ اور جمع کے جملے')}>
-        {examples.map((example) => (
-          <div className="scene-number-example" key={example.label}>
-            <small>{t(example.label, example.labelUr)}</small>
-            <b lang="ar" dir="rtl">{example.arabic}</b>
-            <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
-            <button
-              type="button"
-              onClick={() => onSpeak(example.arabic)}
-              aria-label={t('Hear ' + example.label, 'سنیں ' + example.labelUr)}
+      <div className="scene-number-forms scene-number-forms-card" aria-label={t('Choose a number form to update the picture', 'تصویر بدلنے کے لیے عددی صیغہ منتخب کریں')}>
+        {examples.map((example) => {
+          const mode: QuantityMode = example.label === 'ONE' ? 'one' : example.label === 'TWO' ? 'two' : 'many'
+          const selected = quantity === mode
+          return (
+            <div
+              className={selected ? 'scene-number-example is-selected' : 'scene-number-example'}
+              key={example.label}
+              role="button"
+              tabIndex={0}
+              aria-pressed={selected}
+              onClick={() => onQuantityChange?.(mode)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onQuantityChange?.(mode)
+                }
+              }}
             >
-              <Volume2 size={13} />
-            </button>
-          </div>
-        ))}
+              <small>{t(example.label, example.labelUr)}</small>
+              <b lang="ar" dir="rtl">{example.arabic}</b>
+              <span lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>{t(example.meaning, example.meaningUr)}</span>
+              <button
+                type="button"
+                onClick={(event) => { event.stopPropagation(); onSpeak(example.arabic) }}
+                aria-label={t('Hear ' + example.label, 'سنیں ' + example.labelUr)}
+              >
+                <Volume2 size={13} />
+              </button>
+            </div>
+          )
+        })}
       </div>
     </article>
   )

@@ -1153,3 +1153,13 @@ details.learning-path-card{padding:0}
  .qaida-sound-ladder-steps>button>strong{font-size:9px}
  .qaida-sound-ladder-forms>button>b{font-size:20px}
 }
+
+/* Number-form examples are the quantity selector in both card and modal. */
+.scene-number-forms-card .scene-number-example,
+.scene-word-modal-example{cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
+.scene-number-forms-card .scene-number-example:hover,
+.scene-word-modal-example:hover{border-color:#b8cdb5;background:#f4f8f0}
+.scene-number-forms-card .scene-number-example:focus-visible,
+.scene-word-modal-example:focus-visible{outline:3px solid #9ab99a;outline-offset:2px}
+.scene-number-forms-card .scene-number-example.is-selected,
+.scene-word-modal-example.is-selected{border-color:#7d9d80;background:#edf4e9;box-shadow:inset 0 0 0 1px #7d9d80}
