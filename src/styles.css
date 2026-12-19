@@ -1126,3 +1126,30 @@ details.learning-path-card{padding:0}
  .scene-quantity-controls button{padding:7px 10px}
  .scene-quantity-illustration.quantity-many{padding:3px 5%}
 }
+
+
+/* Concluding Noorani Qaida sound ladder. */
+.qaida-sound-ladder{margin-top:22px;padding-top:18px;border-top:1px solid #e8ede5}
+.qaida-sound-ladder-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.qaida-sound-ladder-heading>strong{color:#7b8878;font-size:11px}
+.qaida-sound-ladder-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.qaida-sound-ladder-steps>button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;border:1px solid #e5eae2;border-radius:10px;background:#fff;color:#6d7d6e;text-align:left}
+.qaida-sound-ladder-steps>button.selected{border-color:#86a187;background:#edf4e9;color:#315b47}
+.qaida-sound-ladder-steps>button>span{font-size:9px;color:#a0a997}
+.qaida-sound-ladder-steps>button>strong{font-size:10px;line-height:1.35}
+.qaida-sound-ladder-current{padding:14px;border:1px solid #e7ece3;border-radius:13px;background:#fbfcf8}
+.qaida-sound-ladder-current h3{margin:0 0 6px;color:#315b47;font:500 19px Georgia,serif}
+.qaida-sound-ladder-current>p{margin:0 0 13px;color:#748174;font-size:11px;line-height:1.65}
+.qaida-sound-ladder-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qaida-sound-ladder-forms>button{display:grid;justify-items:center;gap:5px;min-width:0;padding:12px 6px;border:1px solid #e4e9e0;border-radius:11px;background:#fff;color:#45614b}
+.qaida-sound-ladder-forms>button>b{font:700 23px/1.7 var(--arabic-font),serif}
+.qaida-sound-ladder-forms>button>span{font-size:10px}
+.qaida-sound-ladder-forms>button>small{font-size:9px;color:#899487;text-align:center}
+.qaida-sound-ladder-nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.qaida-sound-ladder-nav>button{display:flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #dfe7dc;border-radius:999px;background:#fff;color:#54765d;font-size:10px;font-weight:700}
+.qaida-sound-ladder-nav>button:disabled{opacity:.4}
+@media(max-width:649px){
+ .qaida-sound-ladder-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qaida-sound-ladder-steps>button>strong{font-size:9px}
+ .qaida-sound-ladder-forms>button>b{font-size:20px}
+}
