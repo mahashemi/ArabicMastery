@@ -2,6 +2,8 @@ import { Maximize2, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SceneWord } from './muqaddama/types'
 
+export type QuantityMode = 'one' | 'two' | 'many'
+
 export type VocabularyExample = { label: 'ONE' | 'TWO' | 'MANY'; labelUr: string; arabic: string; meaning: string; meaningUr: string }
 
 type Props = {
@@ -13,6 +15,8 @@ type Props = {
   onExpand?: () => void
   onSpeak: (text: string) => void
   t: (english: string, urdu: string) => string
+  quantity?: QuantityMode
+  onQuantityChange?: (quantity: QuantityMode) => void
 }
 
 export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
@@ -51,8 +55,38 @@ export function buildVocabularyExamples(word: SceneWord): VocabularyExample[] {
   return examples
 }
 
-export default function VocabularyCard({ word, index, language, imageSrc, fallback, onExpand, onSpeak, t }: Props) {
+
+export function quantityOptions(word: SceneWord): QuantityMode[] {
+  const options: QuantityMode[] = []
+  if (word.number !== 'plural') options.push('one')
+  if (word.dual) options.push('two')
+  if (word.plural) options.push('many')
+  return options
+}
+
+export function QuantityIllustration({ word, imageSrc, quantity }: { word: SceneWord; imageSrc?: string; quantity: QuantityMode }) {
+  const count = quantity === 'one' ? 1 : quantity === 'two' ? 2 : 5
+  const label = quantity === 'one' ? 'One ' + word.meaning : quantity === 'two' ? 'Two ' + word.meaning : 'Many ' + word.meaning
+  return (
+    <div className={`scene-quantity-illustration quantity-${quantity}`} role="img" aria-label={label}>
+      {Array.from({ length: count }, (_, index) => (
+        <span className="scene-quantity-item" key={index}>
+          {imageSrc ? <>
+            <img src={imageSrc} alt="" loading="lazy" decoding="async" onError={(event) => {
+              event.currentTarget.style.display = 'none'
+              event.currentTarget.nextElementSibling?.classList.remove('is-hidden')
+            }} />
+            <span className="scene-quantity-fallback is-hidden" aria-hidden="true">{word.emoji}</span>
+          </> : <span className="scene-quantity-fallback" aria-hidden="true">{word.emoji}</span>}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+export default function VocabularyCard({ word, index, language, imageSrc, fallback, onExpand, onSpeak, t, quantity = 'one', onQuantityChange }: Props) {
   const examples = buildVocabularyExamples(word)
+  const availableQuantities = quantityOptions(word)
 
   return (
     <article className="scene-word-card scene-word-card-primitive">
@@ -69,21 +103,14 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
       </div>
 
       <div className="scene-word-image-wrap">
-        {imageSrc ? <img
-          className="scene-word-photo"
-          src={imageSrc}
-          alt={word.meaning}
-          loading="lazy"
-          decoding="async"
-          width="320"
-          height="220"
-          onError={(event) => {
-            event.currentTarget.style.display = 'none'
-            event.currentTarget.nextElementSibling?.classList.remove('is-hidden')
-          }}
-        /> : null}
-        <span className={imageSrc ? 'scene-word-fallback is-hidden' : 'scene-word-fallback'} aria-hidden="true">{fallback ?? word.emoji}</span>
+        <QuantityIllustration word={word} imageSrc={imageSrc} quantity={quantity} />
+        {!imageSrc && fallback ? <span className="scene-word-card-fallback">{fallback}</span> : null}
       </div>
+      {availableQuantities.length > 1 && onQuantityChange && <div className="scene-quantity-controls" aria-label={t('Show one, two, or many', 'ایک، دو یا کئی دکھائیں')}>
+        {availableQuantities.map((mode) => <button type="button" key={mode} aria-pressed={quantity === mode} className={quantity === mode ? 'selected' : ''} onClick={() => onQuantityChange(mode)}>
+          {t(mode === 'one' ? 'One' : mode === 'two' ? 'Two' : 'Many', mode === 'one' ? 'ایک' : mode === 'two' ? 'دو' : 'بہت سے')}
+        </button>)}
+      </div>}
 
       <b className="scene-word-arabic" lang="ar" dir="rtl">{word.arabic}</b>
       <span className="scene-word-translit">{word.transliteration}</span>
