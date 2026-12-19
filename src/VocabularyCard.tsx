@@ -64,7 +64,7 @@ export function quantityOptions(word: SceneWord): QuantityMode[] {
   return options
 }
 
-export function QuantityIllustration({ word, imageSrc, quantity }: { word: SceneWord; imageSrc?: string; quantity: QuantityMode }) {
+export function QuantityIllustration({ word, imageSrc, quantity, fallback }: { word: SceneWord; imageSrc?: string; quantity: QuantityMode; fallback?: ReactNode }) {
   const count = quantity === 'one' ? 1 : quantity === 'two' ? 2 : 5
   const label = quantity === 'one' ? 'One ' + word.meaning : quantity === 'two' ? 'Two ' + word.meaning : 'Many ' + word.meaning
   return (
@@ -77,7 +77,7 @@ export function QuantityIllustration({ word, imageSrc, quantity }: { word: Scene
               event.currentTarget.nextElementSibling?.classList.remove('is-hidden')
             }} />
             <span className="scene-quantity-fallback is-hidden" aria-hidden="true">{word.emoji}</span>
-          </> : <span className="scene-quantity-fallback" aria-hidden="true">{word.emoji}</span>}
+          </> : <span className="scene-quantity-fallback" aria-hidden="true">{fallback ?? word.emoji}</span>}
         </span>
       ))}
     </div>
@@ -103,8 +103,7 @@ export default function VocabularyCard({ word, index, language, imageSrc, fallba
       </div>
 
       <div className="scene-word-image-wrap">
-        <QuantityIllustration word={word} imageSrc={imageSrc} quantity={quantity} />
-        {!imageSrc && fallback ? <span className="scene-word-card-fallback">{fallback}</span> : null}
+        <QuantityIllustration word={word} imageSrc={imageSrc} quantity={quantity} fallback={fallback} />
       </div>
       {availableQuantities.length > 1 && onQuantityChange && <div className="scene-quantity-controls" aria-label={t('Show one, two, or many', 'ایک، دو یا کئی دکھائیں')}>
         {availableQuantities.map((mode) => <button type="button" key={mode} aria-pressed={quantity === mode} className={quantity === mode ? 'selected' : ''} onClick={() => onQuantityChange(mode)}>
