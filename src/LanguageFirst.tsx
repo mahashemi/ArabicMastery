@@ -5,6 +5,8 @@ import { BookOpen, Headphones, Brain, GraduationCap, ChevronRight, Volume2, Spar
 const BeginnerArabic = lazy(() => import('./BeginnerArabic'))
 const NooraniQaida = lazy(() => import('./NooraniQaida'))
 const MuqaddamaScenes = lazy(() => import('./MuqaddamaScenes'))
+const MuqaddamaHome = lazy(() => import('./MuqaddamaHome'))
+const MuqaddamaPictureChat = lazy(() => import('./MuqaddamaPictureChat'))
 
 type Level = 'comfortable' | 'some' | 'beginner' | ''
 const phrases = [
@@ -611,12 +613,12 @@ scenarioWeeks['06']={
 }
 
 const foundationCapsules:Record<string,{title:[string,string];description:[string,string];examples:string[];route:string}> = {
- '01':{title:['Sounds and first words','آوازیں اور پہلے الفاظ'],description:['Warm up with short vowels and blend familiar sounds into simple words.','مختصر حرکات کی مشق کریں اور مانوس آوازوں کو جوڑ کر آسان الفاظ بنائیں۔'],examples:['بَ','بِ','بُ','بَابٌ','بَيْتٌ'],route:'#/muqaddama/sounds'},
- '02':{title:['People: male and female','لوگ: مذکر اور مؤنث'],description:['Notice common people-word pairs in family and classroom contexts.','خاندان اور کلاس روم کے سیاق میں لوگوں کے مذکر اور مؤنث الفاظ پہچانیں۔'],examples:['طَالِبٌ','طَالِبَةٌ','مُعَلِّمٌ','مُعَلِّمَةٌ'],route:'#/muqaddama/patterns'},
- '03':{title:['One, two, and many','ایک، دو اور بہت سے'],description:['Use a picture to compare one apple, two apples, and a group of apples.','تصویر کی مدد سے ایک سیب، دو سیب اور کئی سیبوں کا فرق دیکھیں۔'],examples:['تُفَّاحَةٌ','تُفَّاحَتَانِ','تُفَّاحَاتٌ'],route:'#/muqaddama/patterns'},
+ '01':{title:['Sounds and first words','آوازیں اور پہلے الفاظ'],description:['Warm up with short vowels and blend familiar sounds into simple words.','مختصر حرکات کی مشق کریں اور مانوس آوازوں کو جوڑ کر آسان الفاظ بنائیں۔'],examples:['بَ','بِ','بُ','بَابٌ','بَيْتٌ'],route:'#/pre-level-1/unit/22'},
+ '02':{title:['People: male and female','لوگ: مذکر اور مؤنث'],description:['Notice common people-word pairs in family and classroom contexts.','خاندان اور کلاس روم کے سیاق میں لوگوں کے مذکر اور مؤنث الفاظ پہچانیں۔'],examples:['طَالِبٌ','طَالِبَةٌ','مُعَلِّمٌ','مُعَلِّمَةٌ'],route:'#/muqaddama/scenes/family'},
+ '03':{title:['One, two, and many','ایک، دو اور بہت سے'],description:['Use a picture to compare one apple, two apples, and a group of apples.','تصویر کی مدد سے ایک سیب، دو سیب اور کئی سیبوں کا فرق دیکھیں۔'],examples:['تُفَّاحَةٌ','تُفَّاحَتَانِ','تُفَّاحَاتٌ'],route:'#/muqaddama/scenes/produce'},
  '04':{title:['This, that, these, and those','یہ، وہ، یہ سب اور وہ سب'],description:['Learn pointing words as ready-to-use expressions with familiar objects.','مانوس چیزوں کے ساتھ اشارے کے الفاظ مکمل جملوں میں سیکھیں۔'],examples:['هٰذَا كِتَابٌ','هٰذِهِ تُفَّاحَةٌ','ذٰلِكَ بَابٌ','تِلْكَ شَجَرَةٌ'],route:'#/muqaddama/patterns'},
  '05':{title:['Describing people and things','لوگوں اور چیزوں کی وضاحت'],description:['Hear how simple descriptions change with the person or thing being described.','سنیں کہ کسی شخص یا چیز کی وضاحت کرتے وقت الفاظ کیسے بدلتے ہیں۔'],examples:['جَمِيلٌ','جَمِيلَةٌ','سَعِيدٌ','سَعِيدَةٌ'],route:'#/muqaddama/patterns'},
- '06':{title:['Blend sounds into words','آوازیں جوڑ کر الفاظ بنائیں'],description:['Bring letter sounds together and recognise useful classroom words.','حروف کی آوازیں جوڑیں اور کلاس روم کے مفید الفاظ پہچانیں۔'],examples:['كِتَابٌ','قَلَمٌ','مَدْرَسَةٌ','مُعَلِّمٌ'],route:'#/muqaddama/sounds'}
+ '06':{title:['Blend sounds into words','آوازیں جوڑ کر الفاظ بنائیں'],description:['Bring letter sounds together and recognise useful classroom words.','حروف کی آوازیں جوڑیں اور کلاس روم کے مفید الفاظ پہچانیں۔'],examples:['كِتَابٌ','قَلَمٌ','مَدْرَسَةٌ','مُعَلِّمٌ'],route:'#/pre-level-1/unit/22'}
 }
 
 function MuqaddamaCapsule({week}:{week:string}) {
@@ -688,12 +690,15 @@ function GrammarPreview({stage}:{stage:'sarf'|'nahw'|'all'}) {
 export default function LanguageFirstApp({route}:{route:string}) {
  const sceneMatch=route==='#/muqaddama/scenes' || route.startsWith('#/muqaddama/scenes/')
  const sceneSlug=sceneMatch&&route.includes('/scenes/')?route.slice(route.lastIndexOf('/')+1):null
- if(sceneMatch) return <Suspense fallback={<main className="language-page" role="status">Loading Muqaddama scenes…</main>}><MuqaddamaScenes initialScene={sceneSlug}/></Suspense>
- const qaidaMatch=route==='#/pre-level-1' || route.startsWith('#/pre-level-1/unit/')
- const qaidaUnit=route.includes('/unit/')?Number(route.slice(route.lastIndexOf('/')+1)):null
+ if(sceneMatch || route==='#/muqaddama/patterns') return <Suspense fallback={<main className="language-page" role="status">Loading Muqaddama scenes…</main>}><MuqaddamaScenes initialScene={sceneSlug}/></Suspense>
+ if(route==='#/muqaddama/chat') return <Suspense fallback={<main className="language-page" role="status">Loading picture chat…</main>}><MuqaddamaPictureChat/></Suspense>
+ if(route==='#/muqaddama') return <Suspense fallback={<main className="language-page" role="status">Loading Muqaddama…</main>}><MuqaddamaHome/></Suspense>
+ const qaidaAlias=route==='#/muqaddama/letters' || route==='#/muqaddama/sounds' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/literacy'
+ const qaidaMatch=route==='#/pre-level-1' || route.startsWith('#/pre-level-1/unit/') || qaidaAlias
+ const qaidaUnit=route==='#/muqaddama/letters' || route==='#/beginner/letters' || route==='#/literacy' ? 21 : route==='#/muqaddama/sounds' || route==='#/beginner/qaida' ? 22 : route.includes('/unit/')?Number(route.slice(route.lastIndexOf('/')+1)):null
  if(qaidaMatch) return <Suspense fallback={<main className="language-page" role="status">Loading Noorani Qaida…</main>}><NooraniQaida initialUnit={qaidaUnit}/></Suspense>
- if(route==='#/muqaddama' || route==='#/muqaddama/patterns' || route==='#/muqaddama/chat' || route==='#/muqaddama/letters' || route==='#/muqaddama/sounds' || route==='#/beginner' || route==='#/beginner/letters' || route==='#/beginner/qaida' || route==='#/beginner/chat' || route==='#/literacy') {
-  const initialTab = route==='#/muqaddama/patterns' ? 'patterns' : route==='#/muqaddama/letters' || route==='#/beginner/letters' || route==='#/literacy' ? 'letters' : route==='#/muqaddama/sounds' || route==='#/beginner/qaida' ? 'sounds' : route==='#/muqaddama/chat' || route==='#/beginner/chat' ? 'chat' : undefined
+ if(route==='#/beginner' || route==='#/beginner/chat') {
+  const initialTab = route==='#/beginner/chat' ? 'chat' : undefined
   return <Suspense fallback={<main className="language-page" role="status">Loading your beginner lesson…</main>}><BeginnerArabic initialTab={initialTab}/></Suspense>
  }
  if(route==='#/diagnostic') return <Diagnostic/>
