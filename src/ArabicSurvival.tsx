@@ -4,11 +4,13 @@ import './arabic-survival.css'
 import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite } from './arabic-survival-art'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
+import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
+import { emptySurvivalLoadout, readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
-type Enemy = { id: number; lane: number; y: number; hp: number; maxHp: number; dying?: number }
-type Projectile = { id: number; lane: number; y: number; damage: number; owner: 'player' | 'enemy' }
+type Enemy = { id: number; lane: number; y: number; previousY?: number; hp: number; maxHp: number; kind: 'walker' | 'runner' | 'armored' | 'ranger'; nextShotTick: number; dying?: number }
+type Projectile = { id: number; lane: number; y: number; previousY?: number; offsetX?: number; damage: number; owner: 'player' | 'enemy'; special?: 'piercing' | 'burst' }
 
 const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Scheherazade New","Traditional Arabic",serif'
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
@@ -48,6 +50,10 @@ export default function ArabicSurvival() {
   const [projectiles, setProjectiles] = useState<Projectile[]>([])
   const [pickupNotice, setPickupNotice] = useState('')
   const [quizOpen, setQuizOpen] = useState(false)
+  const [hubOpen, setHubOpen] = useState(false)
+  const [selectedRoom, setSelectedRoom] = useState<SurvivalRoomId>('training')
+  const [loadout, setLoadout] = useState<SurvivalLoadout>(readSurvivalLoadout)
+  const [specialRounds, setSpecialRounds] = useState(8)
   const [challengeIndex, setChallengeIndex] = useState(() => { const progress = readSurvivalProgress(); return nextSurvivalChallengeIndex(progress.seenChallengeIds, progress.challenges) })
   const [answeredChallenges, setAnsweredChallenges] = useState<string[]>([])
   const [feedback, setFeedback] = useState('')
@@ -67,6 +73,10 @@ export default function ArabicSurvival() {
   const releasedRef = useRef(monsterReleased)
   const soldiersRef = useRef(soldiers)
   const weaponRef = useRef(weaponLevel)
+  const loadoutRef = useRef(loadout)
+  const guardianBlockReadyRef = useRef(0)
+  const medicReadyRef = useRef(0)
+  const specialRoundsRef = useRef(8)
   laneRef.current = lane
   pickupsRef.current = pickups
   enemiesRef.current = enemies
@@ -76,6 +86,8 @@ export default function ArabicSurvival() {
   releasedRef.current = monsterReleased
   soldiersRef.current = soldiers
   weaponRef.current = weaponLevel
+  loadoutRef.current = loadout
+  specialRoundsRef.current = specialRounds
 
   const challenge = survivalChallenges[challengeIndex]
   const answered = answeredChallenges.includes(challenge.id)
@@ -112,42 +124,144 @@ export default function ArabicSurvival() {
     const timer = window.setInterval(() => {
       tickRef.current += 1
       const tick = tickRef.current
-      if (tick % 7 === 0) { setElapsed(value => value + 1); setTimeLeft(value => Math.max(0, value - 1)) }
-      let nextEnemies: Enemy[] = enemiesRef.current.map(enemy => ({ ...enemy, y: enemy.y + (enemy.dying ? 0 : 0.62 + level * 0.025), dying: enemy.dying ? enemy.dying - 1 : undefined }))
-      let nextProjectiles: Projectile[] = projectilesRef.current.map(shot => ({ ...shot, y: shot.y + (shot.owner === 'player' ? -7.5 : 4.2) }))
+      if (tick % 20 === 0) { setElapsed(value => value + 1); setTimeLeft(value => Math.max(0, value - 1)) }
+
+      // Fixed 50 ms simulation step. Velocities are arena-height percentages per second.
+      let nextEnemies: Enemy[] = enemiesRef.current.map(enemy => ({
+        ...enemy, previousY: enemy.y,
+        y: enemy.y + (enemy.dying ? 0 : enemySpeedPercentPerSecond(enemy.kind, level) * PHYSICS_STEP_SECONDS),
+        dying: enemy.dying ? enemy.dying - 1 : undefined,
+      }))
+      let nextProjectiles: Projectile[] = projectilesRef.current.map(shot => ({
+        ...shot, previousY: shot.y,
+        y: shot.y + (shot.owner === 'player' ? -50 : 28) * PHYSICS_STEP_SECONDS,
+      }))
       let nextPickups = pickupsRef.current
-      if (tick % 12 === 1) { const hp = 1 + Math.floor((level - 1) / 2); nextEnemies = [...nextEnemies, { id: tick, lane: Math.floor(Math.random() * 3), y: 18, hp, maxHp: hp }] }
-      if (tick % 3 === 0 && ammoRef.current > 0) {
-        const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
-        const damage = weaponRef.current + Math.floor(soldiersRef.current / 4)
-        nextProjectiles = [...nextProjectiles, ...Array.from({ length: volleySize }, (_, index) => ({ id: tick * 10 + index, lane: laneRef.current, y: 77, damage, owner: 'player' as const }))]
-        ammoRef.current = Math.max(0, ammoRef.current - 1); setAmmo(ammoRef.current)
+
+      if (tick % 36 === 1) {
+        const ordinal = Math.floor(tick / 36)
+        const kind: Enemy['kind'] = level >= 4 && ordinal % 7 === 0 ? 'ranger'
+          : level >= 3 && ordinal % 5 === 0 ? 'armored'
+            : level >= 2 && ordinal % 3 === 0 ? 'runner' : 'walker'
+        const baseHp = 1 + Math.floor((level - 1) / 2)
+        const hp = baseHp + (kind === 'armored' ? 3 : kind === 'ranger' ? 1 : 0)
+        nextEnemies.push({ id: tick, lane: Math.floor(Math.random() * 3), y: 18, previousY: 18, hp, maxHp: hp, kind, nextShotTick: tick + (kind === 'ranger' ? 36 : 72) })
       }
-      if (releasedRef.current && tick % 8 === 0) { const target = nextEnemies.find(enemy => !enemy.dying); if (target) nextProjectiles = [...nextProjectiles, { id: tick * 100, lane: target.lane, y: 77, damage: 4 + weaponRef.current, owner: 'player' }] }
-      const shooter = nextEnemies.find(enemy => !enemy.dying && tick % 24 === enemy.id % 24)
-      if (shooter) nextProjectiles = [...nextProjectiles, { id: tick * 1000 + shooter.id, lane: shooter.lane, y: shooter.y + 5, damage: 7 + level, owner: 'enemy' }]
+
+      if (tick % 9 === 0 && ammoRef.current > 0) {
+        const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
+        const baseDamage = weaponRef.current + Math.floor(soldiersRef.current / 4)
+        const rifleBonus = loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1
+        const special = loadoutRef.current.equippedItems.ammo
+        const useSpecial = Boolean(special && specialRoundsRef.current > 0)
+        const damage = Math.max(1, Math.round(baseDamage * rifleBonus * (useSpecial ? special === 'piercing-rounds' ? 1.5 : 1.15 : 1)))
+        const offsets = volleySize === 1 ? [0] : volleySize === 2 ? [-5, 5] : [-8, 0, 8]
+        nextProjectiles.push(...Array.from({ length: volleySize }, (_, index) => ({
+          id: tick * 10 + index, lane: laneRef.current, y: PLAYER_Y, previousY: PLAYER_Y,
+          offsetX: offsets[index], damage, owner: 'player' as const,
+          special: useSpecial ? (special === 'piercing-rounds' ? 'piercing' as const : 'burst' as const) : undefined,
+        })))
+        ammoRef.current = Math.max(0, ammoRef.current - 1); setAmmo(ammoRef.current)
+        if (useSpecial) { specialRoundsRef.current -= 1; setSpecialRounds(specialRoundsRef.current) }
+      }
+
+      if (loadoutRef.current.deployedHeroIds.includes('ranger') && tick % 20 === 0) {
+        const target = nextEnemies.find(enemy => !enemy.dying)
+        if (target) nextProjectiles.push({ id: tick * 100 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current, owner: 'player' })
+      }
+      if (releasedRef.current && tick % 24 === 0) {
+        const target = nextEnemies.find(enemy => !enemy.dying)
+        if (target) nextProjectiles.push({ id: tick * 100 + 12, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 4 + weaponRef.current, owner: 'player' })
+      }
+
+      nextEnemies.forEach(enemy => {
+        if (enemy.dying || enemy.kind === 'runner' || tick < enemy.nextShotTick) return
+        nextProjectiles.push({ id: tick * 1000 + enemy.id, lane: enemy.lane, y: enemy.y + 5, previousY: enemy.y + 5, damage: 7 + level, owner: 'enemy' })
+        enemy.nextShotTick = tick + (enemy.kind === 'ranger' ? 48 : 84)
+      })
+
       let shellDamage = 0
       const consumedShots = new Set<number>()
       const damagedEnemies = new Map<number, number>()
       nextProjectiles.forEach(shot => {
         if (shot.owner !== 'player') return
-        const target = nextEnemies.find(enemy => !enemy.dying && enemy.lane === shot.lane && Math.abs(enemy.y - shot.y) < 8 && !consumedShots.has(shot.id))
-        if (target) { consumedShots.add(shot.id); damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage) }
-        else if (tick >= 105 && !releasedRef.current && shot.lane === 1 && Math.abs(shot.y - 53) < 8) { consumedShots.add(shot.id); shellDamage += shot.damage }
+        const previousShotY = shot.previousY ?? shot.y
+        const target = nextEnemies.find(enemy => !enemy.dying && enemy.lane === shot.lane &&
+          sweptVerticalCollision(previousShotY, shot.y, enemy.previousY ?? enemy.y, enemy.y, 3.8) && !consumedShots.has(shot.id))
+        if (target) {
+          consumedShots.add(shot.id)
+          damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage)
+          if (shot.special === 'burst') nextEnemies
+            .filter(enemy => !enemy.dying && enemy.id !== target.id && Math.abs(enemy.lane - target.lane) === 1 && Math.abs(enemy.y - target.y) < 8)
+            .forEach(enemy => damagedEnemies.set(enemy.id, (damagedEnemies.get(enemy.id) || 0) + Math.ceil(shot.damage * 0.5)))
+        } else if (elapsed >= 15 && !releasedRef.current && shot.lane === 1 &&
+          segmentCrossesBand(previousShotY, shot.y, SHELL_Y - 3, SHELL_Y + 3)) {
+          consumedShots.add(shot.id); shellDamage += shot.damage
+        }
       })
+
       let kills = 0
-      nextEnemies = nextEnemies.map(enemy => { const damage = damagedEnemies.get(enemy.id) || 0; if (!damage || enemy.dying) return enemy; const hp = enemy.hp - damage; if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 4 } } return { ...enemy, hp } }).filter(enemy => !enemy.dying || enemy.dying > 0)
+      nextEnemies = nextEnemies.map(enemy => {
+        const damage = damagedEnemies.get(enemy.id) || 0
+        if (!damage || enemy.dying) return enemy
+        const isPiercingHit = nextProjectiles.some(shot => shot.special === 'piercing' && consumedShots.has(shot.id))
+        const effectiveDamage = enemy.kind === 'armored' && !isPiercingHit ? Math.max(1, Math.ceil(damage * 0.65)) : damage
+        const hp = enemy.hp - effectiveDamage
+        if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12 } }
+        return { ...enemy, hp }
+      }).filter(enemy => !enemy.dying || enemy.dying > 0)
       if (kills) setScore(value => value + kills * (35 + level * 5))
-      if (shellDamage && shellRef.current > 0) { shellRef.current = Math.max(0, shellRef.current - shellDamage); setShellHp(shellRef.current); if (shellRef.current === 0 && !releasedRef.current) { releasedRef.current = true; setMonsterReleased(true); setPickupNotice('GUARDIAN FREED · ALLY JOINED'); setScore(value => value + 250) } }
-      const hits = nextProjectiles.filter(shot => shot.owner === 'enemy' && shot.lane === laneRef.current && shot.y >= 75 && shot.y <= 84)
-      let remainingProjectiles = nextProjectiles.filter(shot => !consumedShots.has(shot.id) && shot.y > -5 && shot.y < 90 && !hits.includes(shot))
-      if (hits.length) setHealth(value => Math.max(0, value - hits.reduce((sum, shot) => sum + shot.damage, 0)))
-      const breached = nextEnemies.filter(enemy => !enemy.dying && enemy.y >= 78)
-      if (breached.length) { setHealth(value => Math.max(0, value - breached.filter(enemy => enemy.lane === laneRef.current).length * (10 + level))); nextEnemies = nextEnemies.filter(enemy => enemy.y < 84) }
-      enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles; setEnemies(nextEnemies); setProjectiles(remainingProjectiles)
-      if (tick % 18 === 1) { const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']; nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 3), y: 18, kind: kinds[Math.floor(tick / 18) % kinds.length] }] }
-      const moved = nextPickups.map(item => ({ ...item, y: item.y + 2.2 }))
-      const collected = moved.filter(item => item.y >= 72 && item.y <= 84 && item.lane === laneRef.current)
+
+      if (shellDamage && shellRef.current > 0) {
+        shellRef.current = Math.max(0, shellRef.current - shellDamage); setShellHp(shellRef.current)
+        if (shellRef.current === 0 && !releasedRef.current) {
+          releasedRef.current = true; setMonsterReleased(true); setPickupNotice('GUARDIAN FREED · ALLY JOINED'); setScore(value => value + 250)
+        }
+      }
+
+      const enemyHits = nextProjectiles.filter(shot => shot.owner === 'enemy' && shot.lane === laneRef.current &&
+        segmentCrossesBand(shot.previousY ?? shot.y, shot.y, PLAYER_Y - 2, PLAYER_Y + 7))
+      const remainingProjectiles = nextProjectiles.filter(shot =>
+        !consumedShots.has(shot.id) && shot.y > -5 && shot.y < 90 && !enemyHits.includes(shot))
+      if (enemyHits.length) {
+        let absorbed = 0
+        if (loadoutRef.current.deployedHeroIds.includes('guardian') && tick >= guardianBlockReadyRef.current) {
+          absorbed = 1; guardianBlockReadyRef.current = tick + 120; setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
+        }
+        const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
+        const cloakFactor = loadoutRef.current.equippedItems.cloak === 'shadow-cloak' ? 0.9 : 1
+        const aegisActive = loadoutRef.current.equippedItems.power === 'aegis-pulse' && tick % 400 < 60
+        const powerFactor = aegisActive ? 0.65 : 1
+        const damage = enemyHits.slice(absorbed).reduce((sum, shot) => sum + shot.damage, 0)
+        if (damage) setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * cloakFactor * powerFactor)))
+      }
+
+      const breached = nextEnemies.filter(enemy => !enemy.dying && crossedLine(enemy.previousY ?? enemy.y, enemy.y, 78))
+      if (breached.length) {
+        const contactDamage = breached.filter(enemy => enemy.lane === laneRef.current).length * (10 + level)
+        if (contactDamage) {
+          const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
+          setHealth(value => Math.max(0, value - Math.ceil(contactDamage * armorFactor)))
+        }
+        const ids = new Set(breached.map(enemy => enemy.id))
+        nextEnemies = nextEnemies.filter(enemy => !ids.has(enemy.id))
+      }
+
+      if (loadoutRef.current.deployedHeroIds.includes('medic') && tick >= medicReadyRef.current) {
+        medicReadyRef.current = tick + 200
+        setHealth(value => Math.min(100, value + 5)); setPickupNotice('MEDIC · +5 HEALTH')
+      }
+
+      enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles
+      setEnemies(nextEnemies); setProjectiles(remainingProjectiles)
+
+      if (tick % 54 === 1) {
+        const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']
+        nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 3), y: 18, kind: kinds[Math.floor(tick / 54) % kinds.length] }]
+      }
+      const moved = nextPickups.map(item => ({ ...item, y: item.y + 14.7 * PHYSICS_STEP_SECONDS }))
+      const collected = moved.filter(item => item.lane === laneRef.current &&
+        crossedLine(item.y - 14.7 * PHYSICS_STEP_SECONDS, item.y, PLAYER_Y))
       const collectedIds = new Set(collected.map(item => item.id))
       const remainingPickups = moved.filter(item => item.y < 92 && !collectedIds.has(item.id))
       pickupsRef.current = remainingPickups; setPickups(remainingPickups)
@@ -157,11 +271,11 @@ export default function ArabicSurvival() {
         if (item.kind === 'weapon') { setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current }); setScore(value => value + 40); setPickupNotice('FIREPOWER UPGRADED') }
         if (item.kind === 'health') { setHealth(value => Math.min(100, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
       })
-      if (tick % 42 === 0) setPickupNotice('')
-      if (tick % 7 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
-    }, 150)
+      if (tick % 100 === 0) setPickupNotice('')
+      if (tick % 20 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
+    }, 50)
     return () => window.clearInterval(timer)
-  }, [running, level])
+  }, [running, level, elapsed])
 
   useEffect(() => {
     if (!ended || runRecordedRef.current) return
