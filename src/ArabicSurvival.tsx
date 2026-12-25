@@ -18,7 +18,7 @@ const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Sch
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
 const pickupInfo: Record<PickupKind, { icon: string; label: string }> = {
   soldiers: { icon: '✚', label: '+2 SOLDIERS' },
-  ammo: { icon: '▰', label: '+24 AMMO' },
+  ammo: { icon: '▰', label: 'AMMO POWER' },
   weapon: { icon: '⚡', label: 'FIREPOWER' },
   health: { icon: '♥', label: '+15 HEALTH' },
 }
@@ -71,7 +71,6 @@ export default function ArabicSurvival() {
   const [hubOpen, setHubOpen] = useState(false)
   const [selectedRoom, setSelectedRoom] = useState<SurvivalRoomId>('training')
   const [loadout, setLoadout] = useState<SurvivalLoadout>(readSurvivalLoadout)
-  const [specialRounds] = useState(Number.POSITIVE_INFINITY)
   const [playerDamaged, setPlayerDamaged] = useState(false)
   const [challengeIndex, setChallengeIndex] = useState(() => { const progress = readSurvivalProgress(); return nextSurvivalChallengeIndex(progress.seenChallengeIds, progress.challenges) })
   const [answeredChallenges, setAnsweredChallenges] = useState<string[]>([])
@@ -87,7 +86,6 @@ export default function ArabicSurvival() {
   const pickupsRef = useRef(pickups)
   const enemiesRef = useRef<Enemy[]>([])
   const projectilesRef = useRef<Projectile[]>([])
-  const ammoRef = useRef(Number.POSITIVE_INFINITY)
   const shellRef = useRef(shellHp)
   const releasedRef = useRef(monsterReleased)
   const soldiersRef = useRef(soldiers)
@@ -97,12 +95,10 @@ export default function ArabicSurvival() {
   const assetProgressRef = useRef(assetProgress)
   const guardianBlockReadyRef = useRef(0)
   const medicReadyRef = useRef(0)
-  const specialRoundsRef = useRef(Number.POSITIVE_INFINITY)
   laneRef.current = lane
   pickupsRef.current = pickups
   enemiesRef.current = enemies
   projectilesRef.current = projectiles
-  ammoRef.current = Number.POSITIVE_INFINITY
   shellRef.current = shellHp
   releasedRef.current = monsterReleased
   soldiersRef.current = soldiers
@@ -110,7 +106,6 @@ export default function ArabicSurvival() {
   loadoutRef.current = loadout
   profileRef.current = profile
   assetProgressRef.current = assetProgress
-  specialRoundsRef.current = specialRounds
 
   const challengeAvailable = challengeIndex >= 0
   const challenge = survivalChallenges[challengeIndex] || survivalChallenges[0]
@@ -172,7 +167,7 @@ export default function ArabicSurvival() {
 
       if (tick % 36 === 1) {
         const ordinal = Math.floor(tick / 36)
-        const isBoss = ordinal % 17 === 0
+        const isBoss = ordinal > 0 && ordinal % 17 === 0
         const kind: Enemy['kind'] = isBoss ? 'boss' : level >= 3 && ordinal % 5 === 0 ? 'armored' : level >= 2 && ordinal % 3 === 0 ? 'runner' : 'walker'
         const laneSpan = isBoss ? (level >= 4 ? 3 : 2) : 1
         const maxStart = 6 - laneSpan
@@ -350,7 +345,6 @@ export default function ArabicSurvival() {
     pickupsRef.current = []
     enemiesRef.current = []
     projectilesRef.current = []
-    ammoRef.current = Number.POSITIVE_INFINITY
     shellRef.current = 8
     releasedRef.current = false
     soldiersRef.current = 1
