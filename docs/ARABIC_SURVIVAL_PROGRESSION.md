@@ -129,7 +129,7 @@ The combat simulation uses a fixed 50 ms step. Positions are normalized to the a
 
 The intermission hub now has seven previewable rooms. Room and item availability is derived from mastered Arabic concepts by skill. The loadout persists independently of the question history and supports separate weapon, ammunition, armor, cloak and power slots. Five hero slots are visible in the main game layout, and deployed companions are also shown beside the player in the battlefield. The first equipment effects are wired into combat rather than being purely decorative.
 
-Special ammunition is selected in the Ammunition Workshop and provides a limited supply per run: piercing rounds bypass part of armored enemies' resistance, while burst rounds damage nearby enemies. The hub and loadout are a first vertical slice; the catalogue can grow through data definitions without changing the combat loop.
+Special ammunition is selected in the Ammunition Workshop and provides a limited supply per run: piercing rounds bypass part of armored enemies' resistance, while burst rounds damage nearby enemies. Standard ammunition pickups restore 24 rounds, balancing the automatic firing cadence. The hub and loadout are a first vertical slice; the catalogue can grow through data definitions without changing the combat loop.
 
 ## 11. Delivery sequence
 
