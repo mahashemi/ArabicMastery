@@ -5,7 +5,7 @@ export type PhysicsEnemy = {
   previousY?: number
   hp: number
   maxHp: number
-  kind?: 'walker' | 'runner' | 'armored' | 'ranger'
+  kind?: 'walker' | 'runner' | 'armored' | 'ranger' | 'boss'
   dying?: number
 }
 
@@ -50,6 +50,6 @@ export function segmentCrossesBand(previousY: number, currentY: number, minY: nu
 
 export function enemySpeedPercentPerSecond(kind: PhysicsEnemy['kind'], level: number): number {
   const base = 4.1 + Math.min(2.4, Math.max(0, level - 1) * 0.12)
-  const multiplier = kind === 'runner' ? 1.65 : kind === 'armored' ? 0.72 : 1
+  const multiplier = kind === 'runner' ? 1.65 : kind === 'armored' ? 0.72 : kind === 'boss' ? 0.58 : 1
   return base * multiplier
 }
