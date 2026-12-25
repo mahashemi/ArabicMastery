@@ -172,11 +172,11 @@ export default function ArabicSurvival() {
 
       if (tick % 36 === 1) {
         const ordinal = Math.floor(tick / 36)
-        const isBoss = tick % 600 === 1
+        const isBoss = ordinal % 17 === 0
         const kind: Enemy['kind'] = isBoss ? 'boss' : level >= 3 && ordinal % 5 === 0 ? 'armored' : level >= 2 && ordinal % 3 === 0 ? 'runner' : 'walker'
         const laneSpan = isBoss ? (level >= 4 ? 3 : 2) : 1
         const maxStart = 6 - laneSpan
-        const enemyLane = isBoss ? Math.min(2, Math.floor(Math.random() * (maxStart + 1))) : Math.floor(Math.random() * 6)
+        const enemyLane = isBoss ? Math.floor(Math.random() * (maxStart + 1)) : Math.floor(Math.random() * 6)
         const baseHp = isBoss ? 35 + level * 12 : 2 + Math.floor((level - 1) / 2)
         const hp = baseHp + (kind === 'armored' ? 3 : 0)
         nextEnemies.push({ id: tick, lane: enemyLane, laneSpan, y: 18, previousY: 18, hp, maxHp: hp, kind, nextShotTick: tick + (isBoss ? 80 : 999999) })
@@ -203,9 +203,9 @@ export default function ArabicSurvival() {
         const target = nextEnemies.find(enemy => !enemy.dying)
         if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current + Math.floor(assetStrength(assetRank(assetProgressRef.current, 'ranger')) * 10), owner: 'player' })
       }
-      if (releasedRef.current && tick % 24 === 0) {
+      if (releasedRef.current && tick % 12 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
-        if (target) nextProjectiles.push({ id: tick * 10000 + 12, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 4 + weaponRef.current, owner: 'player' })
+        if (target) nextProjectiles.push({ id: tick * 10000 + 12, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 8 + weaponRef.current * 2, owner: 'player' })
       }
 
       nextEnemies.forEach(enemy => {
@@ -250,7 +250,8 @@ export default function ArabicSurvival() {
       if (kills) {
         setScore(value => value + kills * (35 + level * 5))
         setProfile(current => {
-          const updated = awardSurvivalXp(current, kills * 12, kills * 8, kills)
+          const scholarBonus = loadoutRef.current.deployedHeroIds.includes('scholar') ? 1.25 : 1
+          const updated = awardSurvivalXp(current, Math.round(kills * 12 * scholarBonus), kills * 8, kills)
           profileRef.current = updated
           saveSurvivalProfile(updated)
           return updated
@@ -311,7 +312,7 @@ export default function ArabicSurvival() {
       pickupsRef.current = remainingPickups; setPickups(remainingPickups)
       collected.forEach(item => {
         if (item.kind === 'soldiers') { const recruits = 2 + profileRef.current.upgrades.command; setSoldiers(value => { soldiersRef.current = value + recruits; return soldiersRef.current }); setScore(value => value + 25); setPickupNotice(`+${recruits} SOLDIERS RECRUITED`) }
-        if (item.kind === 'ammo') { setAmmoPower(value => Math.min(5, value + 1)); setScore(value => value + 30); setPickupNotice(`AMMO POWER ×${Math.min(5, ammoPower + 1)} · DAMAGE INCREASED`) }
+        if (item.kind === 'ammo') { setAmmoPower(value => { const next = Math.min(5, value + 1); setPickupNotice(`AMMO POWER ×${next} · DAMAGE INCREASED`); return next }); setScore(value => value + 30) }
         if (item.kind === 'weapon') { setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current }); setScore(value => value + 40); setPickupNotice('FIREPOWER UPGRADED') }
         if (item.kind === 'health') { setHealth(value => Math.min(maxHealth, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
       })
@@ -319,7 +320,7 @@ export default function ArabicSurvival() {
 
     }, 50)
     return () => window.clearInterval(timer)
-  }, [running, paused, level, maxHealth])
+  }, [running, paused, level, maxHealth, ammoPower])
 
   useEffect(() => {
     if (ended === 'survived') setHubOpen(true)
@@ -474,7 +475,7 @@ export default function ArabicSurvival() {
         <div className="survival-intro">
           <div className="survival-eyebrow">THE LANGUAGE FRONTIER · LEVEL {String(level).padStart(2, '0')}</div>
           <h1>Run forward.<br/><em>Choose your lane.</em></h1>
-          <p>Portrait survival action. Move left and right to collect supplies. Your squad fires automatically.</p>
+          <p>Six-lane survival combat. Every recruited soldier adds damage and firing output. Ammunition is unlimited; ammo powerups increase damage.</p>
         </div>
 
         <div className="game-layout">
@@ -484,8 +485,8 @@ export default function ArabicSurvival() {
             <div className="battle-lanes">{Array.from({ length: 5 }, (_, index) => <i key={index}/>)}</div>
             <div className="survival-hud battlefield-hud">
               <div><span><Heart size={14}/> HEALTH</span><strong>{Math.round(health / maxHealth * 100)}%</strong><i><b style={{ width: `${health / maxHealth * 100}%` }}/></i></div>
-              <div><span><Users size={14}/> ALLIES</span><strong>{soldiers}</strong><small>fighters</small></div>
-              <div><span><Zap size={14}/> AMMO</span><strong>∞</strong><small>unlimited · power ×{ammoPower}</small></div>
+              <div><span><Users size={14}/> ALLIES</span><strong>{soldiers}</strong><small>+{soldiers * 2} squad damage</small></div>
+              <div><span><Zap size={14}/> FIREPOWER</span><strong>{weaponLevel + soldiers * 2 + profile.upgrades.power * 2}</strong><small>{Math.min(6, Math.max(1, Math.ceil(soldiers / 2)) + Math.floor((weaponLevel - 1) / 2))} shots · ammo ∞ · ×{ammoPower}</small></div>
               <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>weapon</small></div>
               <div><span><Sparkles size={14}/> YOU / SQUAD</span><strong>{profile.playerLevel} / {profile.soldierLevel}</strong><small>rank</small></div>
               {running && <button className="battle-console-button" onClick={pauseToConsole}><Pause size={13}/> PAUSE · CONSOLE</button>}
@@ -511,10 +512,11 @@ export default function ArabicSurvival() {
                   <span>{hero ? hero.name.slice(0, 1) : '＋'}</span><b>{hero ? hero.name : 'EMPTY'}</b>
                 </button>
               })}</div>
+              <div className="battle-ally-effects">{loadout.deployedHeroIds.map(heroId => { const hero = survivalHeroes.find(candidate => candidate.id === heroId); return hero ? <span key={heroId}><b>{hero.name}:</b> {hero.ability}</span> : null })}{monsterReleased && <span><b>Guardian Beast:</b> heavy automatic strikes every 0.6 seconds.</span>}<span><b>Soldiers:</b> each recruit adds 2 damage; every two recruits add another firing shot.</span></div>
             </div>
             <div className="battle-level"><span>LEVEL {String(level).padStart(2, '0')}</span><b>{formatTime(timeLeft)}</b></div>
             {running && <div className="battle-touch-controls"><button aria-label="Move left" disabled={lane === 0} onClick={() => movePlayer(-1)}><Left size={24}/></button><button aria-label="Move right" disabled={lane === 5} onClick={() => movePlayer(1)}><ArrowRight size={24}/></button></div>}
-            {!running && !ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">⚔️</span><strong>Ready to deploy?</strong><p>Use ← and → to switch lanes. Collect soldiers, ammunition, firepower and health. Shooting is automatic. Arabic challenges are optional bonus rewards.</p><button onClick={() => startRun()}>START RUN <Crosshair size={15}/></button></div></div>}
+            {!running && !ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">⚔️</span><strong>Ready to deploy?</strong><p>Use ← and → to move across six lanes. Each soldier adds +2 damage; every two soldiers add another shot. Ammo is unlimited. Only boss monsters fire projectiles; large bosses block multiple lanes.</p><button onClick={() => startRun()}>START RUN <Crosshair size={15}/></button></div></div>}
             {ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">{ended === 'survived' ? '🏆' : '🛡️'}</span><strong>{ended === 'survived' ? `Level ${level} survived!` : 'Your run has ended'}</strong><p>{ended === 'survived' ? 'You survived the full timer. Your next level is ready.' : 'Regroup and try another run.'}</p><div className="run-result"><span>Score <b>{score}</b></span><span>Allies <b>{soldiers}</b></span><span>Power <b>{weaponLevel}</b></span></div><button onClick={() => startRun(ended === 'survived')}>{ended === 'survived' ? <><Crosshair size={15}/> NEXT LEVEL</> : <><RotateCcw size={15}/> TRY AGAIN</>}</button></div></div>}
           </section>
         </div>
