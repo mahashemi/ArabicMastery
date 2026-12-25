@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Mic2, ChevronDown, Gift } from 'lucide-react'
+import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Mic2, ChevronDown, Gift, Pause, Info, Package, X, Play, LogOut, ChevronLeft, Sparkles } from 'lucide-react'
 import './arabic-survival.css'
 import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite, SupportHeroSprite } from './arabic-survival-art'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
 import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
 import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, learnedCounts, unlockProgress, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
+import { awardSurvivalXp, readSurvivalProfile, saveSurvivalProfile, type SurvivalProfile } from './arabic-survival-profile'
 
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
@@ -34,7 +35,12 @@ function speakArabic(text: string) {
 
 export default function ArabicSurvival() {
   const [running, setRunning] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [level, setLevel] = useState(1)
+  const [profile, setProfile] = useState<SurvivalProfile>(readSurvivalProfile)
+  const [consoleTab, setConsoleTab] = useState<'command' | 'inventory' | 'rooms'>('command')
+  const [inventoryDetailId, setInventoryDetailId] = useState<typeof survivalItems[number]['id'] | null>(null)
+  const [unlockInfo, setUnlockInfo] = useState<{ title: string; requirement: string; example: string; where: string } | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [timeLeft, setTimeLeft] = useState(75)
   const [health, setHealth] = useState(100)
@@ -75,6 +81,7 @@ export default function ArabicSurvival() {
   const soldiersRef = useRef(soldiers)
   const weaponRef = useRef(weaponLevel)
   const loadoutRef = useRef(loadout)
+  const profileRef = useRef(profile)
   const guardianBlockReadyRef = useRef(0)
   const medicReadyRef = useRef(0)
   const specialRoundsRef = useRef(8)
@@ -88,6 +95,7 @@ export default function ArabicSurvival() {
   soldiersRef.current = soldiers
   weaponRef.current = weaponLevel
   loadoutRef.current = loadout
+  profileRef.current = profile
   specialRoundsRef.current = specialRounds
 
   const challengeAvailable = challengeIndex >= 0
@@ -100,13 +108,15 @@ export default function ArabicSurvival() {
   const heroUnlocks = new Set(unlockedHeroIds(learningProgress))
   const masteryBySkill = masteredCounts(learningProgress)
   const learnedBySkill = learnedCounts(learningProgress)
+  const maxHealth = 100 + profile.upgrades.vitality * 10
   const statusLine = useMemo(() => {
+    if (paused) return 'PAUSED · Open the console to manage your squad and inventory.'
     if (!running && !ended) return 'Choose a lane and collect supplies. The squad fires automatically.'
     if (ended === 'survived') return 'The timer is clear. Your squad survived this level.'
     if (ended === 'defeated') return 'Your health reached zero. Regroup and try again.'
     if (monsterReleased) return 'Guardian released! It is fighting automatically beside your squad.'
     return 'Dodge between lanes, collect supplies and keep moving forward.'
-  }, [running, ended, monsterReleased])
+  }, [running, paused, ended, monsterReleased])
 
   function movePlayer(direction: -1 | 1) {
     if (!running) return
@@ -114,7 +124,7 @@ export default function ArabicSurvival() {
   }
 
   useEffect(() => {
-    if (!running) return
+    if (!running || paused) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       const target = event.target as HTMLElement | null
@@ -124,10 +134,10 @@ export default function ArabicSurvival() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [running])
+  }, [running, paused])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || paused) return
     const timer = window.setInterval(() => {
       tickRef.current += 1
       const tick = tickRef.current
@@ -158,7 +168,7 @@ export default function ArabicSurvival() {
 
       if (tick % 9 === 0 && ammoRef.current > 0) {
         const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
-        const baseDamage = weaponRef.current + Math.floor(soldiersRef.current / 4)
+        const baseDamage = weaponRef.current + Math.floor(soldiersRef.current / 4) + profileRef.current.upgrades.power + Math.floor((profileRef.current.playerLevel - 1) / 3) + Math.floor((profileRef.current.soldierLevel - 1) / 2)
         const rifleBonus = loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1
         const special = loadoutRef.current.equippedItems.ammo
         const useSpecial = Boolean(special && specialRoundsRef.current > 0)
@@ -220,7 +230,15 @@ export default function ArabicSurvival() {
         if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12, hitFlash: 0 } }
         return { ...enemy, hp, hitFlash: 4 }
       }).filter(enemy => !enemy.dying || enemy.dying > 0)
-      if (kills) setScore(value => value + kills * (35 + level * 5))
+      if (kills) {
+        setScore(value => value + kills * (35 + level * 5))
+        setProfile(current => {
+          const updated = awardSurvivalXp(current, kills * 12, kills * 8, kills)
+          profileRef.current = updated
+          saveSurvivalProfile(updated)
+          return updated
+        })
+      }
 
       if (shellDamage && shellRef.current > 0) {
         shellRef.current = Math.max(0, shellRef.current - shellDamage); setShellHp(shellRef.current)
@@ -258,7 +276,7 @@ export default function ArabicSurvival() {
 
       if (loadoutRef.current.deployedHeroIds.includes('medic') && tick >= medicReadyRef.current) {
         medicReadyRef.current = tick + 200
-        setHealth(value => Math.min(100, value + 5)); setPickupNotice('MEDIC · +5 HEALTH')
+        setHealth(value => Math.min(maxHealth, value + 5)); setPickupNotice('MEDIC · +5 HEALTH')
       }
 
       enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles
@@ -275,16 +293,16 @@ export default function ArabicSurvival() {
       const remainingPickups = moved.filter(item => item.y < 92 && !collectedIds.has(item.id))
       pickupsRef.current = remainingPickups; setPickups(remainingPickups)
       collected.forEach(item => {
-        if (item.kind === 'soldiers') { setSoldiers(value => { soldiersRef.current = value + 2; return soldiersRef.current }); setScore(value => value + 25); setPickupNotice('+2 SOLDIERS RECRUITED') }
+        if (item.kind === 'soldiers') { const recruits = 2 + profileRef.current.upgrades.command; setSoldiers(value => { soldiersRef.current = value + recruits; return soldiersRef.current }); setScore(value => value + 25); setPickupNotice(`+${recruits} SOLDIERS RECRUITED`) }
         if (item.kind === 'ammo') { ammoRef.current += 24; setAmmo(ammoRef.current); setScore(value => value + 15); setPickupNotice('+24 AMMUNITION') }
         if (item.kind === 'weapon') { setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current }); setScore(value => value + 40); setPickupNotice('FIREPOWER UPGRADED') }
-        if (item.kind === 'health') { setHealth(value => Math.min(100, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
+        if (item.kind === 'health') { setHealth(value => Math.min(maxHealth, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
       })
       if (tick % 100 === 0) setPickupNotice('')
       if (tick % 20 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
     }, 50)
     return () => window.clearInterval(timer)
-  }, [running, level])
+  }, [running, paused, level, maxHealth])
 
   useEffect(() => {
     if (ended === 'survived') setHubOpen(true)
@@ -306,6 +324,7 @@ export default function ArabicSurvival() {
 
   function startRun(advanceLevel = false) {
     if (advanceLevel) setLevel(value => value + 1)
+    setPaused(false)
     runRecordedRef.current = false
     setHubOpen(false)
     tickRef.current = 0
@@ -320,7 +339,7 @@ export default function ArabicSurvival() {
     weaponRef.current = 1
     specialRoundsRef.current = 8; setSpecialRounds(8)
     guardianBlockReadyRef.current = 0; medicReadyRef.current = 200
-    setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(100); setAmmo(24); setSoldiers(1)
+    setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(maxHealth); setAmmo(24); setSoldiers(1)
     setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([]); setEnemies([]); setProjectiles([])
     setPickupNotice(''); setQuizOpen(false); setHubOpen(false); setAnsweredChallenges([]); setChallengeIndex(nextSurvivalChallengeIndex(learningProgress.seenChallengeIds, learningProgress.challenges)); setFeedback(''); setEnded(null)
     setHintVisible(false); setModelPlayed(false); setSaidIt(false)
@@ -361,6 +380,7 @@ export default function ArabicSurvival() {
       setAmmo(value => value + 15)
       ammoRef.current += 15
       setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current })
+      setProfile(current => { const updated = awardSurvivalXp(current, 25, 12, 0); profileRef.current = updated; saveSurvivalProfile(updated); return updated })
       setScore(value => value + 150)
       setFeedback(`Correct! ${challenge.explanation} You earned ${updated.learningPoints - learningProgress.learningPoints} learning point(s). ${running ? 'Combat bonus: +3 soldiers, +15 ammo and a firepower upgrade.' : 'Keep learning to unlock heroes, rooms and equipment.'}`)
     } else {
@@ -369,6 +389,22 @@ export default function ArabicSurvival() {
     setHintVisible(false)
   }
 
+  function pauseToConsole() {
+    setPaused(true)
+    setConsoleTab('command')
+    setInventoryDetailId(null)
+    setHubOpen(true)
+  }
+  function quitToConsole() {
+    setRunning(false)
+    setPaused(false)
+    setConsoleTab('command')
+    setInventoryDetailId(null)
+    setHubOpen(true)
+  }
+  function showUnlockInfo(title: string, requirement: string, example: string, where: string) {
+    setUnlockInfo({ title, requirement, example, where })
+  }
   function nextChallenge() {
     if (!challengeAvailable) return
     const updated = recordSurvivalChallengeSeen(learningProgress, challenge.id)
@@ -401,10 +437,12 @@ export default function ArabicSurvival() {
             <div className="battle-horizon"/>
             <div className="battle-lanes"><i/><i/><i/></div>
             <div className="survival-hud battlefield-hud">
-              <div><span><Heart size={14}/> HEALTH</span><strong>{health}%</strong><i><b style={{ width: `${health}%` }}/></i></div>
+              <div><span><Heart size={14}/> HEALTH</span><strong>{Math.round(health / maxHealth * 100)}%</strong><i><b style={{ width: `${health / maxHealth * 100}%` }}/></i></div>
               <div><span><Users size={14}/> ALLIES</span><strong>{soldiers}</strong><small>fighters</small></div>
               <div><span><Zap size={14}/> AMMO</span><strong>{ammo}</strong><small>{loadout.equippedItems.ammo ? `${specialRounds} special` : 'standard rounds'}</small></div>
-              <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>level</small></div>
+              <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>weapon</small></div>
+              <div><span><Sparkles size={14}/> YOU / SQUAD</span><strong>{profile.playerLevel} / {profile.soldierLevel}</strong><small>rank</small></div>
+              {running && <button className="battle-console-button" onClick={pauseToConsole}><Pause size={13}/> PAUSE · CONSOLE</button>}
             </div>
             <div className="battle-status"><span className="live-dot"/>{running ? 'LIVE COMBAT' : ended ? 'RUN COMPLETE' : 'READY'}<small>{statusLine}</small></div>
             {enemies.map(enemy => <div key={enemy.id} className={`battle-enemy-unit enemy-${enemy.kind} ${enemy.dying ? "enemy-dying" : ""} ${enemy.hitFlash ? "enemy-hit" : ""}`} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite kind={enemy.kind}/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
