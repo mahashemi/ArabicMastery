@@ -8,6 +8,8 @@ type Skill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
 type Challenge = { skill: Skill; prompt: string; hint: string; answer: string; options: string[]; explanation: string; audio?: string }
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
+type Enemy = { id: number; lane: number; y: number; hp: number; maxHp: number; dying?: number }
+type Projectile = { id: number; lane: number; y: number; damage: number; owner: 'player' | 'enemy' }
 
 const challenges: Challenge[] = [
   { skill: 'VOCABULARY', prompt: 'What does كِتَابٌ mean?', audio: 'كِتَابٌ', hint: 'Something you read.', answer: 'A book', options: ['A house', 'A book', 'A door'], explanation: 'كِتَابٌ means “a book”.' },
@@ -58,6 +60,8 @@ export default function ArabicSurvival() {
   const [score, setScore] = useState(0)
   const [lane, setLane] = useState(1)
   const [pickups, setPickups] = useState<Pickup[]>([])
+  const [enemies, setEnemies] = useState<Enemy[]>([])
+  const [projectiles, setProjectiles] = useState<Projectile[]>([])
   const [pickupNotice, setPickupNotice] = useState('')
   const [quizOpen, setQuizOpen] = useState(false)
   const [challengeIndex, setChallengeIndex] = useState(0)
@@ -72,6 +76,8 @@ export default function ArabicSurvival() {
   const tickRef = useRef(0)
   const laneRef = useRef(lane)
   const pickupsRef = useRef(pickups)
+  const enemiesRef = useRef<Enemy[]>([])
+  const projectilesRef = useRef<Projectile[]>([])
   const ammoRef = useRef(ammo)
   const shellRef = useRef(shellHp)
   const releasedRef = useRef(monsterReleased)
@@ -79,6 +85,8 @@ export default function ArabicSurvival() {
   const weaponRef = useRef(weaponLevel)
   laneRef.current = lane
   pickupsRef.current = pickups
+  enemiesRef.current = enemies
+  projectilesRef.current = projectiles
   ammoRef.current = ammo
   shellRef.current = shellHp
   releasedRef.current = monsterReleased
@@ -120,41 +128,54 @@ export default function ArabicSurvival() {
     const timer = window.setInterval(() => {
       tickRef.current += 1
       const tick = tickRef.current
-      setElapsed(value => value + 1)
-      setTimeLeft(value => Math.max(0, value - 1))
-
-      if (ammoRef.current > 0) {
-        ammoRef.current = Math.max(0, ammoRef.current - Math.max(1, weaponRef.current))
-        setAmmo(ammoRef.current)
-        if (tick >= 18 && shellRef.current > 0) {
-          shellRef.current = Math.max(0, shellRef.current - Math.max(1, Math.floor((soldiersRef.current + weaponRef.current) / 4)))
-          setShellHp(shellRef.current)
-          if (shellRef.current === 0 && !releasedRef.current) {
-            releasedRef.current = true
-            setMonsterReleased(true)
-            setPickupNotice('GUARDIAN FREED · ALLY JOINED')
-          }
-        }
+      if (tick % 7 === 0) { setElapsed(value => value + 1); setTimeLeft(value => Math.max(0, value - 1)) }
+      let nextEnemies = enemiesRef.current.map(enemy => ({ ...enemy, y: enemy.y + (enemy.dying ? 0 : 0.62 + level * 0.025), dying: enemy.dying ? enemy.dying - 1 : undefined }))
+      let nextProjectiles = projectilesRef.current.map(shot => ({ ...shot, y: shot.y + (shot.owner === 'player' ? -7.5 : 4.2) }))
+      let nextPickups = pickupsRef.current
+      if (tick % 12 === 1) { const hp = 1 + Math.floor((level - 1) / 2); nextEnemies = [...nextEnemies, { id: tick, lane: Math.floor(Math.random() * 3), y: 18, hp, maxHp: hp }] }
+      if (tick % 3 === 0 && ammoRef.current > 0) {
+        const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
+        const damage = weaponRef.current + Math.floor(soldiersRef.current / 4)
+        nextProjectiles = [...nextProjectiles, ...Array.from({ length: volleySize }, (_, index) => ({ id: tick * 10 + index, lane: laneRef.current, y: 77, damage, owner: 'player' as const }))]
+        ammoRef.current = Math.max(0, ammoRef.current - 1); setAmmo(ammoRef.current)
       }
-
-      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 12 + (level - 1) * 2)))
-
-      const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']
-      const spawned = tick % 3 === 1 ? [...pickupsRef.current, { id: tick, lane: (Math.floor(tick / 3) + 1) % 3, y: -8, kind: kinds[Math.floor(tick / 3) % kinds.length] }] : pickupsRef.current
-      const moved = spawned.map(item => ({ ...item, y: item.y + 17 }))
-      const collected = moved.filter(item => item.y >= 72 && item.y <= 98 && item.lane === laneRef.current)
+      if (releasedRef.current && tick % 8 === 0) { const target = nextEnemies.find(enemy => !enemy.dying); if (target) nextProjectiles = [...nextProjectiles, { id: tick * 100, lane: target.lane, y: 77, damage: 4 + weaponRef.current, owner: 'player' }] }
+      const shooter = nextEnemies.find(enemy => !enemy.dying && tick % 24 === enemy.id % 24)
+      if (shooter) nextProjectiles = [...nextProjectiles, { id: tick * 1000 + shooter.id, lane: shooter.lane, y: shooter.y + 5, damage: 7 + level, owner: 'enemy' }]
+      let shellDamage = 0
+      const consumedShots = new Set<number>()
+      const damagedEnemies = new Map<number, number>()
+      nextProjectiles.forEach(shot => {
+        if (shot.owner !== 'player') return
+        const target = nextEnemies.find(enemy => !enemy.dying && enemy.lane === shot.lane && Math.abs(enemy.y - shot.y) < 8 && !consumedShots.has(shot.id))
+        if (target) { consumedShots.add(shot.id); damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage) }
+        else if (elapsed >= 15 && !releasedRef.current && shot.lane === 1 && Math.abs(shot.y - 53) < 8) { consumedShots.add(shot.id); shellDamage += shot.damage }
+      })
+      let kills = 0
+      nextEnemies = nextEnemies.map(enemy => { const damage = damagedEnemies.get(enemy.id) || 0; if (!damage || enemy.dying) return enemy; const hp = enemy.hp - damage; if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 4 } } return { ...enemy, hp } }).filter(enemy => !enemy.dying || enemy.dying > 0)
+      if (kills) setScore(value => value + kills * (35 + level * 5))
+      if (shellDamage && shellRef.current > 0) { shellRef.current = Math.max(0, shellRef.current - shellDamage); setShellHp(shellRef.current); if (shellRef.current === 0 && !releasedRef.current) { releasedRef.current = true; setMonsterReleased(true); setPickupNotice('GUARDIAN FREED · ALLY JOINED'); setScore(value => value + 250) } }
+      const hits = nextProjectiles.filter(shot => shot.owner === 'enemy' && shot.lane === laneRef.current && shot.y >= 75 && shot.y <= 84)
+      let remainingProjectiles = nextProjectiles.filter(shot => !consumedShots.has(shot.id) && shot.y > -5 && shot.y < 90 && !hits.includes(shot))
+      if (hits.length) setHealth(value => Math.max(0, value - hits.reduce((sum, shot) => sum + shot.damage, 0)))
+      const breached = nextEnemies.filter(enemy => !enemy.dying && enemy.y >= 78)
+      if (breached.length) { setHealth(value => Math.max(0, value - breached.filter(enemy => enemy.lane === laneRef.current).length * (10 + level))); nextEnemies = nextEnemies.filter(enemy => enemy.y < 84) }
+      enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles; setEnemies(nextEnemies); setProjectiles(remainingProjectiles)
+      if (tick % 18 === 1) { const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']; nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 3), y: 18, kind: kinds[Math.floor(tick / 18) % kinds.length] }] }
+      const moved = nextPickups.map(item => ({ ...item, y: item.y + 2.2 }))
+      const collected = moved.filter(item => item.y >= 72 && item.y <= 84 && item.lane === laneRef.current)
       const collectedIds = new Set(collected.map(item => item.id))
-      const remaining = moved.filter(item => item.y < 108 && !collectedIds.has(item.id))
-      pickupsRef.current = remaining
-      setPickups(remaining)
+      const remainingPickups = moved.filter(item => item.y < 92 && !collectedIds.has(item.id))
+      pickupsRef.current = remainingPickups; setPickups(remainingPickups)
       collected.forEach(item => {
-        if (item.kind === 'soldiers') { setSoldiers(value => value + 2); setScore(value => value + 25); setPickupNotice('+2 SOLDIERS RECRUITED') }
+        if (item.kind === 'soldiers') { setSoldiers(value => { soldiersRef.current = value + 2; return soldiersRef.current }); setScore(value => value + 25); setPickupNotice('+2 SOLDIERS RECRUITED') }
         if (item.kind === 'ammo') { ammoRef.current += 12; setAmmo(ammoRef.current); setScore(value => value + 15); setPickupNotice('+12 AMMUNITION') }
         if (item.kind === 'weapon') { setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current }); setScore(value => value + 40); setPickupNotice('FIREPOWER UPGRADED') }
         if (item.kind === 'health') { setHealth(value => Math.min(100, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
       })
-      if (tick % 7 === 0) setPickupNotice('')
-    }, 1000)
+      if (tick % 42 === 0) setPickupNotice('')
+      if (tick % 7 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
+    }, 150)
     return () => window.clearInterval(timer)
   }, [running, level])
 
@@ -178,13 +199,15 @@ export default function ArabicSurvival() {
     tickRef.current = 0
     laneRef.current = 1
     pickupsRef.current = []
+    enemiesRef.current = []
+    projectilesRef.current = []
     ammoRef.current = 24
     shellRef.current = 8
     releasedRef.current = false
     soldiersRef.current = 1
     weaponRef.current = 1
     setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(100); setAmmo(24); setSoldiers(1)
-    setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([])
+    setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([]); setEnemies([]); setProjectiles([])
     setPickupNotice(''); setQuizOpen(false); setAnsweredChallenges([]); setChallengeIndex(0); setFeedback(''); setEnded(null)
     setHintVisible(false); setModelPlayed(false); setSaidIt(false)
   }
@@ -242,8 +265,8 @@ export default function ArabicSurvival() {
             <div className="battle-horizon"/>
             <div className="battle-lanes"><i/><i/><i/></div>
             <div className="battle-status"><span className="live-dot"/>{running ? 'LIVE COMBAT' : ended ? 'RUN COMPLETE' : 'READY'}<small>{statusLine}</small></div>
-            <div className="battle-enemies">{Array.from({ length: 3 }, (_, index) => <EnemySprite key={index}/>)}</div>
-            <div className="battle-enemy-fire">✦　✦　✦</div>
+            {enemies.map(enemy => <div key={enemy.id} className={"battle-enemy-unit " + (enemy.dying ? "enemy-dying" : "")} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
+            {projectiles.map(shot => <i key={shot.id} className={"combat-projectile " + (shot.owner === "enemy" ? "enemy-projectile" : "player-projectile")} style={{ left: (shot.lane * 33.333 + 16.666) + "%", top: shot.y + "%" }}/)}
             {pickups.map(item => <div key={item.id} className={`battle-pickup pickup-${item.kind}`} style={{ left: `${item.lane * 33.333 + 16.666}%`, top: `${item.y}%` }}><b><PickupSprite kind={item.kind}/></b><small>{pickupInfo[item.kind].label}</small></div>)}
             {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><GuardianSprite/><small>GUARDIAN ALLY</small></> : <><ShellSprite/><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
             <div className="battle-player-lane" style={{ left: `${lane * 33.333 + 16.666}%` }}>
@@ -260,10 +283,7 @@ export default function ArabicSurvival() {
             <div className="control-card"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div><small>On mobile, use these buttons.</small></div>
             <div className="control-card"><span className="challenge-tag">BATTLE RULES</span><strong>Automatic combat</strong><ul><li>Your squad fires continuously.</li><li>Collect supplies by entering their lane.</li><li>More soldiers and weapon power increase damage.</li><li>Free the sealed guardian to gain an ally.</li></ul></div>
             <div className="control-card bonus-card"><span className="challenge-tag"><Gift size={12}/> OPTIONAL LEARNING</span><strong>Arabic bonus challenge</strong><p>Answer whenever you like. Correct answers grant extra resources. Skip it and keep playing normally.</p><button className="bonus-open" onClick={() => setQuizOpen(value => !value)}>{quizOpen ? 'CLOSE CHALLENGE' : 'OPEN BONUS CHALLENGE'} <ChevronDown size={14}/></button></div>
-          </aside>
-        </div>
-
-        {quizOpen && <section className="survival-learning">
+            {quizOpen && <section className="survival-learning">
           <div className="challenge-heading"><div><span className="survival-eyebrow">OPTIONAL · NEVER REQUIRED</span><h2>Earn an Arabic bonus</h2></div><span className="challenge-count">{challenge.skill}</span></div>
           <div className="challenge-card">
             <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
@@ -274,6 +294,10 @@ export default function ArabicSurvival() {
             {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
           </div>
         </section>}
+          </aside>
+        </div>
+
+
 
         <section className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> OPTIONAL SPEAKING PRACTICE</span><strong>Say this aloud</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>Self-practice only; no automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></section>
 
