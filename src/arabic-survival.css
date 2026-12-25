@@ -221,3 +221,18 @@
   .hero-slot{min-height:74px;padding:8px}
   .hero-slot b{font-size:14px}
 }
+
+/* Hit feedback and companion formation are tied to the simulation state. */
+.enemy-hit .game-enemy{animation:enemy-hit-flash .18s steps(2,end)}
+@keyframes enemy-hit-flash{0%{filter:brightness(1)}50%{filter:brightness(2.4) saturate(.25)}100%{filter:brightness(1)}}
+.player-damaged .battle-hero{animation:player-damage-flash .18s ease-out}
+@keyframes player-damage-flash{0%,100%{filter:none}35%{filter:brightness(2.5) sepia(1) hue-rotate(320deg)}}
+.battle-support-heroes{position:absolute;z-index:5;left:50%;bottom:42%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:100%}
+.support-hero-sprite{width:clamp(20px,3.8vw,28px);height:auto;filter:drop-shadow(0 2px 3px #0008)}
+.battle-player-lane.player-damaged:after{content:"";position:absolute;inset:-10% -15%;border-radius:50%;border:2px solid #ff786b99;box-shadow:0 0 18px #f05e4a77;pointer-events:none;animation:damage-ring .18s ease-out}
+@keyframes damage-ring{from{opacity:1;scale:.85}to{opacity:0;scale:1.15}}
+.challenge-empty{padding:24px 12px;text-align:center}
+.challenge-empty>span{display:block;color:#e0c47f;font-size:30px}
+.challenge-empty h3{margin:10px 0;color:#f1e6cd;font:500 22px Georgia,serif}
+.challenge-empty p{max-width:580px;margin:0 auto;color:#aab8ad;font-size:14px;line-height:1.7}
+@media(max-width:700px){.battle-support-heroes{bottom:42%}.support-hero-sprite{width:22px}}
