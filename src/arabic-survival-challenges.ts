@@ -37,7 +37,12 @@ function makeOptions(id: string, answer: string, candidates: string[]): string[]
   const unique = [...new Set(candidates.filter(value => value && value !== answer))]
   const start = hash(id) % Math.max(1, unique.length)
   const distractors = Array.from({ length: Math.min(2, unique.length) }, (_, index) => unique[(start + index * 17) % unique.length])
-  const options = [answer, ...distractors]\n  for (let index = options.length - 1; index > 0; index -= 1) {\n    const swap = Math.floor(Math.random() * (index + 1))\n    ;[options[index], options[swap]] = [options[swap], options[index]]\n  }\n  return options
+  const options = [answer, ...distractors]
+  for (let index = options.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1))
+    ;[options[index], options[swap]] = [options[swap], options[index]]
+  }
+  return options
 }
 
 function makeQuestion(
