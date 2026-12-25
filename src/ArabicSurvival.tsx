@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Mic2, ChevronDown, Gift } from 'lucide-react'
 import './arabic-survival.css'
+import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite } from './arabic-survival-art'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 
 type Skill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
@@ -241,14 +242,14 @@ export default function ArabicSurvival() {
             <div className="battle-horizon"/>
             <div className="battle-lanes"><i/><i/><i/></div>
             <div className="battle-status"><span className="live-dot"/>{running ? 'LIVE COMBAT' : ended ? 'RUN COMPLETE' : 'READY'}<small>{statusLine}</small></div>
-            <div className="battle-enemies"><span>☠</span><span>☠</span><span>☠</span></div>
+            <div className="battle-enemies">{Array.from({ length: 3 }, (_, index) => <EnemySprite key={index}/>)}</div>
             <div className="battle-enemy-fire">✦　✦　✦</div>
-            {pickups.map(item => <div key={item.id} className={`battle-pickup pickup-${item.kind}`} style={{ left: `${item.lane * 33.333 + 16.666}%`, top: `${item.y}%` }}><b>{pickupInfo[item.kind].icon}</b><small>{pickupInfo[item.kind].label}</small></div>)}
-            {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><span className="monster-creature">🐉</span><small>GUARDIAN ALLY</small></> : <><span>🥚</span><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
+            {pickups.map(item => <div key={item.id} className={`battle-pickup pickup-${item.kind}`} style={{ left: `${item.lane * 33.333 + 16.666}%`, top: `${item.y}%` }}><b><PickupSprite kind={item.kind}/></b><small>{pickupInfo[item.kind].label}</small></div>)}
+            {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><GuardianSprite/><small>GUARDIAN ALLY</small></> : <><ShellSprite/><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
             <div className="battle-player-lane" style={{ left: `${lane * 33.333 + 16.666}%` }}>
               <div className="player-shots"><i/><i/><i/></div>
-              <div className="battle-hero"><span>🧙</span><small>YOU</small></div>
-              <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 5) }, (_, index) => <span key={index}>🛡</span>)}</div>
+              <div className="battle-hero"><HeroSprite/><small>YOU</small></div>
+              <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 5) }, (_, index) => <AllySprite key={index}/>)}</div>
             </div>
             {pickupNotice && <div className="pickup-notice" aria-live="polite">{pickupNotice}</div>}
             <div className="battle-level"><span>LEVEL {String(level).padStart(2, '0')}</span><b>{formatTime(timeLeft)}</b></div>
