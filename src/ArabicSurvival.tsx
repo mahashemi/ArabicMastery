@@ -7,6 +7,7 @@ import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-surviva
 import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
 import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, learnedCounts, unlockProgress, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 import { awardSurvivalXp, readSurvivalProfile, saveSurvivalProfile, type SurvivalProfile } from './arabic-survival-profile'
+import { assetRank, assetStrength, assetUpgradeCost, assetUpgradeLabel, awardAssetCredits, readAssetProgress, saveAssetProgress, upgradeAsset, type AssetProgress } from './arabic-survival-asset-progression'
 
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
@@ -47,6 +48,8 @@ export default function ArabicSurvival() {
   const [paused, setPaused] = useState(false)
   const [level, setLevel] = useState(1)
   const [profile, setProfile] = useState<SurvivalProfile>(readSurvivalProfile)
+  const [assetProgress, setAssetProgress] = useState<AssetProgress>(readAssetProgress)
+  const [trainingFocus, setTrainingFocus] = useState<typeof survivalChallenges[number]['skill'] | null>(null)
   const [consoleTab, setConsoleTab] = useState<'command' | 'inventory' | 'rooms'>('command')
   const [inventoryDetailId, setInventoryDetailId] = useState<typeof survivalItems[number]['id'] | null>(null)
   const [unlockInfo, setUnlockInfo] = useState<{ title: string; requirement: string; example: string; where: string } | null>(null)
@@ -91,6 +94,7 @@ export default function ArabicSurvival() {
   const weaponRef = useRef(weaponLevel)
   const loadoutRef = useRef(loadout)
   const profileRef = useRef(profile)
+  const assetProgressRef = useRef(assetProgress)
   const guardianBlockReadyRef = useRef(0)
   const medicReadyRef = useRef(0)
   const specialRoundsRef = useRef(8)
@@ -105,6 +109,7 @@ export default function ArabicSurvival() {
   weaponRef.current = weaponLevel
   loadoutRef.current = loadout
   profileRef.current = profile
+  assetProgressRef.current = assetProgress
   specialRoundsRef.current = specialRounds
 
   const challengeAvailable = challengeIndex >= 0
@@ -178,7 +183,8 @@ export default function ArabicSurvival() {
       if (tick % 9 === 0 && ammoRef.current > 0) {
         const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
         const baseDamage = weaponRef.current + Math.floor(soldiersRef.current / 4) + profileRef.current.upgrades.power + Math.floor((profileRef.current.playerLevel - 1) / 3) + Math.floor((profileRef.current.soldierLevel - 1) / 2)
-        const rifleBonus = loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1
+        const weaponId = loadoutRef.current.equippedItems.weapon || 'rifle'
+        const rifleBonus = (loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1) * (1 + assetStrength(assetRank(assetProgressRef.current, weaponId)))
         const special = loadoutRef.current.equippedItems.ammo
         const useSpecial = Boolean(special && specialRoundsRef.current > 0)
         const damage = Math.max(1, Math.round(baseDamage * rifleBonus * (useSpecial ? special === 'piercing-rounds' ? 1.5 : 1.15 : 1)))
@@ -194,7 +200,7 @@ export default function ArabicSurvival() {
 
       if (loadoutRef.current.deployedHeroIds.includes('ranger') && tick % 20 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
-        if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current, owner: 'player' })
+        if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current + Math.floor(assetStrength(assetRank(assetProgressRef.current, 'ranger')) * 10), owner: 'player' })
       }
       if (releasedRef.current && tick % 24 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
@@ -263,11 +269,11 @@ export default function ArabicSurvival() {
       if (enemyHits.length) {
         let absorbed = 0
         if (loadoutRef.current.deployedHeroIds.includes('guardian') && tick >= guardianBlockReadyRef.current) {
-          absorbed = 1; guardianBlockReadyRef.current = tick + 120; setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
+          absorbed = 1; guardianBlockReadyRef.current = tick + Math.max(60, Math.round(120 / (1 + assetStrength(assetRank(assetProgressRef.current, 'guardian'))))); setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
         }
-        const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
+        const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? Math.max(0.65, 0.85 - assetStrength(assetRank(assetProgressRef.current, 'field-armor')) * 0.1) : 1
         const shieldActive = (loadoutRef.current.equippedItems.power === 'aegis-pulse' || loadoutRef.current.deployedHeroIds.includes('warden')) && tick % 400 < 60
-        const powerFactor = shieldActive ? 0.65 : 1
+        const powerFactor = shieldActive ? Math.max(0.45, 0.65 - assetStrength(assetRank(assetProgressRef.current, 'aegis-pulse')) * 0.1) : 1
         const damage = enemyHits.slice(absorbed).reduce((sum, shot) => sum + shot.damage, 0)
         if (damage) { setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * powerFactor))); setPlayerDamaged(true); window.setTimeout(() => setPlayerDamaged(false), 180) }
       }
@@ -285,7 +291,7 @@ export default function ArabicSurvival() {
 
       if (loadoutRef.current.deployedHeroIds.includes('medic') && tick >= medicReadyRef.current) {
         medicReadyRef.current = tick + 200
-        setHealth(value => Math.min(maxHealth, value + 5)); setPickupNotice('MEDIC · +5 HEALTH')
+        setHealth(value => Math.min(maxHealth, value + 5 + Math.floor(assetStrength(assetRank(assetProgressRef.current, 'medic')) * 10))); setPickupNotice('MEDIC · HEALTH RESTORED')
       }
 
       enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles
@@ -354,6 +360,18 @@ export default function ArabicSurvival() {
     setHintVisible(false); setModelPlayed(false); setSaidIt(false)
   }
 
+  function beginFocusedTraining(skill: typeof survivalChallenges[number]['skill']) {
+    setTrainingFocus(skill)
+    const candidates = survivalChallenges.map((entry, index) => ({ entry, index })).filter(({ entry }) => entry.skill === skill)
+    const next = candidates.find(({ entry }) => !learningProgress.seenChallengeIds.includes(entry.id)) || candidates[0]
+    if (next) setChallengeIndex(next.index)
+    setAnsweredChallenges([]); setFeedback(''); setHintVisible(false); setHubOpen(false); setQuizOpen(true)
+  }
+  function advanceAsset(id: string) {
+    const next = upgradeAsset(assetProgress, id)
+    if (next === assetProgress) return
+    assetProgressRef.current = next; setAssetProgress(next); saveAssetProgress(next)
+  }
   function equipItem(itemId: typeof survivalItems[number]['id']) {
     const item = survivalItems.find(candidate => candidate.id === itemId)
     if (!item || !itemUnlocks.has(item.id) || !roomUnlocks.has(item.room)) return
@@ -379,6 +397,7 @@ export default function ArabicSurvival() {
   function answer(option: string) {
     if (!challengeAvailable || answered) return
     const isCorrect = option === challenge.answer
+    if (isCorrect) { const credited = awardAssetCredits(assetProgress, 2); setAssetProgress(credited); saveAssetProgress(credited) }
     let updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
     const newlyMastered = updated.masteredChallengeIds.includes(challenge.id) && !learningProgress.masteredChallengeIds.includes(challenge.id)
     if (newlyMastered && loadout.deployedHeroIds.includes('scholar')) updated = { ...updated, learningPoints: updated.learningPoints + 1 }
@@ -430,7 +449,12 @@ export default function ArabicSurvival() {
     const updated = recordSurvivalChallengeSeen(learningProgress, challenge.id)
     setLearningProgress(updated)
     saveSurvivalProgress(updated)
-    setChallengeIndex(nextSurvivalChallengeIndex(updated.seenChallengeIds, updated.challenges))
+    const genericNext = nextSurvivalChallengeIndex(updated.seenChallengeIds, updated.challenges)
+    if (trainingFocus) {
+      const focused = survivalChallenges.findIndex(entry => entry.skill === trainingFocus && !updated.seenChallengeIds.includes(entry.id))
+      const firstFocused = survivalChallenges.findIndex(entry => entry.skill === trainingFocus)
+      setChallengeIndex(focused >= 0 ? focused : firstFocused)
+    } else setChallengeIndex(genericNext)
     setAnsweredChallenges([])
     setFeedback('')
     setHintVisible(false)
@@ -515,6 +539,7 @@ export default function ArabicSurvival() {
                 <article><span>SQUAD LEVEL</span><strong>{profile.soldierLevel}</strong><small>{profile.soldierXp}/{80 * profile.soldierLevel} XP to next rank</small><i><b style={{width: `${Math.min(100, profile.soldierXp / (80 * profile.soldierLevel) * 100)}%`}}/></i></article>
                 <article><span>UPGRADE POINTS</span><strong>{profile.upgradePoints}</strong><small>Spend points on your player</small></article>
               </div>
+              <div className="asset-currency">ASSET CREDITS <strong>{assetProgress.credits}</strong><small>Earn 2 for every correct Arabic answer. Spend them on heroes, weapons, armor and powers.</small></div>
               <div className="console-upgrades"><h3>Player upgrades</h3><p>Each level earned grants one point. Upgrades persist between runs.</p>
                 {(['power','vitality','command'] as const).map(key => <div key={key}><span>{key.toUpperCase()} · LEVEL {profile.upgrades[key]}</span><small>{key === 'power' ? 'Increase your squad weapon damage.' : key === 'vitality' ? 'Increase maximum health by 10.' : 'Recruit one extra soldier from each squad pickup.'}</small><button disabled={profile.upgradePoints < 1} onClick={() => upgradePlayer(key)}>UPGRADE</button></div>)}
               </div>
@@ -529,6 +554,7 @@ export default function ArabicSurvival() {
                 return <article className="inventory-detail">
                   <button className="inventory-back" onClick={() => setInventoryDetailId(null)}><ChevronLeft size={16}/> BACK TO INVENTORY</button>
                   <span className="item-type">{item.type}</span><h3>{item.name}</h3><p>{item.description}</p><div className="inventory-detail-effect"><b>FIELD EFFECT</b><span>{item.effect}</span></div>
+                  <div className="asset-rank-panel"><span>RANK {assetRank(assetProgress, item.id).rank} · {assetRank(assetProgress, item.id).stars}/5 ★ · LV {assetRank(assetProgress, item.id).level}/10</span><button disabled={!unlocked || assetProgress.credits < assetUpgradeCost(assetRank(assetProgress, item.id))} onClick={() => advanceAsset(item.id)}>{assetUpgradeLabel(assetRank(assetProgress, item.id))} · {assetUpgradeCost(assetRank(assetProgress, item.id))} credits</button></div>
                   <div className="inventory-detail-unlock"><b>{unlocked ? 'UNLOCKED' : 'LOCKED'}</b><span>{progress.current}/{progress.target} distinct {progress.skill || 'total'} correct answers</span><p>Find it in {survivalRooms.find(room => room.id === item.room)?.name}. {item.description}</p></div>
                   <button className="inventory-equip" disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : 'EQUIP ITEM'}</button>
                   <button className="inventory-close-detail" onClick={() => setInventoryDetailId(null)}>CLOSE ITEM · RETURN TO INVENTORY</button>
@@ -542,6 +568,7 @@ export default function ArabicSurvival() {
                   return <article key={item.id} className={`inventory-card ${unlocked ? 'is-unlocked' : 'is-locked'} ${equipped ? 'is-equipped' : ''}`}>
                     <div className="inventory-card-top"><span className="item-type">{item.type}</span>{!unlocked && <button aria-label={`How to unlock ${item.name}`} className="info-icon" onClick={() => showUnlockInfo(item.name, `${p.current}/${p.target} distinct ${p.skill || 'total'} correct answers`, item.description, 'Find it in ' + (survivalRooms.find(room => room.id === item.room)?.name || 'its equipment room') + '. Answer new questions in ' + (p.skill || 'any skill') + '; each distinct question counts once.') }><Info size={15}/></button>}</div>
                     <h4>{item.name}</h4><p>{item.effect}</p><small>{unlocked ? equipped ? 'EQUIPPED' : 'OWNED · READY TO EQUIP' : `LOCKED · ${p.current}/${p.target}`}</small>
+                    <div className="asset-rank-panel"><span>RANK {assetRank(assetProgress, item.id).rank} · {assetRank(assetProgress, item.id).stars}/5 ★ · LV {assetRank(assetProgress, item.id).level}/10</span><button disabled={!unlocked || assetProgress.credits < assetUpgradeCost(assetRank(assetProgress, item.id))} onClick={() => advanceAsset(item.id)}>{assetUpgradeLabel(assetRank(assetProgress, item.id))} · {assetUpgradeCost(assetRank(assetProgress, item.id))} credits</button></div>
                     <button className="inventory-open-item" onClick={() => setInventoryDetailId(item.id)}>INSPECT ITEM <ChevronLeft size={13}/></button>
                   </article>
                 })}</div>
@@ -564,15 +591,16 @@ export default function ArabicSurvival() {
                     const unlocked = roomUnlocks.has('heroes') && heroUnlocks.has(hero.id)
                     const deployed = loadout.deployedHeroIds.includes(hero.id)
                     return <article key={hero.id} className={`hub-hero-card ${deployed ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
-                      <div className="hero-portrait">{hero.name.slice(0,1)}</div><div><h4>{hero.name}</h4><small>{hero.role}</small><p>{hero.ability}</p></div>
+                      <div className="hero-portrait"><SupportHeroSprite heroId={hero.id}/></div><div><h4>{hero.name}</h4><small>{hero.role}</small><p>{hero.ability}</p></div>
                       {!unlocked && <button className="info-icon" aria-label={`How to unlock ${hero.name}`} onClick={() => { const p = unlockProgress(learningProgress, hero.rule); showUnlockInfo(hero.name, `${p.current}/${p.target} distinct ${p.skill || 'all skills'} correct answers`, hero.ability, 'Earn the required distinct correct Arabic answers, then return to Hero Hall to deploy this companion.') }}><Info size={14}/></button>}
+                      <div className="asset-rank-panel"><span>RANK {assetRank(assetProgress, hero.id).rank} · {assetRank(assetProgress, hero.id).stars}/5 ★ · LV {assetRank(assetProgress, hero.id).level}/10</span><button disabled={!unlocked || assetProgress.credits < assetUpgradeCost(assetRank(assetProgress, hero.id))} onClick={() => advanceAsset(hero.id)}>{assetUpgradeLabel(assetRank(assetProgress, hero.id))} · {assetUpgradeCost(assetRank(assetProgress, hero.id))} credits</button></div>
                       <button disabled={!unlocked || (!deployed && loadout.deployedHeroIds.length >= 5)} onClick={() => toggleHero(hero.id)}>{!unlocked ? (() => { const p = unlockProgress(learningProgress, hero.rule); return `${p.current}/${p.target} ${p.skill || 'all skills'} correct` })() : deployed ? 'REMOVE' : 'DEPLOY'}</button>
                     </article>
                   })}</div>
                 </> : selectedRoom === 'training' ? <>
                   <div className="hub-section-heading"><div><h3>Training Hall</h3><p>Your learning record determines what becomes available. Reviews build mastery; repeated guesses do not.</p></div><span>{learningProgress.learningPoints} points</span></div>
-                  <div className="mastery-grid">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => <div key={skill}><small>{skill}</small><b>{learnedBySkill[skill]}</b><span>distinct questions correct</span><em>{masteryBySkill[skill]} spaced mastered</em></div>)}</div>
-                  <div className="hub-guidance"><b>How unlocks work</b><p>Rooms and gear unlock immediately after the required number of distinct questions in the named skill are answered correctly once. Repeating the same question does not add another credit. Spaced reviews still build a separate mastery record and learning points.</p><button onClick={() => { setHubOpen(false); setQuizOpen(true) }}>PRACTISE ARABIC</button></div>
+                  <div className="mastery-grid">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => <div key={skill}><small>{skill}</small><b>{learnedBySkill[skill]}</b><span>distinct questions correct</span><em>{masteryBySkill[skill]} spaced mastered</em><button className="training-focus-button" onClick={() => beginFocusedTraining(skill)}>TRAIN {skill}</button></div>)}</div>
+                  <div className="hub-guidance"><b>How unlocks work</b><p>Rooms and gear unlock immediately after the required number of distinct questions in the named skill are answered correctly once. Repeating the same question does not add another credit. Spaced reviews still build a separate mastery record and learning points.</p><div className="training-focus-grid">{survivalItems.map(item => { const skill = item.rule.skill || 'VOCABULARY'; return <button key={item.id} onClick={() => beginFocusedTraining(skill)}>TRAIN FOR {item.name}<small>{skill} questions</small></button> })}</div><button onClick={() => { setTrainingFocus(null); setHubOpen(false); setQuizOpen(true) }}>MIXED ARABIC PRACTICE</button></div>
                 </> : <>
                   <div className="hub-section-heading"><div><h3>{survivalRooms.find(room => room.id === selectedRoom)?.name}</h3><p>{survivalRooms.find(room => room.id === selectedRoom)?.description}</p></div><span>{roomUnlocks.has(selectedRoom) ? 'ROOM UNLOCKED' : 'ROOM LOCKED · PREVIEW'}</span></div>
                   <div className="hub-item-grid">{survivalItems.filter(item => item.room === selectedRoom).map(item => {
@@ -581,6 +609,7 @@ export default function ArabicSurvival() {
                     return <article key={item.id} className={`hub-item-card ${equipped ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
                       <div className="inventory-card-top"><span className="item-type">{item.type}</span>{!unlocked && <button className="info-icon" aria-label={`How to unlock ${item.name}`} onClick={() => { const p = unlockProgress(learningProgress, item.rule); showUnlockInfo(item.name, `${p.current}/${p.target} distinct ${p.skill || 'all skills'} correct answers`, item.description, 'Complete the required Arabic questions, then return to this room to equip it.') }}><Info size={14}/></button>}</div><h4>{item.name}</h4><p>{item.description}</p><small>{item.effect}</small>
                       <div className="unlock-progress-label">{(() => { const p = unlockProgress(learningProgress, item.rule); return unlocked ? 'UNLOCKED · READY TO EQUIP' : `${p.current}/${p.target} distinct ${p.skill || 'total'} correct answers` })()}</div>
+                      <div className="asset-rank-panel"><span>RANK {assetRank(assetProgress, item.id).rank} · {assetRank(assetProgress, item.id).stars}/5 ★ · LV {assetRank(assetProgress, item.id).level}/10</span><button disabled={!unlocked || assetProgress.credits < assetUpgradeCost(assetRank(assetProgress, item.id))} onClick={() => advanceAsset(item.id)}>{assetUpgradeLabel(assetRank(assetProgress, item.id))} · {assetUpgradeCost(assetRank(assetProgress, item.id))} credits</button></div>
                       <button disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : unlocked ? 'EQUIP' : 'LOCKED'}</button>
                     </article>
                   })}</div>

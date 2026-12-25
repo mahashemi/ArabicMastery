@@ -341,3 +341,19 @@
 @keyframes impact-burst{0%{opacity:1;scale:.4}65%{opacity:.9;scale:2.7}100%{opacity:0;scale:3.8}}
 @keyframes horizon-drift{from{transform:translateX(-.6%)}to{transform:translateX(.6%)}}
 @media(prefers-reduced-motion:reduce){.battlefield-live .battle-horizon,.battle-hero:after,.battle-enemy-unit.enemy-dying:after{animation:none!important}}
+
+/* Focused curriculum and universal asset advancement. */
+.asset-currency{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0;padding:14px 16px;border:1px solid #d8b66f66;border-radius:10px;background:#24372f;color:#d9bd7d;font-size:10px;font-weight:900;letter-spacing:.08em}
+.asset-currency strong{font:600 25px Georgia,serif;color:#f3dfad}
+.asset-currency small{flex-basis:100%;color:#aebbb0;font-size:11px;font-weight:400;letter-spacing:0}
+.asset-rank-panel{display:flex;flex-direction:column;gap:7px;margin:10px 0;padding:10px;border:1px solid #d8b66f44;border-radius:9px;background:#152722}
+.asset-rank-panel span{color:#e4ca8b;font-size:9px;font-weight:900;letter-spacing:.06em}
+.asset-rank-panel button,.training-focus-button{padding:8px 10px;border:1px solid #c9a96888;border-radius:7px;background:#34483a;color:#f3dfb2;font-size:9px;font-weight:900;letter-spacing:.04em}
+.asset-rank-panel button:disabled{opacity:.42;cursor:not-allowed}
+.training-focus-button{margin-top:9px;width:100%;background:#3a4938}
+.training-focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.training-focus-grid button{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #d8b66f55;border-radius:9px;background:#1d302b;color:#f0dfb8;text-align:left;font-size:10px;font-weight:900}
+.training-focus-grid small{color:#aab8ad;font-size:9px;font-weight:500}
+.hero-portrait{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-portrait svg{width:48px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}
+@media(max-width:700px){.training-focus-grid{grid-template-columns:1fr}.asset-rank-panel button{width:100%}}
