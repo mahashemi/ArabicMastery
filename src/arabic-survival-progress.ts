@@ -145,7 +145,7 @@ export function recordSurvivalAnswer(
         streak,
         nextReviewAt,
         lastAnsweredAt: now,
-        lastCorrectAt: correct ? now : previous.lastCorrectAt,
+        lastCorrectAt: correct ? now : undefined,
       },
     },
     uniqueCorrectChallengeIds: firstCorrect
