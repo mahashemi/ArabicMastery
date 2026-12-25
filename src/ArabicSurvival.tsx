@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Timer, Volume2, RotateCcw, Zap, Trophy, Mic2, ChevronDown, Gift } from 'lucide-react'
+import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Trophy, Mic2, ChevronDown, Gift } from 'lucide-react'
 import './arabic-survival.css'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 
