@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Heart, Users, Crosshair, Timer, Volume2, RotateCcw, Zap, Trophy, Shield, BookOpen, Mic2 } from 'lucide-react'
+import { ArrowLeft, Heart, Users, Crosshair, Timer, Volume2, RotateCcw, Zap, Trophy, Mic2 } from 'lucide-react'
 import './arabic-survival.css'
 
 type Skill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
@@ -62,14 +62,17 @@ export default function ArabicSurvival() {
   const ammoRef = useRef(ammo)
   const shellRef = useRef(shellHp)
   const releasedRef = useRef(monsterReleased)
+  const soldiersRef = useRef(soldiers)
+  const weaponLevelRef = useRef(weaponLevel)
   ammoRef.current = ammo
   shellRef.current = shellHp
   releasedRef.current = monsterReleased
+  soldiersRef.current = soldiers
+  weaponLevelRef.current = weaponLevel
 
   const questionNumber = Math.floor(elapsed / 8)
   const challenge = challenges[questionNumber % challenges.length]
   const answered = answeredQuestion === questionNumber
-  const accuracy = score > 0 ? Math.min(100, Math.round((score / 100) / Math.max(1, questionNumber + 1) * 100)) : 0
   const statusLine = useMemo(() => {
     if (!running && !ended) return 'Your squad is ready. Start the run when you are ready.'
     if (ended === 'survived') return 'The timer is clear. Your squad survived this level.'
@@ -92,7 +95,7 @@ export default function ArabicSurvival() {
         setAmmo(value => Math.max(0, value - 1))
         if (tick >= 18 && shellRef.current > 0) {
           setShellHp(value => {
-            const next = Math.max(0, value - Math.max(1, Math.floor((soldiers + weaponLevel) / 4)))
+            const next = Math.max(0, value - Math.max(1, Math.floor((soldiersRef.current + weaponLevelRef.current) / 4)))
             if (next === 0 && !releasedRef.current) {
               releasedRef.current = true
               setMonsterReleased(true)
@@ -109,7 +112,7 @@ export default function ArabicSurvival() {
       if (tick % 17 === 0) setWeaponLevel(value => Math.min(5, value + 1))
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [running, soldiers, weaponLevel])
+  }, [running])
 
   useEffect(() => {
     if (!running) return
@@ -146,8 +149,8 @@ export default function ArabicSurvival() {
 
   function answer(option: string) {
     if (!running || answered) return
+    setAnsweredQuestion(questionNumber)
     if (option === challenge.answer) {
-      setAnsweredQuestion(questionNumber)
       setSoldiers(value => value + 2)
       setAmmo(value => value + 8)
       setHealth(value => Math.min(100, value + 3))
@@ -159,8 +162,6 @@ export default function ArabicSurvival() {
     }
     setHintVisible(false)
   }
-
-  const goBack = () => { window.location.hash = '#/' }
 
   return (
     <main className="survival-page">
