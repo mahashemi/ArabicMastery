@@ -483,8 +483,50 @@ export default function ArabicSurvival() {
 
         {hubOpen && <section className="intermission-hub" role="dialog" aria-modal="true" aria-labelledby="hub-title">
           <div className="hub-shell">
-            <header className="hub-header"><div><span className="challenge-tag">BETWEEN THE BATTLES</span><h2 id="hub-title">Intermission Command</h2><p>Prepare your squad. Arabic mastery opens new rooms and equipment.</p></div><button onClick={() => setHubOpen(false)} aria-label="Close intermission hub">×</button></header>
-            <div className="hub-layout">
+            <header className="hub-header"><div><span className="challenge-tag">GAME CONSOLE</span><h2 id="hub-title">Command Console</h2><p>{paused ? 'Battle paused · your squad is safe while you manage equipment.' : 'Manage your player, squad, inventory and learning unlocks.'}</p></div><button onClick={() => { setHubOpen(false); setPaused(false); setInventoryDetailId(null) }} aria-label="Close game console"><X size={20}/></button></header>
+            <nav className="console-tabs" aria-label="Game console sections">
+              <button className={consoleTab === 'command' ? 'active' : ''} onClick={() => { setConsoleTab('command'); setInventoryDetailId(null) }}>COMMAND</button>
+              <button className={consoleTab === 'inventory' ? 'active' : ''} onClick={() => { setConsoleTab('inventory'); setInventoryDetailId(null) }}><Package size={14}/> INVENTORY</button>
+              <button className={consoleTab === 'rooms' ? 'active' : ''} onClick={() => { setConsoleTab('rooms'); setSelectedRoom('training'); setInventoryDetailId(null) }}>ROOMS & HEROES</button>
+            </nav>
+            {consoleTab === 'command' ? <div className="console-command">
+              <div className="console-rank-grid">
+                <article><span>PLAYER LEVEL</span><strong>{profile.playerLevel}</strong><small>{profile.playerXp}/{100 * profile.playerLevel} XP to next level</small><i><b style={{width: `${Math.min(100, profile.playerXp / (100 * profile.playerLevel) * 100)}%`}}/></i></article>
+                <article><span>SQUAD LEVEL</span><strong>{profile.soldierLevel}</strong><small>{profile.soldierXp}/{80 * profile.soldierLevel} XP to next rank</small><i><b style={{width: `${Math.min(100, profile.soldierXp / (80 * profile.soldierLevel) * 100)}%`}}/></i></article>
+                <article><span>UPGRADE POINTS</span><strong>{profile.upgradePoints}</strong><small>Spend points on your player</small></article>
+              </div>
+              <div className="console-upgrades"><h3>Player upgrades</h3><p>Each level earned grants one point. Upgrades persist between runs.</p>
+                {(['power','vitality','command'] as const).map(key => <div key={key}><span>{key.toUpperCase()} · LEVEL {profile.upgrades[key]}</span><small>{key === 'power' ? 'Increase your squad weapon damage.' : key === 'vitality' ? 'Increase maximum health by 10.' : 'Recruit one extra soldier from each squad pickup.'}</small><button disabled={profile.upgradePoints < 1} onClick={() => setProfile(current => { const updated = {...current, upgradePoints: current.upgradePoints - 1, upgrades:{...current.upgrades,[key]:current.upgrades[key]+1}}; profileRef.current=updated; saveSurvivalProfile(updated); return updated })}>UPGRADE</button></div>)}
+              </div>
+              <div className="console-actions"><button onClick={() => { setConsoleTab('inventory'); setInventoryDetailId(null) }}><Package size={15}/> OPEN INVENTORY</button>{running ? <button onClick={quitToConsole}><LogOut size={15}/> QUIT RUN</button> : <button onClick={() => { setHubOpen(false); setPaused(false) }}><Play size={15}/> RESUME / RETURN</button>}</div>
+            </div> : consoleTab === 'inventory' ? <div className="console-inventory">
+              {inventoryDetailId ? (() => {
+                const item = survivalItems.find(candidate => candidate.id === inventoryDetailId)
+                if (!item) return null
+                const unlocked = roomUnlocks.has(item.room) && itemUnlocks.has(item.id)
+                const equipped = loadout.equippedItems[item.slot] === item.id
+                const progress = unlockProgress(learningProgress, item.rule)
+                return <article className="inventory-detail">
+                  <button className="inventory-back" onClick={() => setInventoryDetailId(null)}><ChevronLeft size={16}/> BACK TO INVENTORY</button>
+                  <span className="item-type">{item.type}</span><h3>{item.name}</h3><p>{item.description}</p><div className="inventory-detail-effect"><b>FIELD EFFECT</b><span>{item.effect}</span></div>
+                  <div className="inventory-detail-unlock"><b>{unlocked ? 'UNLOCKED' : 'LOCKED'}</b><span>{progress.current}/{progress.target} distinct {progress.skill || 'total'} correct answers</span><p>Find it in {survivalRooms.find(room => room.id === item.room)?.name}. {item.description}</p></div>
+                  <button className="inventory-equip" disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : 'EQUIP ITEM'}</button>
+                  <button className="inventory-close-detail" onClick={() => setInventoryDetailId(null)}>CLOSE ITEM · RETURN TO INVENTORY</button>
+                </article>
+              })() : <>
+                <div className="hub-section-heading"><div><h3>Inventory</h3><p>Your owned, equipped and locked gear. Open any item to inspect its stats and unlock path.</p></div><span>{Object.keys(loadout.equippedItems).length} equipped</span></div>
+                <div className="inventory-grid">{survivalItems.map(item => {
+                  const unlocked = roomUnlocks.has(item.room) && itemUnlocks.has(item.id)
+                  const equipped = loadout.equippedItems[item.slot] === item.id
+                  const p = unlockProgress(learningProgress, item.rule)
+                  return <article key={item.id} className={`inventory-card ${unlocked ? 'is-unlocked' : 'is-locked'} ${equipped ? 'is-equipped' : ''}`}>
+                    <div className="inventory-card-top"><span className="item-type">{item.type}</span>{!unlocked && <button aria-label={`How to unlock ${item.name}`} className="info-icon" onClick={() => showUnlockInfo(item.name, `${p.current}/${p.target} distinct ${p.skill || 'total'} correct answers`, item.description, 'Open the relevant equipment room, then answer new questions in the required skill. Each distinct question counts once.') }><Info size={15}/></button>}</div>
+                    <h4>{item.name}</h4><p>{item.effect}</p><small>{unlocked ? equipped ? 'EQUIPPED' : 'OWNED · READY TO EQUIP' : `LOCKED · ${p.current}/${p.target}`}</small>
+                    <button className="inventory-open-item" onClick={() => setInventoryDetailId(item.id)}>INSPECT ITEM <ChevronLeft size={13}/></button>
+                  </article>
+                })}</div>
+              </>}
+            </div> : <div className="hub-layout">
               <nav className="hub-rooms" aria-label="Intermission rooms">
                 {survivalRooms.map(room => {
                   const unlocked = roomUnlocks.has(room.id)
@@ -524,9 +566,13 @@ export default function ArabicSurvival() {
                   <div className="hub-guidance"><b>Skill mastery</b><p>Vocabulary: {masteryBySkill.VOCABULARY} · Sarf: {masteryBySkill.SARF} · Nahw: {masteryBySkill.NAHW} · Communication: {masteryBySkill.COMMUNICATION}</p></div>
                 </>}
               </div>
-            </div>
+            </div>}
+            {unlockInfo && <div className="unlock-info-backdrop" role="presentation" onClick={() => setUnlockInfo(null)}><section className="unlock-info-modal" role="dialog" aria-modal="true" aria-labelledby="unlock-info-title" onClick={event => event.stopPropagation()}>
+              <button className="unlock-info-close" onClick={() => setUnlockInfo(null)} aria-label="Close unlock information"><X size={18}/></button>
+              <span className="challenge-tag">UNLOCK GUIDE</span><h3 id="unlock-info-title">{unlockInfo.title}</h3><div><b>REQUIREMENT</b><p>{unlockInfo.requirement}</p></div><div><b>EXAMPLE</b><p>{unlockInfo.example}</p></div><div><b>WHERE TO FIND IT</b><p>{unlockInfo.where}</p></div>
+            </section></div>}
             <footer className="hub-footer"><span>Equipped: {Object.values(loadout.equippedItems).join(' · ') || 'Starter gear'} · {loadout.deployedHeroIds.length} support heroes</span>
-              {ended === 'survived' ? <button onClick={() => startRun(true)}>DEPLOY TO LEVEL {level + 1} <Crosshair size={15}/></button> : <button onClick={() => setHubOpen(false)}>RETURN TO BATTLEFIELD</button>}
+              {running && paused ? <button onClick={() => { setHubOpen(false); setPaused(false) }}><Play size={14}/> RESUME BATTLE</button> : ended === 'survived' ? <button onClick={() => startRun(true)}>DEPLOY TO LEVEL {level + 1} <Crosshair size={15}/></button> : <button onClick={() => { setHubOpen(false); setPaused(false) }}>RETURN TO BATTLEFIELD</button>}
             </footer>
           </div>
         </section>}
