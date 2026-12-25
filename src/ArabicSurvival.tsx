@@ -4,7 +4,7 @@ import './arabic-survival.css'
 import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite, SupportHeroSprite } from './arabic-survival-art'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
-import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, squadBaseDamage, squadVolleySize, sweptVerticalCollision } from './arabic-survival-engine'
+import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, shouldRenderEnemy, squadBaseDamage, squadVolleySize, sweptVerticalCollision } from './arabic-survival-engine'
 import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, learnedCounts, unlockProgress, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 import { awardSurvivalXp, readSurvivalProfile, saveSurvivalProfile, type SurvivalProfile } from './arabic-survival-profile'
 import { assetRank, assetStrength, assetUpgradeCost, assetUpgradeLabel, awardAssetCredits, readAssetProgress, reconcileAssetCredits, saveAssetProgress, upgradeAsset, type AssetProgress } from './arabic-survival-asset-progression'
@@ -143,11 +143,6 @@ export default function ArabicSurvival() {
     return 'Dodge between lanes, collect supplies and keep moving forward.'
   }, [running, paused, ended, monsterReleased])
 
-  function movePlayer(direction: -1 | 1) {
-    if (!running) return
-    setLane(current => Math.max(0, Math.min(7, current + direction)))
-  }
-
   function toggleFullscreen() {
     const target = battlefieldRef.current
     if (!target) return
@@ -264,7 +259,7 @@ export default function ArabicSurvival() {
         const hp = enemy.hp - effectiveDamage
         if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12, hitFlash: 0 } }
         return { ...enemy, hp, hitFlash: 4 }
-      }).filter(enemy => !enemy.dying || enemy.dying > 0)
+      }).filter(shouldRenderEnemy)
       if (kills) {
         setScore(value => value + kills * (35 + level * 5))
         setProfile(current => {
@@ -320,7 +315,7 @@ export default function ArabicSurvival() {
 
       if (tick % 54 === 1) {
         const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']
-        nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 6), y: 18, kind: kinds[Math.floor(tick / 54) % kinds.length] }]
+        nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 8), y: 18, kind: kinds[Math.floor(tick / 54) % kinds.length] }]
       }
       const moved = nextPickups.map(item => ({ ...item, y: item.y + 14.7 * PHYSICS_STEP_SECONDS }))
       const collected = moved.filter(item => item.lane === laneRef.current &&
@@ -495,7 +490,7 @@ export default function ArabicSurvival() {
         </div>
 
         <div className="game-layout">
-          <section ref={battlefieldRef} onPointerDown={event => { if (!running || (event.target as HTMLElement).closest('button')) return; const rect = event.currentTarget.getBoundingClientRect(); setLane(Math.max(0, Math.min(7, Math.floor(((event.clientX - rect.left) / rect.width) * 8)))) }} className={`battlefield ${running ? 'battlefield-live' : ''} ${ended ? 'battlefield-ended' : ''}`} aria-label="Eight lane survival battlefield">
+          <section ref={battlefieldRef} onPointerDown={event => { if (!running || (event.target as HTMLElement).closest('button, .battle-support-info, .survival-hud, .battle-status, .battle-level')) return; const rect = event.currentTarget.getBoundingClientRect(); setLane(Math.max(0, Math.min(7, Math.floor(((event.clientX - rect.left) / rect.width) * 8)))) }} className={`battlefield ${running ? 'battlefield-live' : ''} ${ended ? 'battlefield-ended' : ''}`} aria-label="Eight lane survival battlefield">
             <div className="battle-sky"><span className="moon-glow"/><span className="battle-stars">✦ · ✧ · ✦</span></div>
             <div className="battle-horizon"/>
             <div className="battle-lanes">{Array.from({ length: 7 }, (_, index) => <i key={index}/>)}</div>
