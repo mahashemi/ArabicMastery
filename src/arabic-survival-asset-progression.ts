@@ -25,7 +25,9 @@ export function awardAssetCredits(value: AssetProgress, amount: number, challeng
 export function reconcileAssetCredits(value: AssetProgress, challengeIds: string[]): AssetProgress {
   const missing = [...new Set(challengeIds)].filter(id => !value.creditedChallengeIds.includes(id))
   if (!missing.length) return value
-  return { ...value, credits: value.credits + missing.length * 2, creditedChallengeIds: [...value.creditedChallengeIds, ...missing] }
+  // Older saves already received live credit awards; only backfill when no credit balance exists.
+  const backfill = value.credits === 0 ? missing.length * 2 : 0
+  return { ...value, credits: value.credits + backfill, creditedChallengeIds: [...value.creditedChallengeIds, ...missing] }
 }
 export function assetRank(value: AssetProgress, id: string): AssetRank {
   return value.assets[id] || { rank: 1, stars: 0, level: 0 }
