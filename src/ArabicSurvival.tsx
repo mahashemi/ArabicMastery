@@ -90,8 +90,9 @@ export default function ArabicSurvival() {
   loadoutRef.current = loadout
   specialRoundsRef.current = specialRounds
 
-  const challenge = survivalChallenges[challengeIndex]
-  const answered = answeredChallenges.includes(challenge.id)
+  const challengeAvailable = challengeIndex >= 0
+  const challenge = survivalChallenges[challengeIndex] || survivalChallenges[0]
+  const answered = challengeAvailable && answeredChallenges.includes(challenge.id)
   const overallAccuracy = learningProgress.totalAttempts ? Math.round(learningProgress.totalCorrect / learningProgress.totalAttempts * 100) : 0
   const dueReviews = countDueReviews(learningProgress)
   const roomUnlocks = new Set(unlockedRoomIds(learningProgress))
@@ -347,7 +348,7 @@ export default function ArabicSurvival() {
   }
 
   function answer(option: string) {
-    if (answered) return
+    if (!challengeAvailable || answered) return
     const isCorrect = option === challenge.answer
     let updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
     const newlyMastered = updated.masteredChallengeIds.includes(challenge.id) && !learningProgress.masteredChallengeIds.includes(challenge.id)
@@ -368,6 +369,7 @@ export default function ArabicSurvival() {
   }
 
   function nextChallenge() {
+    if (!challengeAvailable) return
     const updated = recordSurvivalChallengeSeen(learningProgress, challenge.id)
     setLearningProgress(updated)
     saveSurvivalProgress(updated)
@@ -491,13 +493,15 @@ export default function ArabicSurvival() {
         {quizOpen && <section className="survival-learning survival-learning-modal" role="dialog" aria-modal="true" aria-labelledby="survival-challenge-title">
           <div className="challenge-card">
             <div className="challenge-heading"><div><span className="survival-eyebrow">OPTIONAL · NEVER REQUIRED</span><h2 id="survival-challenge-title">Earn an Arabic bonus</h2></div><button className="challenge-close" onClick={() => setQuizOpen(false)} aria-label="Close challenge">×</button></div>
-            <div className="challenge-meta"><span>{challenge.skill}</span><span>{learningProgress.seenChallengeIds.length.toLocaleString()} / {survivalChallenges.length.toLocaleString()} questions explored</span></div>
-            <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
-            <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={16}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
-            <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={answered} onClick={() => answer(option)} lang={/[\\u0600-\\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\\u0600-\\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
-            {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
-            {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT QUESTION</button>}
-            {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
+            {challengeAvailable ? <>
+              <div className="challenge-meta"><span>{challenge.skill}</span><span>{learningProgress.seenChallengeIds.length.toLocaleString()} / {survivalChallenges.length.toLocaleString()} questions explored</span></div>
+              <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
+              <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={16}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
+              <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={answered} onClick={() => answer(option)} lang={/[\\u0600-\\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\\u0600-\\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
+              {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
+              {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT QUESTION</button>}
+              {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
+            </> : <div className="challenge-empty"><span>✦</span><h3>You have explored every available question.</h3><p>No review is due yet. We will bring questions back only when their spaced-review interval arrives, rather than repeating them early. Keep playing; new curriculum batches can expand the bank.</p></div>}
           </div>
         </section>}
 
