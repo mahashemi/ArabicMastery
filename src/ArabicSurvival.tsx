@@ -14,18 +14,18 @@ type Challenge = {
 }
 
 const challenges: Challenge[] = [
-  { skill: 'VOCABULARY', prompt: 'What does كِتَابٌ mean?', hint: 'Something you read.', answer: 'A book', options: ['A house', 'A book', 'A door'], explanation: 'كِتَابٌ means “a book”.' },
-  { skill: 'VOCABULARY', prompt: 'Choose the Arabic word for “water”.', hint: 'You drink it.', answer: 'مَاءٌ', options: ['مَاءٌ', 'بَابٌ', 'قَلَمٌ'], explanation: 'مَاءٌ means “water”.' },
-  { skill: 'COMMUNICATION', prompt: 'Someone says السَّلَامُ عَلَيْكُمْ. How do you reply?', hint: 'Return the greeting.', answer: 'وَعَلَيْكُمُ السَّلَامُ', options: ['صَبَاحُ الْخَيْرِ', 'وَعَلَيْكُمُ السَّلَامُ', 'مَعَ السَّلَامَةِ'], explanation: 'وَعَلَيْكُمُ السَّلَامُ is the conventional reply.' },
-  { skill: 'SARF', prompt: 'Complete: هُوَ ___ الدَّرْسَ (He writes the lesson).', hint: 'Third-person masculine singular, present tense.', answer: 'يَكْتُبُ', options: ['أَكْتُبُ', 'تَكْتُبُ', 'يَكْتُبُ'], explanation: 'يَكْتُبُ is the third-person masculine singular المضارع form.' },
-  { skill: 'VOCABULARY', prompt: 'What does مَدْرَسَةٌ mean?', hint: 'A place where students learn.', answer: 'A school', options: ['A school', 'A mosque', 'A market'], explanation: 'مَدْرَسَةٌ means “a school”.' },
-  { skill: 'NAHW', prompt: 'In جَاءَ الطَّالِبُ, which word is the فَاعِلُ?', hint: 'Who performed the action?', answer: 'الطَّالِبُ', options: ['جَاءَ', 'الطَّالِبُ', 'Neither'], explanation: 'الطَّالِبُ is the فَاعِلُ and is مَرْفُوعٌ.' },
-  { skill: 'SARF', prompt: 'What is the مَاضِي form matching يَذْهَبُ?', hint: 'He went.', answer: 'ذَهَبَ', options: ['ذَهَبَ', 'اِذْهَبْ', 'يَذْهَبُ'], explanation: 'ذَهَبَ is the past-tense form; يَذْهَبُ is the present tense.' },
-  { skill: 'NAHW', prompt: 'Choose the correct completion: الْكِتَابُ ___', hint: 'The book is new.', answer: 'جَدِيدٌ', options: ['جَدِيدٌ', 'جَدِيدًا', 'جَدِيدٍ'], explanation: 'جَدِيدٌ is the nominative predicate (خَبَرٌ) in this nominal sentence.' },
-  { skill: 'COMMUNICATION', prompt: 'How do you say “I do not understand”?', hint: 'Start with لَا.', answer: 'لَا أَفْهَمُ', options: ['لَا أَفْهَمُ', 'أَنَا أَفْهَمُ', 'هَلْ تَفْهَمُ؟'], explanation: 'لَا أَفْهَمُ means “I do not understand”.' },
-  { skill: 'SARF', prompt: 'Choose the imperative of اِكْتَبَ? (to write)', hint: 'The command is: write!', answer: 'اُكْتُبْ', options: ['كَتَبَ', 'يَكْتُبُ', 'اُكْتُبْ'], explanation: 'اُكْتُبْ is the imperative (فِعْلُ الْأَمْرِ) of كَتَبَ.' },
-  { skill: 'NAHW', prompt: 'In قَرَأَ عَلِيٌّ كِتَابًا, what is كِتَابًا?', hint: 'What was read?', answer: 'مَفْعُولٌ بِهِ', options: ['فَاعِلٌ', 'مَفْعُولٌ بِهِ', 'مُبْتَدَأٌ'], explanation: 'كِتَابًا is the direct object (مَفْعُولٌ بِهِ), so it is مَنْصُوبٌ.' },
-  { skill: 'VOCABULARY', prompt: 'What does مَكْتَبَةٌ mean?', hint: 'A place with books.', answer: 'A library', options: ['A library', 'A kitchen', 'A garden'], explanation: 'مَكْتَبَةٌ means “a library”.' },
+  { skill: 'VOCABULARY', prompt: 'What does كِتَابٌ mean?', audio: 'كِتَابٌ', hint: 'Something you read.', answer: 'A book', options: ['A house', 'A book', 'A door'], explanation: 'كِتَابٌ means “a book”.' },
+  { skill: 'VOCABULARY', prompt: 'Choose the Arabic word for “water”.', audio: 'مَاءٌ', hint: 'You drink it.', answer: 'مَاءٌ', options: ['مَاءٌ', 'بَابٌ', 'قَلَمٌ'], explanation: 'مَاءٌ means “water”.' },
+  { skill: 'COMMUNICATION', prompt: 'Someone says السَّلَامُ عَلَيْكُمْ. How do you reply?', audio: 'السَّلَامُ عَلَيْكُمْ', hint: 'Return the greeting.', answer: 'وَعَلَيْكُمُ السَّلَامُ', options: ['صَبَاحُ الْخَيْرِ', 'وَعَلَيْكُمُ السَّلَامُ', 'مَعَ السَّلَامَةِ'], explanation: 'وَعَلَيْكُمُ السَّلَامُ is the conventional reply.' },
+  { skill: 'SARF', prompt: 'Complete: هُوَ ___ الدَّرْسَ (He writes the lesson).', audio: 'هُوَ يَكْتُبُ الدَّرْسَ', hint: 'Third-person masculine singular, present tense.', answer: 'يَكْتُبُ', options: ['أَكْتُبُ', 'تَكْتُبُ', 'يَكْتُبُ'], explanation: 'يَكْتُبُ is the third-person masculine singular المضارع form.' },
+  { skill: 'VOCABULARY', prompt: 'What does مَدْرَسَةٌ mean?', audio: 'مَدْرَسَةٌ', hint: 'A place where students learn.', answer: 'A school', options: ['A school', 'A mosque', 'A market'], explanation: 'مَدْرَسَةٌ means “a school”.' },
+  { skill: 'NAHW', prompt: 'In جَاءَ الطَّالِبُ, which word is the فَاعِلُ?', audio: 'جَاءَ الطَّالِبُ', hint: 'Who performed the action?', answer: 'الطَّالِبُ', options: ['جَاءَ', 'الطَّالِبُ', 'Neither'], explanation: 'الطَّالِبُ is the فَاعِلُ and is مَرْفُوعٌ.' },
+  { skill: 'SARF', prompt: 'What is the مَاضِي form matching يَذْهَبُ?', audio: 'ذَهَبَ، يَذْهَبُ', hint: 'He went.', answer: 'ذَهَبَ', options: ['ذَهَبَ', 'اِذْهَبْ', 'يَذْهَبُ'], explanation: 'ذَهَبَ is the past-tense form; يَذْهَبُ is the present tense.' },
+  { skill: 'NAHW', prompt: 'Choose the correct completion: الْكِتَابُ ___', audio: 'الْكِتَابُ جَدِيدٌ', hint: 'The book is new.', answer: 'جَدِيدٌ', options: ['جَدِيدٌ', 'جَدِيدًا', 'جَدِيدٍ'], explanation: 'جَدِيدٌ is the nominative predicate (خَبَرٌ) in this nominal sentence.' },
+  { skill: 'COMMUNICATION', prompt: 'How do you say “I do not understand”?', audio: 'لَا أَفْهَمُ', hint: 'Start with لَا.', answer: 'لَا أَفْهَمُ', options: ['لَا أَفْهَمُ', 'أَنَا أَفْهَمُ', 'هَلْ تَفْهَمُ؟'], explanation: 'لَا أَفْهَمُ means “I do not understand”.' },
+  { skill: 'SARF', prompt: 'Choose the imperative of كَتَبَ (to write).', audio: 'كَتَبَ، يَكْتُبُ، اُكْتُبْ', hint: 'The command is: write!', answer: 'اُكْتُبْ', options: ['كَتَبَ', 'يَكْتُبُ', 'اُكْتُبْ'], explanation: 'اُكْتُبْ is the imperative (فِعْلُ الْأَمْرِ) of كَتَبَ.' },
+  { skill: 'NAHW', prompt: 'In قَرَأَ عَلِيٌّ كِتَابًا, what is كِتَابًا?', audio: 'قَرَأَ عَلِيٌّ كِتَابًا', hint: 'What was read?', answer: 'مَفْعُولٌ بِهِ', options: ['فَاعِلٌ', 'مَفْعُولٌ بِهِ', 'مُبْتَدَأٌ'], explanation: 'كِتَابًا is the direct object (مَفْعُولٌ بِهِ), so it is مَنْصُوبٌ.' },
+  { skill: 'VOCABULARY', prompt: 'What does مَكْتَبَةٌ mean?', audio: 'مَكْتَبَةٌ', hint: 'A place with books.', answer: 'A library', options: ['A library', 'A kitchen', 'A garden'], explanation: 'مَكْتَبَةٌ means “a library”.' },
 ]
 
 const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Scheherazade New","Traditional Arabic",serif'
@@ -57,7 +57,8 @@ export default function ArabicSurvival() {
   const [feedback, setFeedback] = useState('')
   const [ended, setEnded] = useState<'survived' | 'defeated' | null>(null)
   const [hintVisible, setHintVisible] = useState(false)
-  const [spokenPractice, setSpokenPractice] = useState(false)
+  const [modelPlayed, setModelPlayed] = useState(false)
+  const [saidIt, setSaidIt] = useState(false)
   const tickRef = useRef(0)
   const ammoRef = useRef(ammo)
   const shellRef = useRef(shellHp)
@@ -92,21 +93,20 @@ export default function ArabicSurvival() {
 
       // The squad fires continuously. Ammunition is consumed by automatic fire.
       if (ammoRef.current > 0) {
-        setAmmo(value => Math.max(0, value - 1))
+        ammoRef.current = Math.max(0, ammoRef.current - 1)
+        setAmmo(ammoRef.current)
         if (tick >= 18 && shellRef.current > 0) {
-          setShellHp(value => {
-            const next = Math.max(0, value - Math.max(1, Math.floor((soldiersRef.current + weaponLevelRef.current) / 4)))
-            if (next === 0 && !releasedRef.current) {
-              releasedRef.current = true
-              setMonsterReleased(true)
-            }
-            return next
-          })
+          shellRef.current = Math.max(0, shellRef.current - Math.max(1, Math.floor((soldiersRef.current + weaponLevelRef.current) / 4)))
+          setShellHp(shellRef.current)
+          if (shellRef.current === 0 && !releasedRef.current) {
+            releasedRef.current = true
+            setMonsterReleased(true)
+          }
         }
       }
 
       // Enemies reach the squad periodically; the released guardian reduces damage.
-      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 8)))
+      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 12)))
       // Running through the battlefield automatically collects visible reinforcements and upgrades.
       if (tick % 11 === 0) setSoldiers(value => value + 1)
       if (tick % 17 === 0) setWeaponLevel(value => Math.min(5, value + 1))
@@ -144,7 +144,8 @@ export default function ArabicSurvival() {
     setFeedback('')
     setEnded(null)
     setHintVisible(false)
-    setSpokenPractice(false)
+    setModelPlayed(false)
+    setSaidIt(false)
   }
 
   function answer(option: string) {
@@ -206,14 +207,14 @@ export default function ArabicSurvival() {
           <div className="challenge-heading"><div><span className="survival-eyebrow">LIVE LANGUAGE CHALLENGE</span><h2>Answer to reinforce your squad</h2></div><span className="challenge-count">CHALLENGE {questionNumber + 1}</span></div>
           <div className="challenge-card">
             <div className="challenge-prompt"><span className="challenge-tag">{challenge.skill} · RETRIEVAL</span><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
-            <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || challenge.prompt.replace(/[“”?!().,]/g, ''))}><Volume2 size={14}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
+            <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || 'اِسْمَعْ وَتَكَلَّمْ')}><Volume2 size={14}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
             <div className="challenge-options">
               {challenge.options.map(option => <button key={option} disabled={!running || answered} onClick={() => answer(option)} lang={/[\u0600-\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\u0600-\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}
             </div>
             {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
             {answered && <span className="challenge-earned"><Trophy size={13}/> REINFORCEMENTS EARNED</span>}
           </div>
-          <div className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> SPEAKING PRACTICE</span><strong>Say this aloud before the next wave</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>This is self-practice, not an automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setSpokenPractice(true) }}><Volume2 size={15}/> {spokenPractice ? 'Listen again' : 'Hear the model'}</button><button className={spokenPractice ? 'practice-done' : ''} onClick={() => setSpokenPractice(value => !value)}>{spokenPractice ? 'Practised ✓' : 'I said it'}</button></div>
+          <div className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> SPEAKING PRACTICE</span><strong>Say this aloud before the next wave</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>This is self-practice, not an automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear the model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></div>
         </section>
 
         <div className="survival-disclaimer">Audio uses your device's computer-generated Arabic voice when available. It is not a verified recording or a pronunciation assessment. The current game is an early learning prototype.</div>
