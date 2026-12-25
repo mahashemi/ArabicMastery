@@ -357,3 +357,30 @@
 .hero-portrait{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hero-portrait svg{width:48px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}
 @media(max-width:700px){.training-focus-grid{grid-template-columns:1fr}.asset-rank-panel button{width:100%}}
+
+/* Six-lane combat, readable boss scale, and explicit ally roles. */
+.battle-lanes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.battle-lanes i{border-right:1px solid #e1d6a52b}
+.battle-player-lane{width:16.6667%}
+.battle-player-lane .battle-allies{max-width:100%;justify-content:center;flex-wrap:wrap}
+.battle-enemy-unit.enemy-boss{z-index:5}
+.battle-enemy-unit.enemy-boss .game-enemy{width:100%;min-width:76px;max-width:132px;transform:scale(1.05);filter:drop-shadow(0 8px 8px #000b) drop-shadow(0 0 12px #e58b58aa)}
+.battle-enemy-unit.enemy-boss .enemy-health{width:78%;height:6px;background:#1a1715;border:1px solid #f3c58a66}
+.battle-enemy-unit.enemy-boss .enemy-health b{background:linear-gradient(90deg,#d34f43,#f3b35e)}
+.battle-ally-effects{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:7px;padding-top:7px;border-top:1px solid #e3d2a322;color:#c5d0c0;font-size:8px;line-height:1.35}
+.battle-ally-effects span{display:inline-block;max-width:100%}
+.battle-ally-effects b{color:#e6c982}
+.battlefield-hud{grid-template-columns:repeat(5,minmax(0,1fr))}
+.battlefield-hud>div{min-width:0}
+.battlefield-hud strong{font-size:clamp(14px,2.4vw,19px)}
+.battlefield-hud small{white-space:normal;line-height:1.25}
+.battle-touch-controls button{min-width:48px;min-height:44px}
+@media(max-width:520px){
+ .battlefield-hud{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;left:5px;right:5px}
+ .battlefield-hud>div{padding:6px 4px}
+ .battlefield-hud span{font-size:6px}
+ .battlefield-hud strong{font-size:13px}
+ .battlefield-hud small{font-size:6px}
+ .battle-ally-effects{font-size:7px;gap:3px 6px}
+ .battle-enemy-unit.enemy-boss .game-enemy{min-width:62px}
+}

@@ -10,6 +10,7 @@ async function loadTypeScriptModule(path) {
 const migration = await loadTypeScriptModule('../src/arabic-survival-migration.ts')
 const profile = await loadTypeScriptModule('../src/arabic-survival-profile.ts')
 const assets = await loadTypeScriptModule('../src/arabic-survival-asset-progression.ts')
+const engine = await loadTypeScriptModule('../src/arabic-survival-engine.ts')
 
 // Regression fixture: a legacy save has 17 correct answers but no uniqueCorrectChallengeIds array.
 const validIds = Array.from({ length: 20 }, (_, i) => `fixture:${i}`)
@@ -40,4 +41,10 @@ for (let i = 0; i < 9; i++) assetState = assets.upgradeAsset(assetState, 'ranger
 assert.equal(assets.assetRank(assetState, 'ranger').level, 10, 'rank levels should cap at ten')
 assetState = assets.upgradeAsset(assetState, 'ranger')
 assert.equal(assets.assetRank(assetState, 'ranger').rank, 2, 'fully upgraded ranks should promote to the next rank')
-console.log('Survival progression tests passed: migration, XP, focused asset stars, rank levels and promotions.')
+assert.equal(engine.squadBaseDamage(1, 1, 0, 1, 1), 3, 'one soldier should contribute two damage')
+assert.equal(engine.squadBaseDamage(1, 5, 0, 1, 1), 11, 'five soldiers should contribute ten damage')
+assert.equal(engine.squadVolleySize(1, 1), 1, 'one soldier should fire one shot')
+assert.equal(engine.squadVolleySize(4, 1), 2, 'four soldiers should add a second firing shot')
+assert.equal(engine.squadVolleySize(30, 5), 6, 'squad volleys should cap at six lanes')
+assert.ok(engine.enemySpeedPercentPerSecond('boss', 1) < engine.enemySpeedPercentPerSecond('walker', 1), 'bosses should advance more slowly')
+console.log('Survival tests passed: migration, XP, asset ranks, squad damage/volleys and boss physics.')

@@ -5,7 +5,7 @@ export type PhysicsEnemy = {
   previousY?: number
   hp: number
   maxHp: number
-  kind?: 'walker' | 'runner' | 'armored' | 'ranger'
+  kind?: 'walker' | 'runner' | 'armored' | 'ranger' | 'boss'
   dying?: number
 }
 
@@ -50,6 +50,14 @@ export function segmentCrossesBand(previousY: number, currentY: number, minY: nu
 
 export function enemySpeedPercentPerSecond(kind: PhysicsEnemy['kind'], level: number): number {
   const base = 4.1 + Math.min(2.4, Math.max(0, level - 1) * 0.12)
-  const multiplier = kind === 'runner' ? 1.65 : kind === 'armored' ? 0.72 : 1
+  const multiplier = kind === 'runner' ? 1.65 : kind === 'armored' ? 0.72 : kind === 'boss' ? 0.58 : 1
   return base * multiplier
+}
+
+/** Each recruit contributes two base damage; every two recruits add another simultaneous shot. */
+export function squadVolleySize(soldiers: number, weaponLevel: number): number {
+  return Math.min(6, Math.max(1, Math.ceil(Math.max(1, soldiers) / 2)) + Math.floor(Math.max(0, weaponLevel - 1) / 2))
+}
+export function squadBaseDamage(weaponLevel: number, soldiers: number, powerUpgrade: number, playerLevel: number, squadLevel: number): number {
+  return Math.max(1, weaponLevel + Math.max(0, soldiers) * 2 + powerUpgrade * 2 + Math.floor(Math.max(0, playerLevel - 1) / 3) + Math.floor(Math.max(0, squadLevel - 1) / 2))
 }

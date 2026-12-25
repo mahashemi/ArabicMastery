@@ -10,7 +10,7 @@ export type UnlockRule = { skill?: SurvivalSkill; mastered: number; total?: numb
 export const survivalRooms: Array<{ id: SurvivalRoomId; name: string; subtitle: string; description: string; rule: UnlockRule }> = [
   { id: 'training', name: 'Training Hall', subtitle: 'Review & mastery', description: 'Study new concepts and revisit questions that are ready for review.', rule: { mastered: 0 } },
   { id: 'armory', name: 'Armory', subtitle: 'Weapons & upgrades', description: 'Unlock weapons that change range, damage and firing patterns.', rule: { skill: 'VOCABULARY', mastered: 1 } },
-  { id: 'ammunition', name: 'Ammunition Workshop', subtitle: 'Special rounds', description: 'Choose limited-use ammunition for armored enemies and groups.', rule: { skill: 'SARF', mastered: 1 } },
+  { id: 'ammunition', name: 'Ammunition Workshop', subtitle: 'Special rounds', description: 'Choose unlimited special ammunition that increases damage and changes its effect.', rule: { skill: 'SARF', mastered: 1 } },
   { id: 'armor', name: 'Armor Hall', subtitle: 'Protection', description: 'Improve health capacity and reduce incoming damage.', rule: { skill: 'NAHW', mastered: 1 } },
   { id: 'cloak', name: 'Cloak Chamber', subtitle: 'Evasion & concealment', description: 'Unlock temporary evasion and threat-avoidance abilities.', rule: { skill: 'COMMUNICATION', mastered: 1 } },
   { id: 'heroes', name: 'Hero Hall', subtitle: 'Support roster', description: 'Recruit companions and deploy up to five at once.', rule: { mastered: 1 } },
@@ -19,8 +19,8 @@ export const survivalRooms: Array<{ id: SurvivalRoomId; name: string; subtitle: 
 
 export const survivalItems: Array<{ id: SurvivalItemId; room: SurvivalRoomId; slot: SurvivalEquipmentSlot; name: string; type: string; description: string; effect: string; rule: UnlockRule }> = [
   { id: 'rifle', room: 'armory', slot: 'weapon', name: 'Pathfinder Rifle', type: 'Primary weapon', description: 'A reliable automatic rifle with balanced fire rate and damage.', effect: '+20% projectile damage', rule: { skill: 'VOCABULARY', mastered: 2 } },
-  { id: 'piercing-rounds', room: 'ammunition', slot: 'ammo', name: 'Piercing Rounds', type: 'Special ammunition', description: 'A limited supply of rounds designed to punch through armored targets.', effect: 'Ignores part of enemy armor', rule: { skill: 'SARF', mastered: 2 } },
-  { id: 'burst-rounds', room: 'ammunition', slot: 'ammo', name: 'Burst Rounds', type: 'Special ammunition', description: 'A short spread of explosive shots for clustered enemies.', effect: 'Small area damage', rule: { skill: 'SARF', mastered: 3 } },
+  { id: 'piercing-rounds', room: 'ammunition', slot: 'ammo', name: 'Piercing Rounds', type: 'Special ammunition', description: 'Unlimited armor-piercing rounds for sustained damage against armored targets.', effect: 'Ignores part of enemy armor', rule: { skill: 'SARF', mastered: 2 } },
+  { id: 'burst-rounds', room: 'ammunition', slot: 'ammo', name: 'Burst Rounds', type: 'Special ammunition', description: 'Unlimited burst rounds that spread damage across nearby enemies.', effect: 'Small area damage', rule: { skill: 'SARF', mastered: 3 } },
   { id: 'field-armor', room: 'armor', slot: 'armor', name: 'Field Armor', type: 'Armor', description: 'Reinforced plates reduce incoming projectile damage.', effect: '−15% projectile damage received', rule: { skill: 'NAHW', mastered: 2 } },
   { id: 'shadow-cloak', room: 'cloak', slot: 'cloak', name: 'Shadow Cloak', type: 'Cloak', description: 'A brief concealment pulse lowers enemy targeting frequency.', effect: 'Ranged enemies fire less often', rule: { skill: 'COMMUNICATION', mastered: 2 } },
   { id: 'aegis-pulse', room: 'powers', slot: 'power', name: 'Aegis Pulse', type: 'Special power', description: 'A defensive pulse protects the squad for a short interval.', effect: 'Temporary damage reduction', rule: { mastered: 4 } },
@@ -30,7 +30,7 @@ export const survivalHeroes: Array<{ id: SurvivalHeroId; name: string; role: str
   { id: 'guardian', name: 'Guardian', role: 'Defender', ability: 'Absorbs one enemy projectile at regular intervals.', rule: { skill: 'NAHW', mastered: 1 } },
   { id: 'ranger', name: 'Ranger', role: 'Marksman', ability: 'Adds an accurate automatic support shot.', rule: { skill: 'VOCABULARY', mastered: 1 } },
   { id: 'medic', name: 'Medic', role: 'Recovery', ability: 'Restores a small amount of health between encounters.', rule: { skill: 'COMMUNICATION', mastered: 1 } },
-  { id: 'scholar', name: 'Scholar', role: 'Tactician', ability: 'Improves learning-point rewards from spaced mastery.', rule: { skill: 'NAHW', mastered: 2 } },
+  { id: 'scholar', name: 'Scholar', role: 'Tactician', ability: 'Increases experience earned from every enemy defeated.', rule: { skill: 'NAHW', mastered: 2 } },
   { id: 'warden', name: 'Warden', role: 'Protector', ability: 'Creates a brief protective shield.', rule: { skill: 'SARF', mastered: 1 } },
 ]
 
