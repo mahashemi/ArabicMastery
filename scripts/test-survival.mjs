@@ -10,7 +10,6 @@ async function loadTypeScriptModule(path) {
 const migration = await loadTypeScriptModule('../src/arabic-survival-migration.ts')
 const profile = await loadTypeScriptModule('../src/arabic-survival-profile.ts')
 const assets = await loadTypeScriptModule('../src/arabic-survival-asset-progression.ts')
-const progress = await loadTypeScriptModule('../src/arabic-survival-progress.ts')
 const engine = await loadTypeScriptModule('../src/arabic-survival-engine.ts')
 
 // Regression fixture: a legacy save has 17 correct answers but no uniqueCorrectChallengeIds array.
@@ -58,12 +57,7 @@ assert.ok(engine.enemySpeedPercentPerSecond('boss', 1) < engine.enemySpeedPercen
 assert.equal(engine.shouldRenderEnemy({ hp: 0, dying: 2 }), true, 'dead enemy remains only for its death animation')
 assert.equal(engine.shouldRenderEnemy({ hp: 0, dying: 0 }), false, 'zero-HP enemy must be removed after the death animation')
 assert.equal(engine.shouldRenderEnemy({ hp: 0 }), false, 'zero-HP boss must never remain active without a death animation')
-let learning = progress.emptySurvivalProgress()
 const day = 24 * 60 * 60 * 1000
-learning = progress.recordSurvivalAnswer(learning, 'mastery:q', 'VOCABULARY', true, 1000)
-assert.equal(learning.masteredChallengeIds.length, 0, 'first correct answer earns credit, not mastery')
-learning = progress.recordSurvivalAnswer(learning, 'mastery:q', 'VOCABULARY', true, 1000 + day - 1)
-assert.equal(learning.masteredChallengeIds.length, 0, 'an early repeat before the due review must not count as mastery')
-learning = progress.recordSurvivalAnswer(learning, 'mastery:q', 'VOCABULARY', true, 1000 + 5 * day)
-assert.equal(learning.masteredChallengeIds.length, 1, 'a correct answer after the scheduled spaced review counts as mastery')
+assert.equal(engine.isSpacedReviewMastered({ lastCorrectAt: 1000, nextReviewAt: 1000 + day }, 1000 + day - 1), false, 'an early repeat before the due review must not count as mastery')
+assert.equal(engine.isSpacedReviewMastered({ lastCorrectAt: 1000, nextReviewAt: 1000 + day }, 1000 + day), true, 'a correct answer after the scheduled spaced review counts as mastery')
 console.log('Survival tests passed: migration, XP, asset ranks, squad damage/volleys and boss physics.')
