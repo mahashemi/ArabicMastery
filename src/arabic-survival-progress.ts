@@ -60,24 +60,37 @@ export function readSurvivalProgress(): SurvivalProgress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return emptySurvivalProgress()
-    const parsed = JSON.parse(raw) as Partial<SurvivalProgress> & { version?: number }
-    if ((parsed.version !== 1 && parsed.version !== 2) || !parsed.skills || !parsed.challenges) return emptySurvivalProgress()
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const version = parsed.version
+    const parsedSkills = parsed.skills as Partial<Record<SurvivalSkill, Partial<SkillProgress>>> | undefined
+    const parsedChallenges = parsed.challenges as Record<string, ChallengeProgress> | undefined
+    if ((version !== 1 && version !== 2) || !parsedSkills || !parsedChallenges) return emptySurvivalProgress()
     const empty = emptySurvivalProgress()
     return {
       ...empty,
-      ...parsed,
-      version: 2,
+      totalAttempts: typeof parsed.totalAttempts === 'number' ? parsed.totalAttempts : 0,
+      totalCorrect: typeof parsed.totalCorrect === 'number' ? parsed.totalCorrect : 0,
+      completedRuns: typeof parsed.completedRuns === 'number' ? parsed.completedRuns : 0,
+      survivedRuns: typeof parsed.survivedRuns === 'number' ? parsed.survivedRuns : 0,
+      bestLevel: typeof parsed.bestLevel === 'number' ? parsed.bestLevel : 0,
       skills: {
-        VOCABULARY: { ...empty.skills.VOCABULARY, ...parsed.skills.VOCABULARY },
-        SARF: { ...empty.skills.SARF, ...parsed.skills.SARF },
-        NAHW: { ...empty.skills.NAHW, ...parsed.skills.NAHW },
-        COMMUNICATION: { ...empty.skills.COMMUNICATION, ...parsed.skills.COMMUNICATION },
+        VOCABULARY: { ...empty.skills.VOCABULARY, ...parsedSkills.VOCABULARY },
+        SARF: { ...empty.skills.SARF, ...parsedSkills.SARF },
+        NAHW: { ...empty.skills.NAHW, ...parsedSkills.NAHW },
+        COMMUNICATION: { ...empty.skills.COMMUNICATION, ...parsedSkills.COMMUNICATION },
       },
-      challenges: parsed.challenges,
-      seenChallengeIds: Array.isArray(parsed.seenChallengeIds) ? parsed.seenChallengeIds : Object.keys(parsed.challenges),
-      masteredChallengeIds: Array.isArray(parsed.masteredChallengeIds) ? parsed.masteredChallengeIds : [],
-      uniqueCorrectChallengeIds: Array.isArray(parsed.uniqueCorrectChallengeIds) ? parsed.uniqueCorrectChallengeIds : [],
+      challenges: parsedChallenges,
+      seenChallengeIds: Array.isArray(parsed.seenChallengeIds)
+        ? parsed.seenChallengeIds.filter((id): id is string => typeof id === 'string')
+        : Object.keys(parsedChallenges),
+      masteredChallengeIds: Array.isArray(parsed.masteredChallengeIds)
+        ? parsed.masteredChallengeIds.filter((id): id is string => typeof id === 'string')
+        : [],
+      uniqueCorrectChallengeIds: Array.isArray(parsed.uniqueCorrectChallengeIds)
+        ? parsed.uniqueCorrectChallengeIds.filter((id): id is string => typeof id === 'string')
+        : [],
       learningPoints: typeof parsed.learningPoints === 'number' ? parsed.learningPoints : 0,
+      lastPlayedAt: typeof parsed.lastPlayedAt === 'number' ? parsed.lastPlayedAt : null,
     }
   } catch {
     return emptySurvivalProgress()
