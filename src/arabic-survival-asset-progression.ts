@@ -1,7 +1,7 @@
 export type AssetRank = { rank: number; stars: number; level: number }
-export type AssetProgress = { version: 1; credits: number; assets: Record<string, AssetRank> }
+export type AssetProgress = { version: 1; credits: number; assets: Record<string, AssetRank>; creditedChallengeIds: string[] }
 const KEY = 'arabic-survival-asset-progress-v1'
-export const emptyAssetProgress = (): AssetProgress => ({ version: 1, credits: 0, assets: {} })
+export const emptyAssetProgress = (): AssetProgress => ({ version: 1, credits: 0, assets: {}, creditedChallengeIds: [] })
 export function readAssetProgress(): AssetProgress {
   try {
     const raw = localStorage.getItem(KEY)
@@ -12,14 +12,20 @@ export function readAssetProgress(): AssetProgress {
       if (!rank || typeof rank !== 'object') return
       assets[id] = { rank: Math.max(1, Number(rank.rank) || 1), stars: Math.max(0, Math.min(5, Number(rank.stars) || 0)), level: Math.max(0, Math.min(10, Number(rank.level) || 0)) }
     })
-    return { version: 1, credits: Math.max(0, Number(value.credits) || 0), assets }
+    return { version: 1, credits: Math.max(0, Number(value.credits) || 0), assets, creditedChallengeIds: Array.isArray(value.creditedChallengeIds) ? value.creditedChallengeIds.filter((id): id is string => typeof id === 'string') : [] }
   } catch { return emptyAssetProgress() }
 }
 export function saveAssetProgress(value: AssetProgress): void {
   try { localStorage.setItem(KEY, JSON.stringify(value)) } catch { /* local persistence is optional */ }
 }
-export function awardAssetCredits(value: AssetProgress, amount: number): AssetProgress {
-  return { ...value, credits: value.credits + Math.max(0, Math.floor(amount)) }
+export function awardAssetCredits(value: AssetProgress, amount: number, challengeId?: string): AssetProgress {
+  return { ...value, credits: value.credits + Math.max(0, Math.floor(amount)), creditedChallengeIds: challengeId && !value.creditedChallengeIds.includes(challengeId) ? [...value.creditedChallengeIds, challengeId] : value.creditedChallengeIds }
+}
+/** Backfill two credits for each previously credited distinct question in older saves. */
+export function reconcileAssetCredits(value: AssetProgress, challengeIds: string[]): AssetProgress {
+  const missing = [...new Set(challengeIds)].filter(id => !value.creditedChallengeIds.includes(id))
+  if (!missing.length) return value
+  return { ...value, credits: value.credits + missing.length * 2, creditedChallengeIds: [...value.creditedChallengeIds, ...missing] }
 }
 export function assetRank(value: AssetProgress, id: string): AssetRank {
   return value.assets[id] || { rank: 1, stars: 0, level: 0 }
