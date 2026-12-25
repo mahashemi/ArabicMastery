@@ -53,3 +53,11 @@ export function enemySpeedPercentPerSecond(kind: PhysicsEnemy['kind'], level: nu
   const multiplier = kind === 'runner' ? 1.65 : kind === 'armored' ? 0.72 : kind === 'boss' ? 0.58 : 1
   return base * multiplier
 }
+
+/** Each recruit contributes two base damage; every two recruits add another simultaneous shot. */
+export function squadVolleySize(soldiers: number, weaponLevel: number): number {
+  return Math.min(6, Math.max(1, Math.ceil(Math.max(1, soldiers) / 2)) + Math.floor(Math.max(0, weaponLevel - 1) / 2))
+}
+export function squadBaseDamage(weaponLevel: number, soldiers: number, powerUpgrade: number, playerLevel: number, squadLevel: number): number {
+  return Math.max(1, weaponLevel + Math.max(0, soldiers) * 2 + powerUpgrade * 2 + Math.floor(Math.max(0, playerLevel - 1) / 3) + Math.floor(Math.max(0, squadLevel - 1) / 2))
+}
