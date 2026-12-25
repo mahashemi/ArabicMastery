@@ -2,29 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Mic2, ChevronDown, Gift } from 'lucide-react'
 import './arabic-survival.css'
 import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite } from './arabic-survival-art'
-import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
+import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
+import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
 
-type Skill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
-type Challenge = { skill: Skill; prompt: string; hint: string; answer: string; options: string[]; explanation: string; audio?: string }
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
 type Enemy = { id: number; lane: number; y: number; hp: number; maxHp: number; dying?: number }
 type Projectile = { id: number; lane: number; y: number; damage: number; owner: 'player' | 'enemy' }
-
-const challenges: Challenge[] = [
-  { skill: 'VOCABULARY', prompt: 'What does كِتَابٌ mean?', audio: 'كِتَابٌ', hint: 'Something you read.', answer: 'A book', options: ['A house', 'A book', 'A door'], explanation: 'كِتَابٌ means “a book”.' },
-  { skill: 'VOCABULARY', prompt: 'Choose the Arabic word for “water”.', audio: 'مَاءٌ', hint: 'You drink it.', answer: 'مَاءٌ', options: ['مَاءٌ', 'بَابٌ', 'قَلَمٌ'], explanation: 'مَاءٌ means “water”.' },
-  { skill: 'COMMUNICATION', prompt: 'Someone says السَّلَامُ عَلَيْكُمْ. How do you reply?', audio: 'السَّلَامُ عَلَيْكُمْ', hint: 'Return the greeting.', answer: 'وَعَلَيْكُمُ السَّلَامُ', options: ['صَبَاحُ الْخَيْرِ', 'وَعَلَيْكُمُ السَّلَامُ', 'مَعَ السَّلَامَةِ'], explanation: 'وَعَلَيْكُمُ السَّلَامُ is the conventional reply.' },
-  { skill: 'SARF', prompt: 'Complete: هُوَ ___ الدَّرْسَ (He writes the lesson).', audio: 'هُوَ يَكْتُبُ الدَّرْسَ', hint: 'Third-person masculine singular, present tense.', answer: 'يَكْتُبُ', options: ['أَكْتُبُ', 'تَكْتُبُ', 'يَكْتُبُ'], explanation: 'يَكْتُبُ is the third-person masculine singular المضارع form.' },
-  { skill: 'VOCABULARY', prompt: 'What does مَدْرَسَةٌ mean?', audio: 'مَدْرَسَةٌ', hint: 'A place where students learn.', answer: 'A school', options: ['A school', 'A mosque', 'A market'], explanation: 'مَدْرَسَةٌ means “a school”.' },
-  { skill: 'NAHW', prompt: 'In جَاءَ الطَّالِبُ, which word is the فَاعِلُ?', audio: 'جَاءَ الطَّالِبُ', hint: 'Who performed the action?', answer: 'الطَّالِبُ', options: ['جَاءَ', 'الطَّالِبُ', 'Neither'], explanation: 'الطَّالِبُ is the فَاعِلُ and is مَرْفُوعٌ.' },
-  { skill: 'SARF', prompt: 'What is the مَاضِي form matching يَذْهَبُ?', audio: 'ذَهَبَ، يَذْهَبُ', hint: 'He went.', answer: 'ذَهَبَ', options: ['ذَهَبَ', 'اِذْهَبْ', 'يَذْهَبُ'], explanation: 'ذَهَبَ is the past-tense form; يَذْهَبُ is the present tense.' },
-  { skill: 'NAHW', prompt: 'Choose the correct completion: الْكِتَابُ ___', audio: 'الْكِتَابُ جَدِيدٌ', hint: 'The book is new.', answer: 'جَدِيدٌ', options: ['جَدِيدٌ', 'جَدِيدًا', 'جَدِيدٍ'], explanation: 'جَدِيدٌ is the nominative predicate (خَبَرٌ) in this nominal sentence.' },
-  { skill: 'COMMUNICATION', prompt: 'How do you say “I do not understand”?', audio: 'لَا أَفْهَمُ', hint: 'Start with لَا.', answer: 'لَا أَفْهَمُ', options: ['لَا أَفْهَمُ', 'أَنَا أَفْهَمُ', 'هَلْ تَفْهَمُ؟'], explanation: 'لَا أَفْهَمُ means “I do not understand”.' },
-  { skill: 'SARF', prompt: 'Choose the imperative of كَتَبَ (to write).', audio: 'كَتَبَ، يَكْتُبُ، اُكْتُبْ', hint: 'The command is: write!', answer: 'اُكْتُبْ', options: ['كَتَبَ', 'يَكْتُبُ', 'اُكْتُبْ'], explanation: 'اُكْتُبْ is the imperative (فِعْلُ الْأَمْرِ) of كَتَبَ.' },
-  { skill: 'NAHW', prompt: 'In قَرَأَ عَلِيٌّ كِتَابًا, what is كِتَابًا?', audio: 'قَرَأَ عَلِيٌّ كِتَابًا', hint: 'What was read?', answer: 'مَفْعُولٌ بِهِ', options: ['فَاعِلٌ', 'مَفْعُولٌ بِهِ', 'مُبْتَدَأٌ'], explanation: 'كِتَابًا is the direct object (مَفْعُولٌ بِهِ), so it is مَنْصُوبٌ.' },
-  { skill: 'VOCABULARY', prompt: 'What does مَكْتَبَةٌ mean?', audio: 'مَكْتَبَةٌ', hint: 'A place with books.', answer: 'A library', options: ['A library', 'A kitchen', 'A garden'], explanation: 'مَكْتَبَةٌ means “a library”.' },
-]
 
 const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Scheherazade New","Traditional Arabic",serif'
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
@@ -64,8 +48,8 @@ export default function ArabicSurvival() {
   const [projectiles, setProjectiles] = useState<Projectile[]>([])
   const [pickupNotice, setPickupNotice] = useState('')
   const [quizOpen, setQuizOpen] = useState(false)
-  const [challengeIndex, setChallengeIndex] = useState(0)
-  const [answeredChallenges, setAnsweredChallenges] = useState<number[]>([])
+  const [challengeIndex, setChallengeIndex] = useState(() => { const progress = readSurvivalProgress(); return nextSurvivalChallengeIndex(progress.seenChallengeIds, progress.challenges) })
+  const [answeredChallenges, setAnsweredChallenges] = useState<string[]>([])
   const [feedback, setFeedback] = useState('')
   const [hintVisible, setHintVisible] = useState(false)
   const [ended, setEnded] = useState<'survived' | 'defeated' | null>(null)
@@ -93,8 +77,8 @@ export default function ArabicSurvival() {
   soldiersRef.current = soldiers
   weaponRef.current = weaponLevel
 
-  const challenge = challenges[challengeIndex % challenges.length]
-  const answered = answeredChallenges.includes(challengeIndex)
+  const challenge = survivalChallenges[challengeIndex]
+  const answered = answeredChallenges.includes(challenge.id)
   const overallAccuracy = learningProgress.totalAttempts ? Math.round(learningProgress.totalCorrect / learningProgress.totalAttempts * 100) : 0
   const dueReviews = countDueReviews(learningProgress)
   const statusLine = useMemo(() => {
@@ -208,16 +192,16 @@ export default function ArabicSurvival() {
     weaponRef.current = 1
     setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(100); setAmmo(24); setSoldiers(1)
     setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([]); setEnemies([]); setProjectiles([])
-    setPickupNotice(''); setQuizOpen(false); setAnsweredChallenges([]); setChallengeIndex(0); setFeedback(''); setEnded(null)
+    setPickupNotice(''); setQuizOpen(false); setAnsweredChallenges([]); setChallengeIndex(nextSurvivalChallengeIndex(learningProgress.seenChallengeIds, learningProgress.challenges)); setFeedback(''); setEnded(null)
     setHintVisible(false); setModelPlayed(false); setSaidIt(false)
   }
 
   function answer(option: string) {
     if (!running || answered) return
     const isCorrect = option === challenge.answer
-    const updated = recordSurvivalAnswer(learningProgress, challengeIndex, challenge.skill, isCorrect)
+    const updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
     setLearningProgress(updated); saveSurvivalProgress(updated)
-    setAnsweredChallenges(current => [...current, challengeIndex])
+    setAnsweredChallenges(current => [...current, challenge.id])
     if (isCorrect) {
       setSoldiers(value => value + 3)
       setAmmo(value => value + 15)
@@ -232,7 +216,11 @@ export default function ArabicSurvival() {
   }
 
   function nextChallenge() {
-    setChallengeIndex(value => (value + 1) % challenges.length)
+    const updated = recordSurvivalChallengeSeen(learningProgress, challenge.id)
+    setLearningProgress(updated)
+    saveSurvivalProgress(updated)
+    setChallengeIndex(nextSurvivalChallengeIndex(updated.seenChallengeIds, updated.challenges))
+    setAnsweredChallenges([])
     setFeedback('')
     setHintVisible(false)
   }
@@ -276,28 +264,30 @@ export default function ArabicSurvival() {
             </div>
             {pickupNotice && <div className="pickup-notice" aria-live="polite">{pickupNotice}</div>}
             <div className="battle-level"><span>LEVEL {String(level).padStart(2, '0')}</span><b>{formatTime(timeLeft)}</b></div>
+            {running && <div className="battle-touch-controls"><button aria-label="Move left" disabled={lane === 0} onClick={() => movePlayer(-1)}><Left size={24}/></button><button aria-label="Move right" disabled={lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={24}/></button></div>}
             {!running && !ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">⚔️</span><strong>Ready to deploy?</strong><p>Use ← and → to switch lanes. Collect soldiers, ammunition, firepower and health. Shooting is automatic. Arabic challenges are optional bonus rewards.</p><button onClick={() => startRun()}>START RUN <Crosshair size={15}/></button></div></div>}
             {ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">{ended === 'survived' ? '🏆' : '🛡️'}</span><strong>{ended === 'survived' ? `Level ${level} survived!` : 'Your run has ended'}</strong><p>{ended === 'survived' ? 'You survived the full timer. Your next level is ready.' : 'Regroup and try another run.'}</p><div className="run-result"><span>Score <b>{score}</b></span><span>Allies <b>{soldiers}</b></span><span>Power <b>{weaponLevel}</b></span></div><button onClick={() => startRun(ended === 'survived')}>{ended === 'survived' ? <><Crosshair size={15}/> NEXT LEVEL</> : <><RotateCcw size={15}/> TRY AGAIN</>}</button></div></div>}
           </section>
-          <aside className="game-side">
-            <div className="control-card"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div><small>On mobile, use these buttons.</small></div>
-            <div className="control-card"><span className="challenge-tag">BATTLE RULES</span><strong>Automatic combat</strong><ul><li>Your squad fires continuously.</li><li>Collect supplies by entering their lane.</li><li>More soldiers and weapon power increase damage.</li><li>Free the sealed guardian to gain an ally.</li></ul></div>
-            <div className="control-card bonus-card"><span className="challenge-tag"><Gift size={12}/> OPTIONAL LEARNING</span><strong>Arabic bonus challenge</strong><p>Answer whenever you like. Correct answers grant extra resources. Skip it and keep playing normally.</p><button className="bonus-open" onClick={() => setQuizOpen(value => !value)}>{quizOpen ? 'CLOSE CHALLENGE' : 'OPEN BONUS CHALLENGE'} <ChevronDown size={14}/></button></div>
-            {quizOpen && <section className="survival-learning">
-          <div className="challenge-heading"><div><span className="survival-eyebrow">OPTIONAL · NEVER REQUIRED</span><h2>Earn an Arabic bonus</h2></div><span className="challenge-count">{challenge.skill}</span></div>
+        </div>
+
+        <section className="game-actions" aria-label="Game controls and optional learning">
+          <div className="action-panel"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →. On mobile, use the battlefield arrows.</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div></div>
+          <div className="action-panel"><span className="challenge-tag">BATTLE RULES</span><strong>Automatic combat</strong><p>Your squad fires continuously. Collect supplies by entering their lane. Soldiers and weapon upgrades strengthen volleys. Free the guardian to gain an ally.</p></div>
+          <div className="action-panel action-learning"><span className="challenge-tag"><Gift size={12}/> OPTIONAL LEARNING</span><strong>Arabic unlocks your future arsenal</strong><p>Practice whenever you like. Correct answers earn learning points; gameplay never waits for a response.</p><button className="bonus-open" onClick={() => setQuizOpen(true)}>OPEN ARABIC CHALLENGE <ChevronDown size={14}/></button></div>
+        </section>
+
+        {quizOpen && <section className="survival-learning survival-learning-modal" role="dialog" aria-modal="true" aria-labelledby="survival-challenge-title">
           <div className="challenge-card">
+            <div className="challenge-heading"><div><span className="survival-eyebrow">OPTIONAL · NEVER REQUIRED</span><h2 id="survival-challenge-title">Earn an Arabic bonus</h2></div><button className="challenge-close" onClick={() => setQuizOpen(false)} aria-label="Close challenge">×</button></div>
+            <div className="challenge-meta"><span>{challenge.skill}</span><span>{learningProgress.seenChallengeIds.length.toLocaleString()} / {survivalChallenges.length.toLocaleString()} questions explored</span></div>
             <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
-            <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={14}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
-            <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={!running || answered} onClick={() => answer(option)} lang={/[\u0600-\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\u0600-\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
+            <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={16}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
+            <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={!running || answered} onClick={() => answer(option)} lang={/[\\u0600-\\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\\u0600-\\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
             {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
-            {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT OPTIONAL CHALLENGE</button>}
+            {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT QUESTION</button>}
             {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
           </div>
         </section>}
-          </aside>
-        </div>
-
-
 
         <section className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> OPTIONAL SPEAKING PRACTICE</span><strong>Say this aloud</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>Self-practice only; no automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></section>
 
