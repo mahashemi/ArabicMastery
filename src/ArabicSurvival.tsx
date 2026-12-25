@@ -551,6 +551,7 @@ export default function ArabicSurvival() {
                 return <article className="inventory-detail">
                   <button className="inventory-back" onClick={() => setInventoryDetailId(null)}><ChevronLeft size={16}/> BACK TO INVENTORY</button>
                   <span className="item-type">{item.type}</span><h3>{item.name}</h3><p>{item.description}</p><div className="inventory-detail-effect"><b>FIELD EFFECT</b><span>{item.effect}</span></div>
+                  <div className="asset-rank-panel"><span>RANK {assetRank(assetProgress, item.id).rank} · {assetRank(assetProgress, item.id).stars}/5 ★ · LV {assetRank(assetProgress, item.id).level}/10</span><button disabled={!unlocked || assetProgress.credits < assetUpgradeCost(assetRank(assetProgress, item.id))} onClick={() => advanceAsset(item.id)}>{assetUpgradeLabel(assetRank(assetProgress, item.id))} · {assetUpgradeCost(assetRank(assetProgress, item.id))} credits</button></div>
                   <div className="inventory-detail-unlock"><b>{unlocked ? 'UNLOCKED' : 'LOCKED'}</b><span>{progress.current}/{progress.target} distinct {progress.skill || 'total'} correct answers</span><p>Find it in {survivalRooms.find(room => room.id === item.room)?.name}. {item.description}</p></div>
                   <button className="inventory-equip" disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : 'EQUIP ITEM'}</button>
                   <button className="inventory-close-detail" onClick={() => setInventoryDetailId(null)}>CLOSE ITEM · RETURN TO INVENTORY</button>
