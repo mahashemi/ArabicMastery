@@ -77,10 +77,19 @@ export function masteredCounts(progress: SurvivalProgress): Record<SurvivalSkill
   return counts
 }
 
+export function learnedCounts(progress: SurvivalProgress): Record<SurvivalSkill, number> {
+  const credited = new Set(progress.uniqueCorrectChallengeIds)
+  const counts: Record<SurvivalSkill, number> = { VOCABULARY: 0, SARF: 0, NAHW: 0, COMMUNICATION: 0 }
+  survivalChallenges.forEach(challenge => { if (credited.has(challenge.id)) counts[challenge.skill] += 1 })
+  return counts
+}
+export function unlockProgress(progress: SurvivalProgress, rule: UnlockRule): { current: number; target: number; skill?: SurvivalSkill; complete: boolean } {
+  const counts = learnedCounts(progress)
+  const current = rule.skill ? counts[rule.skill] : progress.uniqueCorrectChallengeIds.length
+  return { current, target: rule.mastered, skill: rule.skill, complete: current >= rule.mastered }
+}
 export function meetsUnlockRule(progress: SurvivalProgress, rule: UnlockRule): boolean {
-  const counts = masteredCounts(progress)
-  if (rule.skill) return counts[rule.skill] >= rule.mastered
-  return progress.masteredChallengeIds.length >= rule.mastered
+  return unlockProgress(progress, rule).complete
 }
 
 export function unlockedRoomIds(progress: SurvivalProgress): SurvivalRoomId[] {
