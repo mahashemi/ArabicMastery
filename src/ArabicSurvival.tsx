@@ -275,7 +275,7 @@ export default function ArabicSurvival() {
       pickupsRef.current = remainingPickups; setPickups(remainingPickups)
       collected.forEach(item => {
         if (item.kind === 'soldiers') { setSoldiers(value => { soldiersRef.current = value + 2; return soldiersRef.current }); setScore(value => value + 25); setPickupNotice('+2 SOLDIERS RECRUITED') }
-        if (item.kind === 'ammo') { ammoRef.current += 12; setAmmo(ammoRef.current); setScore(value => value + 15); setPickupNotice('+12 AMMUNITION') }
+        if (item.kind === 'ammo') { ammoRef.current += 24; setAmmo(ammoRef.current); setScore(value => value + 15); setPickupNotice('+24 AMMUNITION') }
         if (item.kind === 'weapon') { setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current }); setScore(value => value + 40); setPickupNotice('FIREPOWER UPGRADED') }
         if (item.kind === 'health') { setHealth(value => Math.min(100, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
       })
@@ -318,7 +318,7 @@ export default function ArabicSurvival() {
     soldiersRef.current = 1
     weaponRef.current = 1
     specialRoundsRef.current = 8; setSpecialRounds(8)
-    guardianBlockReadyRef.current = 0; medicReadyRef.current = 0
+    guardianBlockReadyRef.current = 0; medicReadyRef.current = 200
     setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(100); setAmmo(24); setSoldiers(1)
     setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([]); setEnemies([]); setProjectiles([])
     setPickupNotice(''); setQuizOpen(false); setHubOpen(false); setAnsweredChallenges([]); setChallengeIndex(nextSurvivalChallengeIndex(learningProgress.seenChallengeIds, learningProgress.challenges)); setFeedback(''); setEnded(null)
