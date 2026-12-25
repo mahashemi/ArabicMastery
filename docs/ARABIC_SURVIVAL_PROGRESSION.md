@@ -115,7 +115,23 @@ This cannot prevent someone from looking up an answer, and it should not try to 
 - Intermission rooms use clear visual navigation and show locked rooms as discoverable goals.
 - Mobile controls remain reachable without covering the player or combat feedback.
 
-## 9. Delivery sequence
+## 9. Physics and simulation rules
+
+The combat simulation uses a fixed 50 ms step. Positions are normalized to the arena's vertical percentage and movement values are expressed per second, so actor speed does not depend on CSS animation duration. Projectile and target movement are tested as swept segments; a fast projectile can no longer pass through an enemy between rendered frames. Enemy contact damage is applied once when crossing the player line, not repeatedly on every frame after crossing it.
+
+- Walkers advance at the base speed; runners move faster; armored enemies move more slowly and absorb more ordinary damage; rangers fire from range.
+- Player and enemy projectiles have separate velocities and visible team-specific effects.
+- Enemy health bars, hit flashes, death animation, armor/ranger/runner silhouettes and player damage feedback communicate the simulation state.
+- Pickups are collected when their moving hitbox crosses the player's lane and collection line.
+- The Guardian blocks an incoming projectile on a cooldown; Ranger fires support shots; Medic restores health on a timed cadence; Warden and Aegis create periodic protection; Scholar rewards spaced mastery.
+
+## 10. Current playable progression slice
+
+The intermission hub now has seven previewable rooms. Room and item availability is derived from mastered Arabic concepts by skill. The loadout persists independently of the question history and supports separate weapon, ammunition, armor, cloak and power slots. Five hero slots are visible in the main game layout, and deployed companions are also shown beside the player in the battlefield. The first equipment effects are wired into combat rather than being purely decorative.
+
+Special ammunition is selected in the Ammunition Workshop and provides a limited supply per run: piercing rounds bypass part of armored enemies' resistance, while burst rounds damage nearby enemies. The hub and loadout are a first vertical slice; the catalogue can grow through data definitions without changing the combat loop.
+
+## 11. Delivery sequence
 
 1. **Learning-bank and readability foundation:** curriculum-derived question bank, persistent no-repeat tracking, spaced mastery credit, larger type, and full-width battlefield.
 2. **Intermission hub:** level-break phase, room navigation, persistent inventory, and equipment loadouts.
