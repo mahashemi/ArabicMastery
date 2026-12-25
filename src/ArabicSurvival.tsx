@@ -16,7 +16,7 @@ const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Sch
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
 const pickupInfo: Record<PickupKind, { icon: string; label: string }> = {
   soldiers: { icon: '✚', label: '+2 SOLDIERS' },
-  ammo: { icon: '▰', label: '+12 AMMO' },
+  ammo: { icon: '▰', label: '+24 AMMO' },
   weapon: { icon: '⚡', label: 'FIREPOWER' },
   health: { icon: '♥', label: '+15 HEALTH' },
 }
