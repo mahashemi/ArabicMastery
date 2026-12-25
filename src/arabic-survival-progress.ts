@@ -1,3 +1,6 @@
+import { survivalChallenges } from './arabic-survival-challenges'
+import { recoverUniqueCorrectIds } from './arabic-survival-migration'
+
 export type SurvivalSkill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
 
 export type SkillProgress = {
@@ -86,9 +89,11 @@ export function readSurvivalProgress(): SurvivalProgress {
       masteredChallengeIds: Array.isArray(parsed.masteredChallengeIds)
         ? parsed.masteredChallengeIds.filter((id): id is string => typeof id === 'string')
         : [],
-      uniqueCorrectChallengeIds: Array.isArray(parsed.uniqueCorrectChallengeIds)
-        ? parsed.uniqueCorrectChallengeIds.filter((id): id is string => typeof id === 'string')
-        : [],
+      uniqueCorrectChallengeIds: recoverUniqueCorrectIds(
+        parsed.uniqueCorrectChallengeIds,
+        parsedChallenges,
+        survivalChallenges.map(challenge => challenge.id),
+      ),
       learningPoints: typeof parsed.learningPoints === 'number' ? parsed.learningPoints : 0,
       lastPlayedAt: typeof parsed.lastPlayedAt === 'number' ? parsed.lastPlayedAt : null,
     }

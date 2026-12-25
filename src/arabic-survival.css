@@ -261,3 +261,53 @@
 @media(min-width:1000px){.battlefield{width:min(100%,780px);max-width:780px;height:min(80vh,940px);min-height:680px}.battlefield-hud>div{padding:10px 13px}.battlefield-hud strong{font-size:22px}.battlefield-hero-slot{min-height:45px}}
 @media(max-width:700px){.battlefield{width:min(100%,520px);height:min(73vh,760px);min-height:570px}.battlefield-hud{top:7px;left:7px;right:7px;gap:4px}.battlefield-hud>div{padding:7px 5px}.battlefield-hud span{font-size:7px;letter-spacing:.05em}.battlefield-hud span svg{width:10px}.battlefield-hud strong{font-size:17px}.battlefield-hud small{font-size:7px}.battle-status{top:67px}.battle-status small{font-size:9px}.battle-player-lane{bottom:18%;height:18%}.battle-level{bottom:13%}.battlefield-formation{left:6px;right:6px;bottom:5px;padding:6px 5px}.battlefield-formation-slots{gap:3px}.battlefield-hero-slot{min-height:35px}.battlefield-hero-slot b{font-size:7px}}
 @media(max-width:380px){.battlefield{min-height:540px}.battlefield-hud span{font-size:6px}.battlefield-hero-slot b{font-size:6px}}
+
+
+/* Command console, persistent inventory and progression surfaces. */
+.battle-console-button{position:absolute;z-index:12;top:83px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #e1c47b88;border-radius:7px;background:#10221fef;color:#f1d89c;font-size:8px;font-weight:900;letter-spacing:.06em}
+.battlefield-hud{grid-template-columns:repeat(5,minmax(0,1fr));padding-right:0}
+.console-tabs{display:flex;gap:7px;padding:12px 20px;border-bottom:1px solid #ffffff17;background:#14221f}
+.console-tabs button{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:1px solid #ffffff1b;border-radius:8px;background:#20332d;color:#b9c8bc;font-size:9px;font-weight:900;letter-spacing:.08em}
+.console-tabs button.active{border-color:#d8b66f;background:#3a4938;color:#f4dfad}
+.console-command,.console-inventory{padding:20px;overflow:auto}
+.console-rank-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.console-rank-grid article{padding:16px;border:1px solid #ffffff20;border-radius:12px;background:#1d302b}
+.console-rank-grid span,.console-rank-grid small{display:block;color:#a8b7aa;font-size:9px;letter-spacing:.07em}
+.console-rank-grid strong{display:block;margin:7px 0;font:600 30px Georgia,serif;color:#f0d99e}
+.console-rank-grid i{display:block;height:5px;margin-top:9px;border-radius:5px;background:#34443c;overflow:hidden}
+.console-rank-grid i b{display:block;height:100%;background:#d8b66f}
+.console-upgrades{margin-top:20px}.console-upgrades h3{margin:0;color:#f0e5cb;font:500 22px Georgia,serif}.console-upgrades>p{color:#aab8ad;font-size:12px}
+.console-upgrades>div{display:grid;grid-template-columns:minmax(120px,1fr) minmax(180px,2fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #ffffff17}
+.console-upgrades>div span{color:#e5ca86;font-size:10px;font-weight:900}.console-upgrades>div small{color:#aebbb0;font-size:11px}
+.console-upgrades button,.console-actions button,.inventory-equip{padding:10px 13px;border:1px solid #c9a96888;border-radius:8px;background:#34483a;color:#f3dfb2;font-size:9px;font-weight:900;letter-spacing:.06em}
+.console-upgrades button:disabled,.inventory-equip:disabled{opacity:.4}
+.console-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.console-actions button{display:flex;align-items:center;gap:7px}
+.inventory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.inventory-card{padding:15px;border:1px solid #ffffff20;border-radius:12px;background:#1d302b;min-width:0}
+.inventory-card.is-locked{background:#192723;border-style:dashed}.inventory-card.is-equipped{border-color:#d8b66f}
+.inventory-card-top{display:flex;align-items:center;justify-content:space-between}
+.inventory-card h4{margin:10px 0 6px;color:#f0e5cb;font:500 18px Georgia,serif}
+.inventory-card p{min-height:36px;margin:0;color:#aab8ad;font-size:11px;line-height:1.5}
+.inventory-card>small{display:block;margin:10px 0;color:#d9bd7d;font-size:9px}
+.inventory-open-item,.inventory-back,.inventory-close-detail{display:flex;align-items:center;gap:6px;border:1px solid #ffffff26;border-radius:7px;background:#273c33;color:#ead7a8;padding:9px 11px;font-size:9px;font-weight:900;letter-spacing:.06em}
+.inventory-open-item{width:100%;justify-content:center;margin-top:9px}
+.info-icon{display:grid;place-items:center;width:29px;height:29px;border:1px solid #d6bd80aa;border-radius:50%;background:#2b3b32;color:#f0d89d;flex:0 0 29px}
+.hub-room-wrap{display:flex;align-items:center;gap:6px}.hub-room-wrap .hub-room{flex:1;min-width:0}.room-info-icon{align-self:center}
+.inventory-detail{max-width:680px;margin:0 auto;padding:10px}
+.inventory-detail h3{margin:12px 0 8px;color:#f1e5c9;font:500 30px Georgia,serif}
+.inventory-detail>p{color:#adbaae;font-size:13px;line-height:1.6}
+.inventory-detail-effect,.inventory-detail-unlock{margin:13px 0;padding:14px;border:1px solid #ffffff1a;border-radius:10px;background:#1d302b}
+.inventory-detail-effect b,.inventory-detail-unlock b{display:block;margin-bottom:7px;color:#d9bd7d;font-size:9px;letter-spacing:.1em}
+.inventory-detail-effect span,.inventory-detail-unlock span{color:#f2e5c9;font-size:14px}
+.inventory-detail-unlock p{color:#aab8ad;font-size:11px;line-height:1.6}
+.inventory-equip{width:100%;margin:7px 0}
+.inventory-close-detail{width:100%;justify-content:center;background:transparent}
+.unlock-info-backdrop{position:fixed;z-index:90;inset:0;display:grid;place-items:center;padding:18px;background:#030a09c9;backdrop-filter:blur(5px)}
+.unlock-info-modal{position:relative;width:min(100%,520px);padding:24px;border:1px solid #d5b66d99;border-radius:15px;background:#1b2c27;box-shadow:0 20px 70px #000b}
+.unlock-info-modal h3{margin:8px 0 18px;color:#f0e5cb;font:500 25px Georgia,serif}
+.unlock-info-modal>div{padding:10px 0;border-top:1px solid #ffffff17}
+.unlock-info-modal>div b{color:#d9bd7d;font-size:9px;letter-spacing:.1em}
+.unlock-info-modal p{margin:5px 0 0;color:#bdc8bb;font-size:12px;line-height:1.6}
+.unlock-info-close{position:absolute;right:14px;top:14px;width:34px;height:34px;border:1px solid #ffffff2b;border-radius:50%;background:#293c33;color:#f2e5c9}
+@media(max-width:700px){.console-tabs{overflow-x:auto;padding:9px}.console-tabs button{white-space:nowrap;padding:8px 10px}.console-command,.console-inventory{padding:12px}.console-rank-grid{grid-template-columns:1fr}.console-upgrades>div{grid-template-columns:1fr auto}.console-upgrades>div small{grid-column:1/-1;grid-row:2}.console-actions{flex-wrap:wrap}.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.battle-console-button{top:73px;right:7px;padding:6px;font-size:7px}.battlefield-hud{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:420px){.inventory-grid{grid-template-columns:1fr}.battle-console-button{top:72px}}

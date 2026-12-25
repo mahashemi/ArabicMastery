@@ -149,3 +149,12 @@ Unlock credits are separate from spaced mastery. The first correct answer to a s
 Current room thresholds: Armory—1 Vocabulary; Ammunition Workshop—1 Sarf; Armor Hall—1 Nahw; Cloak Chamber—1 Communication; Hero Hall—1 distinct correct question across any skill; Powers Sanctum—3 distinct correct questions across any skill. Gear and hero cards show their own requirements.
 
 The battlefield HUD (health, allies, ammunition, weapon power) and all five support slots are rendered inside the arena. Empty slots are explicitly labelled EMPTY. Future gear upgrade tiers must use a named skill, distinct-correct threshold, current/required counter, and persisted tier record; no hidden upgrade thresholds.
+
+
+## 13. Persistent player, squad, and command-console progression
+
+The command console is reachable by pausing a live run or quitting from the console. Pausing stops simulation ticks and keyboard movement; the player can inspect and equip inventory without combat continuing. The inventory landing page lists all equipment, including locked previews. Opening an item enters its detail view; Back or Close Item returns to the inventory landing page. Closing the console resumes a paused run, while Quit ends the current run and leaves the console available.
+
+Player and squad progression is persistent on the same device. Each enemy kill grants player and squad XP. Player thresholds are 100 XP multiplied by current level; squad thresholds are 80 XP multiplied by current squad level. Player level-ups award one upgrade point. Power increases damage, Vitality adds 10 maximum health, and Command adds one recruit to each soldier pickup. Squad level contributes to combat damage. Correct Arabic retrieval grants an additional player XP reward.
+
+Legacy unlock-credit migration is deliberate: old saves that have per-question correct counts but lack the newer unique-ID list rebuild their distinct credits from stable challenge IDs. Existing answer history is retained; no reset is required. The regression fixture in scripts/test-survival.mjs verifies a 17-correct-answer legacy save, deduplication, player/squad level-ups, and upgrade-point awards.
