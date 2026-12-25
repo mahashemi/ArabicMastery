@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Mic2, ChevronDown, Gift } from 'lucide-react'
 import './arabic-survival.css'
-import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite } from './arabic-survival-art'
+import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite, SupportHeroSprite } from './arabic-survival-art'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
 import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
@@ -424,6 +424,7 @@ export default function ArabicSurvival() {
             {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><GuardianSprite/><small>GUARDIAN ALLY</small></> : <><ShellSprite/><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
             <div className={`battle-player-lane ${playerDamaged ? 'player-damaged' : ''}`} style={{ left: `${lane * 33.333 + 16.666}%` }}>
               <div className="player-shots"><i/><i/><i/></div>
+              <div className="battle-support-heroes">{loadout.deployedHeroIds.map(heroId => <SupportHeroSprite key={heroId} heroId={heroId}/>)}</div>
               <div className="battle-hero"><HeroSprite/><small>YOU</small></div>
               <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 5) }, (_, index) => <AllySprite key={index}/>)}</div>
             </div>
@@ -451,7 +452,7 @@ export default function ArabicSurvival() {
                 {survivalRooms.map(room => {
                   const unlocked = roomUnlocks.has(room.id)
                   return <button key={room.id} className={`${selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} ${!unlocked ? 'hub-room-locked' : ''}`} onClick={() => setSelectedRoom(room.id)}>
-                    <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${room.rule.mastered} mastery`}</small>
+                    <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${room.rule.mastered} ${room.rule.skill || 'total'} mastery`}</small>
                   </button>
                 })}
               </nav>
