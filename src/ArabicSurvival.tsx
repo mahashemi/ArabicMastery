@@ -5,7 +5,7 @@ import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, Shel
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
 import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
-import { emptySurvivalLoadout, readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
+import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
@@ -93,6 +93,10 @@ export default function ArabicSurvival() {
   const answered = answeredChallenges.includes(challenge.id)
   const overallAccuracy = learningProgress.totalAttempts ? Math.round(learningProgress.totalCorrect / learningProgress.totalAttempts * 100) : 0
   const dueReviews = countDueReviews(learningProgress)
+  const roomUnlocks = new Set(unlockedRoomIds(learningProgress))
+  const itemUnlocks = new Set(unlockedItemIds(learningProgress))
+  const heroUnlocks = new Set(unlockedHeroIds(learningProgress))
+  const masteryBySkill = masteredCounts(learningProgress)
   const statusLine = useMemo(() => {
     if (!running && !ended) return 'Choose a lane and collect supplies. The squad fires automatically.'
     if (ended === 'survived') return 'The timer is clear. Your squad survived this level.'
@@ -194,7 +198,7 @@ export default function ArabicSurvival() {
           if (shot.special === 'burst') nextEnemies
             .filter(enemy => !enemy.dying && enemy.id !== target.id && Math.abs(enemy.lane - target.lane) === 1 && Math.abs(enemy.y - target.y) < 8)
             .forEach(enemy => damagedEnemies.set(enemy.id, (damagedEnemies.get(enemy.id) || 0) + Math.ceil(shot.damage * 0.5)))
-        } else if (elapsed >= 15 && !releasedRef.current && shot.lane === 1 &&
+        } else if (tick >= 300 && !releasedRef.current && shot.lane === 1 &&
           segmentCrossesBand(previousShotY, shot.y, SHELL_Y - 3, SHELL_Y + 3)) {
           consumedShots.add(shot.id); shellDamage += shot.damage
         }
@@ -275,7 +279,11 @@ export default function ArabicSurvival() {
       if (tick % 20 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
     }, 50)
     return () => window.clearInterval(timer)
-  }, [running, level, elapsed])
+  }, [running, level])
+
+  useEffect(() => {
+    if (ended === 'survived') setHubOpen(true)
+  }, [ended])
 
   useEffect(() => {
     if (!ended || runRecordedRef.current) return
@@ -294,6 +302,7 @@ export default function ArabicSurvival() {
   function startRun(advanceLevel = false) {
     if (advanceLevel) setLevel(value => value + 1)
     runRecordedRef.current = false
+    setHubOpen(false)
     tickRef.current = 0
     laneRef.current = 1
     pickupsRef.current = []
@@ -304,10 +313,34 @@ export default function ArabicSurvival() {
     releasedRef.current = false
     soldiersRef.current = 1
     weaponRef.current = 1
+    specialRoundsRef.current = 8; setSpecialRounds(8)
+    guardianBlockReadyRef.current = 0; medicReadyRef.current = 0
     setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(100); setAmmo(24); setSoldiers(1)
     setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([]); setEnemies([]); setProjectiles([])
-    setPickupNotice(''); setQuizOpen(false); setAnsweredChallenges([]); setChallengeIndex(nextSurvivalChallengeIndex(learningProgress.seenChallengeIds, learningProgress.challenges)); setFeedback(''); setEnded(null)
+    setPickupNotice(''); setQuizOpen(false); setHubOpen(false); setAnsweredChallenges([]); setChallengeIndex(nextSurvivalChallengeIndex(learningProgress.seenChallengeIds, learningProgress.challenges)); setFeedback(''); setEnded(null)
     setHintVisible(false); setModelPlayed(false); setSaidIt(false)
+  }
+
+  function equipItem(itemId: typeof survivalItems[number]['id']) {
+    const item = survivalItems.find(candidate => candidate.id === itemId)
+    if (!item || !itemUnlocks.has(item.id) || !roomUnlocks.has(item.room)) return
+    setLoadout(current => {
+      const updated = { ...current, equippedItems: { ...current.equippedItems, [item.slot]: item.id } }
+      saveSurvivalLoadout(updated)
+      return updated
+    })
+  }
+
+  function toggleHero(heroId: typeof survivalHeroes[number]['id']) {
+    if (!heroUnlocks.has(heroId)) return
+    setLoadout(current => {
+      const deployed = current.deployedHeroIds.includes(heroId)
+        ? current.deployedHeroIds.filter(id => id !== heroId)
+        : current.deployedHeroIds.length < 5 ? [...current.deployedHeroIds, heroId] : current.deployedHeroIds
+      const updated = { ...current, deployedHeroIds: deployed }
+      saveSurvivalLoadout(updated)
+      return updated
+    })
   }
 
   function answer(option: string) {
@@ -361,14 +394,25 @@ export default function ArabicSurvival() {
           <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>level</small></div>
         </div>
 
+        <section className="hero-formation">
+          <div className="hero-formation-heading"><div><span className="challenge-tag">SUPPORT FORMATION</span><strong>Choose up to five companions</strong></div><button onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>MANAGE HEROES</button></div>
+          <div className="hero-slot-grid">{Array.from({ length: 5 }, (_, index) => {
+            const heroId = loadout.deployedHeroIds[index]
+            const hero = survivalHeroes.find(candidate => candidate.id === heroId)
+            return <button key={index} className={hero ? 'hero-slot hero-slot-filled' : 'hero-slot'} onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>
+              <span className="hero-slot-number">SLOT {index + 1}</span><b>{hero ? hero.name : heroUnlocks.size ? 'Choose hero' : 'Locked'}</b><small>{hero ? hero.role : heroUnlocks.size ? 'Open Hero Hall' : 'Master Arabic to recruit'}</small>
+            </button>
+          })}</div>
+        </section>
+
         <div className="game-layout">
           <section className={`battlefield ${running ? 'battlefield-live' : ''} ${ended ? 'battlefield-ended' : ''}`} aria-label="Portrait survival battlefield">
             <div className="battle-sky"><span className="moon-glow"/><span className="battle-stars">✦ · ✧ · ✦</span></div>
             <div className="battle-horizon"/>
             <div className="battle-lanes"><i/><i/><i/></div>
             <div className="battle-status"><span className="live-dot"/>{running ? 'LIVE COMBAT' : ended ? 'RUN COMPLETE' : 'READY'}<small>{statusLine}</small></div>
-            {enemies.map(enemy => <div key={enemy.id} className={"battle-enemy-unit " + (enemy.dying ? "enemy-dying" : "")} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
-            {projectiles.map(shot => <i key={shot.id} className={"combat-projectile " + (shot.owner === "enemy" ? "enemy-projectile" : "player-projectile")} style={{ left: (shot.lane * 33.333 + 16.666) + "%", top: shot.y + "%" }} />)}
+            {enemies.map(enemy => <div key={enemy.id} className={"battle-enemy-unit " + (enemy.dying ? "enemy-dying" : "")} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite kind={enemy.kind}/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
+            {projectiles.map(shot => <i key={shot.id} className={"combat-projectile " + (shot.owner === "enemy" ? "enemy-projectile" : "player-projectile")} style={{ left: (shot.lane * 33.333 + 16.666 + (shot.offsetX || 0)) + "%", top: shot.y + "%" }} />)}
             {pickups.map(item => <div key={item.id} className={`battle-pickup pickup-${item.kind}`} style={{ left: `${item.lane * 33.333 + 16.666}%`, top: `${item.y}%` }}><b><PickupSprite kind={item.kind}/></b><small>{pickupInfo[item.kind].label}</small></div>)}
             {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><GuardianSprite/><small>GUARDIAN ALLY</small></> : <><ShellSprite/><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
             <div className="battle-player-lane" style={{ left: `${lane * 33.333 + 16.666}%` }}>
@@ -384,11 +428,60 @@ export default function ArabicSurvival() {
           </section>
         </div>
 
+        <div className="hub-launch-row"><button onClick={() => { setSelectedRoom('training'); setHubOpen(true) }}>OPEN INTERMISSION HUB <span>Rooms · Equipment · Heroes</span></button><span>{learningProgress.masteredChallengeIds.length} concepts mastered</span></div>
+
         <section className="game-actions" aria-label="Game controls and optional learning">
           <div className="action-panel"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →. On mobile, use the battlefield arrows.</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div></div>
           <div className="action-panel"><span className="challenge-tag">BATTLE RULES</span><strong>Automatic combat</strong><p>Your squad fires continuously. Collect supplies by entering their lane. Soldiers and weapon upgrades strengthen volleys. Free the guardian to gain an ally.</p></div>
           <div className="action-panel action-learning"><span className="challenge-tag"><Gift size={12}/> OPTIONAL LEARNING</span><strong>Arabic unlocks your future arsenal</strong><p>Practice whenever you like. Correct answers earn learning points; gameplay never waits for a response.</p><button className="bonus-open" onClick={() => setQuizOpen(true)}>OPEN ARABIC CHALLENGE <ChevronDown size={14}/></button></div>
         </section>
+
+        {hubOpen && <section className="intermission-hub" role="dialog" aria-modal="true" aria-labelledby="hub-title">
+          <div className="hub-shell">
+            <header className="hub-header"><div><span className="challenge-tag">BETWEEN THE BATTLES</span><h2 id="hub-title">Intermission Command</h2><p>Prepare your squad. Arabic mastery opens new rooms and equipment.</p></div><button onClick={() => setHubOpen(false)} aria-label="Close intermission hub">×</button></header>
+            <div className="hub-layout">
+              <nav className="hub-rooms" aria-label="Intermission rooms">
+                {survivalRooms.map(room => {
+                  const unlocked = roomUnlocks.has(room.id)
+                  return <button key={room.id} disabled={!unlocked} className={selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} onClick={() => setSelectedRoom(room.id)}>
+                    <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${room.rule.mastered} mastery`}</small>
+                  </button>
+                })}
+              </nav>
+              <div className="hub-content">
+                {selectedRoom === 'heroes' ? <>
+                  <div className="hub-section-heading"><div><h3>Hero Hall</h3><p>Deploy no more than five companions. Each has a distinct automatic role.</p></div><span>{loadout.deployedHeroIds.length}/5 deployed</span></div>
+                  <div className="hub-hero-grid">{survivalHeroes.map(hero => {
+                    const unlocked = heroUnlocks.has(hero.id)
+                    const deployed = loadout.deployedHeroIds.includes(hero.id)
+                    return <article key={hero.id} className={`hub-hero-card ${deployed ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                      <div className="hero-portrait">{hero.name.slice(0,1)}</div><div><h4>{hero.name}</h4><small>{hero.role}</small><p>{hero.ability}</p></div>
+                      <button disabled={!unlocked || (!deployed && loadout.deployedHeroIds.length >= 5)} onClick={() => toggleHero(hero.id)}>{!unlocked ? `Master ${hero.rule.mastered} ${hero.rule.skill || 'concepts'}` : deployed ? 'REMOVE' : 'DEPLOY'}</button>
+                    </article>
+                  })}</div>
+                </> : selectedRoom === 'training' ? <>
+                  <div className="hub-section-heading"><div><h3>Training Hall</h3><p>Your learning record determines what becomes available. Reviews build mastery; repeated guesses do not.</p></div><span>{learningProgress.learningPoints} points</span></div>
+                  <div className="mastery-grid">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => <div key={skill}><small>{skill}</small><b>{masteryBySkill[skill]}</b><span>mastered concepts</span></div>)}</div>
+                  <div className="hub-guidance"><b>How unlocks work</b><p>Answer a distinct question correctly, then return to it after its review interval and retrieve it correctly again. Only spaced mastery unlocks rooms, heroes and equipment.</p><button onClick={() => { setHubOpen(false); setQuizOpen(true) }}>PRACTISE ARABIC</button></div>
+                </> : <>
+                  <div className="hub-section-heading"><div><h3>{survivalRooms.find(room => room.id === selectedRoom)?.name}</h3><p>{survivalRooms.find(room => room.id === selectedRoom)?.description}</p></div><span>LEARNING UNLOCKS</span></div>
+                  <div className="hub-item-grid">{survivalItems.filter(item => item.room === selectedRoom).map(item => {
+                    const unlocked = itemUnlocks.has(item.id)
+                    const equipped = loadout.equippedItems[item.slot] === item.id
+                    return <article key={item.id} className={`hub-item-card ${equipped ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                      <span className="item-type">{item.type}</span><h4>{item.name}</h4><p>{item.description}</p><small>{item.effect}</small>
+                      <button disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : unlocked ? 'EQUIP' : `MASTER ${item.rule.mastered} ${item.rule.skill || 'concepts'}`}</button>
+                    </article>
+                  })}</div>
+                  <div className="hub-guidance"><b>Skill mastery</b><p>Vocabulary: {masteryBySkill.VOCABULARY} · Sarf: {masteryBySkill.SARF} · Nahw: {masteryBySkill.NAHW} · Communication: {masteryBySkill.COMMUNICATION}</p></div>
+                </>}
+              </div>
+            </div>
+            <footer className="hub-footer"><span>Equipped: {Object.values(loadout.equippedItems).join(' · ') || 'Starter gear'} · {loadout.deployedHeroIds.length} support heroes</span>
+              {ended === 'survived' ? <button onClick={() => startRun(true)}>DEPLOY TO LEVEL {level + 1} <Crosshair size={15}/></button> : <button onClick={() => setHubOpen(false)}>RETURN TO BATTLEFIELD</button>}
+            </footer>
+          </div>
+        </section>}
 
         {quizOpen && <section className="survival-learning survival-learning-modal" role="dialog" aria-modal="true" aria-labelledby="survival-challenge-title">
           <div className="challenge-card">
