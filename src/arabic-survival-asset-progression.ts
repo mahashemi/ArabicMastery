@@ -43,3 +43,8 @@ export function assetUpgradeLabel(rank: AssetRank): string {
   if (rank.level < 10) return `Upgrade rank level ${rank.level + 1}/10`
   return `Advance to rank ${rank.rank + 1}`
 }
+
+/** A small, bounded combat bonus from stars, rank levels and promotions. */
+export function assetStrength(rank: AssetRank): number {
+  return Math.min(1.5, (rank.rank - 1) * 0.12 + rank.stars * 0.04 + rank.level * 0.015)
+}
