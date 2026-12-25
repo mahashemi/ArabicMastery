@@ -44,6 +44,7 @@ function speakArabic(text: string) {
 
 export default function ArabicSurvival() {
   const [running, setRunning] = useState(false)
+  const [level, setLevel] = useState(1)
   const [elapsed, setElapsed] = useState(0)
   const [timeLeft, setTimeLeft] = useState(75)
   const [health, setHealth] = useState(100)
@@ -84,6 +85,11 @@ export default function ArabicSurvival() {
   }, [running, ended, monsterReleased, elapsed])
 
   useEffect(() => {
+    setFeedback('')
+    setHintVisible(false)
+  }, [questionNumber])
+
+  useEffect(() => {
     if (!running) return
     const timer = window.setInterval(() => {
       tickRef.current += 1
@@ -106,13 +112,13 @@ export default function ArabicSurvival() {
       }
 
       // Enemies reach the squad periodically; the released guardian reduces damage.
-      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 12)))
+      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 12 + (level - 1) * 2)))
       // Running through the battlefield automatically collects visible reinforcements and upgrades.
       if (tick % 11 === 0) setSoldiers(value => value + 1)
       if (tick % 17 === 0) setWeaponLevel(value => Math.min(5, value + 1))
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [running])
+  }, [running, level])
 
   useEffect(() => {
     if (!running) return
@@ -125,7 +131,8 @@ export default function ArabicSurvival() {
     }
   }, [timeLeft, health, running])
 
-  function startRun() {
+  function startRun(advanceLevel = false) {
+    if (advanceLevel) setLevel(value => value + 1)
     tickRef.current = 0
     ammoRef.current = 18
     shellRef.current = 8
@@ -174,7 +181,7 @@ export default function ArabicSurvival() {
 
       <section className="survival-main">
         <div className="survival-intro">
-          <div className="survival-eyebrow">THE LANGUAGE FRONTIER · LEVEL 01</div>
+          <div className="survival-eyebrow">THE LANGUAGE FRONTIER · LEVEL {String(level).padStart(2, '0')}</div>
           <h1>Build your army.<br/><em>Build your Arabic.</em></h1>
           <p>Nonstop combat. Real Arabic retrieval. Every correct answer makes your squad stronger.</p>
         </div>
@@ -195,12 +202,12 @@ export default function ArabicSurvival() {
           <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 8) }, (_, index) => <span key={index}>🛡️</span>)}</div>
           <div className="battle-projectiles"><i/><i/><i/><i/></div>
           <div className="battle-enemies">{Array.from({ length: 6 }, (_, index) => <span key={index} style={{ animationDelay: `${index * -1.15}s` }}>🧟</span>)}</div>
-          {running && elapsed % 11 >= 0 && <div className="battle-pickups"><span>+1</span><span>✦</span></div>}
+          {running && <div className="battle-pickups"><span>+1</span><span>✦</span></div>}
           {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>
             {monsterReleased ? <><span className="monster-creature">🐉</span><small>GUARDIAN ALLY · ACTIVE</small></> : <><span>🥚</span><small>SEALED GUARDIAN <b>{shellHp}/8</b></small></>}
           </div>}
           {!running && !ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">⚔️</span><strong>Your first survival run</strong><p>Your squad advances and fires automatically. Collect reinforcements and upgrades, answer Arabic challenges, and survive the full timer.</p><button onClick={startRun}>START SURVIVAL RUN <Crosshair size={15}/></button></div></div>}
-          {ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">{ended === 'survived' ? '🏆' : '🛡️'}</span><strong>{ended === 'survived' ? 'Level survived!' : 'Your run has ended'}</strong><p>{ended === 'survived' ? 'You survived the full timer. The next level is ready.' : 'The enemy overwhelmed your squad. Review the words and try again.'}</p><div className="run-result"><span>Score <b>{score}</b></span><span>Allies <b>{soldiers}</b></span><span>Answers <b>{Math.round(score / 100)}</b></span></div><button onClick={startRun}><RotateCcw size={15}/> PLAY AGAIN</button></div></div>}
+          {ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">{ended === 'survived' ? '🏆' : '🛡️'}</span><strong>{ended === 'survived' ? `Level ${level} survived!` : 'Your run has ended'}</strong><p>{ended === 'survived' ? 'You survived the full timer. Your next level is ready.' : 'The enemy overwhelmed your squad. Review the words and try again.'}</p><div className="run-result"><span>Score <b>{score}</b></span><span>Allies <b>{soldiers}</b></span><span>Answers <b>{Math.round(score / 100)}</b></span></div><button onClick={() => startRun(ended === 'survived')}>{ended === 'survived' ? <><Crosshair size={15}/> NEXT LEVEL</> : <><RotateCcw size={15}/> TRY AGAIN</>}</button></div></div>}
         </section>
 
         <section className="survival-learning">
@@ -212,7 +219,7 @@ export default function ArabicSurvival() {
               {challenge.options.map(option => <button key={option} disabled={!running || answered} onClick={() => answer(option)} lang={/[\u0600-\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\u0600-\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}
             </div>
             {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
-            {answered && <span className="challenge-earned"><Trophy size={13}/> REINFORCEMENTS EARNED</span>}
+            {answered && feedback.startsWith('Correct') && <span className="challenge-earned"><Trophy size={13}/> REINFORCEMENTS EARNED</span>}
           </div>
           <div className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> SPEAKING PRACTICE</span><strong>Say this aloud before the next wave</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>This is self-practice, not an automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear the model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></div>
         </section>
