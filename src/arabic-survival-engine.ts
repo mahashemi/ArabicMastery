@@ -37,6 +37,11 @@ export function sweptVerticalCollision(
   return Math.min(Math.abs(start), Math.abs(end)) <= combinedRadius
 }
 
+/** A spaced answer is mastery only after the scheduled review becomes due. */
+export function isSpacedReviewMastered(previous: { lastCorrectAt?: number; nextReviewAt: number }, now: number): boolean {
+  return previous.lastCorrectAt !== undefined && now >= previous.nextReviewAt && now - previous.lastCorrectAt >= 12 * 60 * 60 * 1000
+}
+
 /** A defeated enemy remains only while its death animation has time left. */
 export function shouldRenderEnemy(enemy: { hp: number; dying?: number }): boolean {
   return enemy.hp > 0 || (enemy.dying !== undefined && enemy.dying > 0)
