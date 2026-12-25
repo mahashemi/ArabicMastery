@@ -112,9 +112,13 @@ export default function ArabicSurvival() {
       }
 
       // Enemies reach the squad periodically; the released guardian reduces damage.
-      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 12 + (level - 1) * 2)))
+      if (tick % 9 === 0) setHealth(value => Math.max(0, value - (releasedRef.current ? 3 : 14 + (level - 1) * 2)))
       // Running through the battlefield automatically collects visible reinforcements and upgrades.
       if (tick % 11 === 0) setSoldiers(value => value + 1)
+      if (tick % 13 === 0) {
+        ammoRef.current += 5
+        setAmmo(ammoRef.current)
+      }
       if (tick % 17 === 0) setWeaponLevel(value => Math.min(5, value + 1))
     }, 1000)
     return () => window.clearInterval(timer)
@@ -202,7 +206,7 @@ export default function ArabicSurvival() {
           <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 8) }, (_, index) => <span key={index}>🛡️</span>)}</div>
           <div className="battle-projectiles"><i/><i/><i/><i/></div>
           <div className="battle-enemies">{Array.from({ length: 6 }, (_, index) => <span key={index} style={{ animationDelay: `${index * -1.15}s` }}>🧟</span>)}</div>
-          {running && <div className="battle-pickups"><span>+1</span><span>✦</span></div>}
+          {running && <div className="battle-pickups"><span>+1</span><span>● +5</span></div>}
           {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>
             {monsterReleased ? <><span className="monster-creature">🐉</span><small>GUARDIAN ALLY · ACTIVE</small></> : <><span>🥚</span><small>SEALED GUARDIAN <b>{shellHp}/8</b></small></>}
           </div>}
