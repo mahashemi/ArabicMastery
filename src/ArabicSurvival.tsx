@@ -76,7 +76,11 @@ export default function ArabicSurvival() {
   weaponLevelRef.current = weaponLevel
 
   const questionNumber = Math.floor(elapsed / 8)
-  const challenge = challenges[questionNumber % challenges.length]
+  const dueChallengeId = Object.entries(learningProgress.challenges)
+    .filter(([id, item]) => Number(id) >= 0 && Number(id) < challenges.length && item.nextReviewAt <= Date.now())
+    .sort((a, b) => a[1].nextReviewAt - b[1].nextReviewAt)[0]?.[0]
+  const challengeIndex = dueChallengeId === undefined ? questionNumber % challenges.length : Number(dueChallengeId)
+  const challenge = challenges[challengeIndex]
   const answered = answeredQuestion === questionNumber
   const overallAccuracy = learningProgress.totalAttempts ? Math.round(learningProgress.totalCorrect / learningProgress.totalAttempts * 100) : 0
   const dueReviews = countDueReviews(learningProgress)
@@ -177,7 +181,7 @@ export default function ArabicSurvival() {
     if (!running || answered) return
     setAnsweredQuestion(questionNumber)
     const isCorrect = option === challenge.answer
-    const updatedProgress = recordSurvivalAnswer(learningProgress, questionNumber % challenges.length, challenge.skill, isCorrect)
+    const updatedProgress = recordSurvivalAnswer(learningProgress, challengeIndex, challenge.skill, isCorrect)
     setLearningProgress(updatedProgress)
     saveSurvivalProgress(updatedProgress)
     if (isCorrect) {
