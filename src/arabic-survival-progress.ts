@@ -1,5 +1,6 @@
 import { survivalChallenges } from './arabic-survival-challenges'
 import { recoverUniqueCorrectIds } from './arabic-survival-migration'
+import { isSpacedReviewMastered } from './arabic-survival-engine'
 
 export type SurvivalSkill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
 
@@ -142,7 +143,7 @@ export function recordSurvivalAnswer(
   const nextReviewAt = correct ? now + intervalDays * 24 * 60 * 60 * 1000 : now + 10 * 60 * 1000
   const skillProgress = seen.skills[skill]
   const firstCorrect = correct && !seen.uniqueCorrectChallengeIds.includes(challengeId)
-  const spacedCorrect = correct && previous.lastCorrectAt !== undefined && now - previous.lastCorrectAt >= 12 * 60 * 60 * 1000
+  const spacedCorrect = correct && isSpacedReviewMastered(previous, now)
   const newlyMastered = spacedCorrect && !seen.masteredChallengeIds.includes(challengeId)
   return {
     ...seen,
@@ -163,7 +164,7 @@ export function recordSurvivalAnswer(
         streak,
         nextReviewAt,
         lastAnsweredAt: now,
-        lastCorrectAt: correct ? now : undefined,
+        lastCorrectAt: correct ? (previous.lastCorrectAt ?? now) : undefined,
       },
     },
     uniqueCorrectChallengeIds: firstCorrect
