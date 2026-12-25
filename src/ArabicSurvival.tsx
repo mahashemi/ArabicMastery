@@ -129,8 +129,8 @@ export default function ArabicSurvival() {
       tickRef.current += 1
       const tick = tickRef.current
       if (tick % 7 === 0) { setElapsed(value => value + 1); setTimeLeft(value => Math.max(0, value - 1)) }
-      let nextEnemies = enemiesRef.current.map(enemy => ({ ...enemy, y: enemy.y + (enemy.dying ? 0 : 0.62 + level * 0.025), dying: enemy.dying ? enemy.dying - 1 : undefined }))
-      let nextProjectiles = projectilesRef.current.map(shot => ({ ...shot, y: shot.y + (shot.owner === 'player' ? -7.5 : 4.2) }))
+      let nextEnemies: Enemy[] = enemiesRef.current.map(enemy => ({ ...enemy, y: enemy.y + (enemy.dying ? 0 : 0.62 + level * 0.025), dying: enemy.dying ? enemy.dying - 1 : undefined }))
+      let nextProjectiles: Projectile[] = projectilesRef.current.map(shot => ({ ...shot, y: shot.y + (shot.owner === 'player' ? -7.5 : 4.2) }))
       let nextPickups = pickupsRef.current
       if (tick % 12 === 1) { const hp = 1 + Math.floor((level - 1) / 2); nextEnemies = [...nextEnemies, { id: tick, lane: Math.floor(Math.random() * 3), y: 18, hp, maxHp: hp }] }
       if (tick % 3 === 0 && ammoRef.current > 0) {
