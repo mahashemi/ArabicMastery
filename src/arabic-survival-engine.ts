@@ -37,6 +37,11 @@ export function sweptVerticalCollision(
   return Math.min(Math.abs(start), Math.abs(end)) <= combinedRadius
 }
 
+/** A defeated enemy remains only while its death animation has time left. */
+export function shouldRenderEnemy(enemy: { hp: number; dying?: number }): boolean {
+  return enemy.hp > 0 || (enemy.dying !== undefined && enemy.dying > 0)
+}
+
 /** True only when an actor crosses a line during this step, not on every later frame. */
 export function crossedLine(previousY: number, currentY: number, lineY: number): boolean {
   return previousY < lineY && currentY >= lineY
