@@ -149,7 +149,7 @@ export default function ArabicSurvival() {
         if (shot.owner !== 'player') return
         const target = nextEnemies.find(enemy => !enemy.dying && enemy.lane === shot.lane && Math.abs(enemy.y - shot.y) < 8 && !consumedShots.has(shot.id))
         if (target) { consumedShots.add(shot.id); damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage) }
-        else if (elapsed >= 15 && !releasedRef.current && shot.lane === 1 && Math.abs(shot.y - 53) < 8) { consumedShots.add(shot.id); shellDamage += shot.damage }
+        else if (tick >= 105 && !releasedRef.current && shot.lane === 1 && Math.abs(shot.y - 53) < 8) { consumedShots.add(shot.id); shellDamage += shot.damage }
       })
       let kills = 0
       nextEnemies = nextEnemies.map(enemy => { const damage = damagedEnemies.get(enemy.id) || 0; if (!damage || enemy.dying) return enemy; const hp = enemy.hp - damage; if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 4 } } return { ...enemy, hp } }).filter(enemy => !enemy.dying || enemy.dying > 0)
