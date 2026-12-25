@@ -7,7 +7,7 @@ import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-surviva
 import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
 import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, learnedCounts, unlockProgress, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 import { awardSurvivalXp, readSurvivalProfile, saveSurvivalProfile, type SurvivalProfile } from './arabic-survival-profile'
-import { assetRank, assetUpgradeCost, assetUpgradeLabel, awardAssetCredits, readAssetProgress, saveAssetProgress, upgradeAsset, type AssetProgress } from './arabic-survival-asset-progression'
+import { assetRank, assetStrength, assetUpgradeCost, assetUpgradeLabel, awardAssetCredits, readAssetProgress, saveAssetProgress, upgradeAsset, type AssetProgress } from './arabic-survival-asset-progression'
 
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
@@ -94,6 +94,7 @@ export default function ArabicSurvival() {
   const weaponRef = useRef(weaponLevel)
   const loadoutRef = useRef(loadout)
   const profileRef = useRef(profile)
+  const assetProgressRef = useRef(assetProgress)
   const guardianBlockReadyRef = useRef(0)
   const medicReadyRef = useRef(0)
   const specialRoundsRef = useRef(8)
@@ -108,6 +109,7 @@ export default function ArabicSurvival() {
   weaponRef.current = weaponLevel
   loadoutRef.current = loadout
   profileRef.current = profile
+  assetProgressRef.current = assetProgress
   specialRoundsRef.current = specialRounds
 
   const challengeAvailable = challengeIndex >= 0
@@ -181,7 +183,8 @@ export default function ArabicSurvival() {
       if (tick % 9 === 0 && ammoRef.current > 0) {
         const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
         const baseDamage = weaponRef.current + Math.floor(soldiersRef.current / 4) + profileRef.current.upgrades.power + Math.floor((profileRef.current.playerLevel - 1) / 3) + Math.floor((profileRef.current.soldierLevel - 1) / 2)
-        const rifleBonus = loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1
+        const weaponId = loadoutRef.current.equippedItems.weapon || 'rifle'
+        const rifleBonus = (loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1) * (1 + assetStrength(assetRank(assetProgressRef.current, weaponId)))
         const special = loadoutRef.current.equippedItems.ammo
         const useSpecial = Boolean(special && specialRoundsRef.current > 0)
         const damage = Math.max(1, Math.round(baseDamage * rifleBonus * (useSpecial ? special === 'piercing-rounds' ? 1.5 : 1.15 : 1)))
@@ -197,7 +200,7 @@ export default function ArabicSurvival() {
 
       if (loadoutRef.current.deployedHeroIds.includes('ranger') && tick % 20 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
-        if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current, owner: 'player' })
+        if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current + Math.floor(assetStrength(assetRank(assetProgressRef.current, 'ranger')) * 10), owner: 'player' })
       }
       if (releasedRef.current && tick % 24 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
@@ -266,11 +269,11 @@ export default function ArabicSurvival() {
       if (enemyHits.length) {
         let absorbed = 0
         if (loadoutRef.current.deployedHeroIds.includes('guardian') && tick >= guardianBlockReadyRef.current) {
-          absorbed = 1; guardianBlockReadyRef.current = tick + 120; setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
+          absorbed = 1; guardianBlockReadyRef.current = tick + Math.max(60, Math.round(120 / (1 + assetStrength(assetRank(assetProgressRef.current, 'guardian'))))); setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
         }
-        const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
+        const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? Math.max(0.65, 0.85 - assetStrength(assetRank(assetProgressRef.current, 'field-armor')) * 0.1) : 1
         const shieldActive = (loadoutRef.current.equippedItems.power === 'aegis-pulse' || loadoutRef.current.deployedHeroIds.includes('warden')) && tick % 400 < 60
-        const powerFactor = shieldActive ? 0.65 : 1
+        const powerFactor = shieldActive ? Math.max(0.45, 0.65 - assetStrength(assetRank(assetProgressRef.current, 'aegis-pulse')) * 0.1) : 1
         const damage = enemyHits.slice(absorbed).reduce((sum, shot) => sum + shot.damage, 0)
         if (damage) { setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * powerFactor))); setPlayerDamaged(true); window.setTimeout(() => setPlayerDamaged(false), 180) }
       }
@@ -288,7 +291,7 @@ export default function ArabicSurvival() {
 
       if (loadoutRef.current.deployedHeroIds.includes('medic') && tick >= medicReadyRef.current) {
         medicReadyRef.current = tick + 200
-        setHealth(value => Math.min(maxHealth, value + 5)); setPickupNotice('MEDIC · +5 HEALTH')
+        setHealth(value => Math.min(maxHealth, value + 5 + Math.floor(assetStrength(assetRank(assetProgressRef.current, 'medic')) * 10))); setPickupNotice('MEDIC · HEALTH RESTORED')
       }
 
       enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles
@@ -367,7 +370,7 @@ export default function ArabicSurvival() {
   function advanceAsset(id: string) {
     const next = upgradeAsset(assetProgress, id)
     if (next === assetProgress) return
-    setAssetProgress(next); saveAssetProgress(next)
+    assetProgressRef.current = next; setAssetProgress(next); saveAssetProgress(next)
   }
   function equipItem(itemId: typeof survivalItems[number]['id']) {
     const item = survivalItems.find(candidate => candidate.id === itemId)
