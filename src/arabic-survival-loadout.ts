@@ -17,13 +17,13 @@ export const survivalRooms: Array<{ id: SurvivalRoomId; name: string; subtitle: 
   { id: 'powers', name: 'Powers Sanctum', subtitle: 'Special abilities', description: 'Unlock powerful squad-wide abilities for difficult levels.', rule: { mastered: 3 } },
 ]
 
-export const survivalItems: Array<{ id: SurvivalItemId; room: SurvivalRoomId; name: string; type: string; description: string; effect: string; rule: UnlockRule }> = [
-  { id: 'rifle', room: 'armory', name: 'Pathfinder Rifle', type: 'Primary weapon', description: 'A reliable automatic rifle with balanced fire rate and damage.', effect: '+20% projectile damage', rule: { skill: 'VOCABULARY', mastered: 2 } },
-  { id: 'piercing-rounds', room: 'ammunition', name: 'Piercing Rounds', type: 'Special ammunition', description: 'A limited supply of rounds designed to punch through armored targets.', effect: 'Ignores part of enemy armor', rule: { skill: 'SARF', mastered: 2 } },
-  { id: 'burst-rounds', room: 'ammunition', name: 'Burst Rounds', type: 'Special ammunition', description: 'A short spread of explosive shots for clustered enemies.', effect: 'Small area damage', rule: { skill: 'SARF', mastered: 3 } },
-  { id: 'field-armor', room: 'armor', name: 'Field Armor', type: 'Armor', description: 'Reinforced plates reduce incoming projectile damage.', effect: '−15% projectile damage received', rule: { skill: 'NAHW', mastered: 2 } },
-  { id: 'shadow-cloak', room: 'cloak', name: 'Shadow Cloak', type: 'Cloak', description: 'A brief concealment pulse lowers enemy targeting frequency.', effect: 'Ranged enemies fire less often', rule: { skill: 'COMMUNICATION', mastered: 2 } },
-  { id: 'aegis-pulse', room: 'powers', name: 'Aegis Pulse', type: 'Special power', description: 'A defensive pulse protects the squad for a short interval.', effect: 'Temporary damage reduction', rule: { mastered: 4 } },
+export const survivalItems: Array<{ id: SurvivalItemId; room: SurvivalRoomId; slot: SurvivalEquipmentSlot; name: string; type: string; description: string; effect: string; rule: UnlockRule }> = [
+  { id: 'rifle', room: 'armory', slot: 'weapon', name: 'Pathfinder Rifle', type: 'Primary weapon', description: 'A reliable automatic rifle with balanced fire rate and damage.', effect: '+20% projectile damage', rule: { skill: 'VOCABULARY', mastered: 2 } },
+  { id: 'piercing-rounds', room: 'ammunition', slot: 'ammo', name: 'Piercing Rounds', type: 'Special ammunition', description: 'A limited supply of rounds designed to punch through armored targets.', effect: 'Ignores part of enemy armor', rule: { skill: 'SARF', mastered: 2 } },
+  { id: 'burst-rounds', room: 'ammunition', slot: 'ammo', name: 'Burst Rounds', type: 'Special ammunition', description: 'A short spread of explosive shots for clustered enemies.', effect: 'Small area damage', rule: { skill: 'SARF', mastered: 3 } },
+  { id: 'field-armor', room: 'armor', slot: 'armor', name: 'Field Armor', type: 'Armor', description: 'Reinforced plates reduce incoming projectile damage.', effect: '−15% projectile damage received', rule: { skill: 'NAHW', mastered: 2 } },
+  { id: 'shadow-cloak', room: 'cloak', slot: 'cloak', name: 'Shadow Cloak', type: 'Cloak', description: 'A brief concealment pulse lowers enemy targeting frequency.', effect: 'Ranged enemies fire less often', rule: { skill: 'COMMUNICATION', mastered: 2 } },
+  { id: 'aegis-pulse', room: 'powers', slot: 'power', name: 'Aegis Pulse', type: 'Special power', description: 'A defensive pulse protects the squad for a short interval.', effect: 'Temporary damage reduction', rule: { mastered: 4 } },
 ]
 
 export const survivalHeroes: Array<{ id: SurvivalHeroId; name: string; role: string; ability: string; rule: UnlockRule }> = [
@@ -34,13 +34,14 @@ export const survivalHeroes: Array<{ id: SurvivalHeroId; name: string; role: str
   { id: 'warden', name: 'Warden', role: 'Protector', ability: 'Creates a brief protective shield.', rule: { skill: 'SARF', mastered: 1 } },
 ]
 
+export type SurvivalEquipmentSlot = 'weapon' | 'ammo' | 'armor' | 'cloak' | 'power'
 export type SurvivalLoadout = {
-  equippedItemId: SurvivalItemId | null
+  equippedItems: Partial<Record<SurvivalEquipmentSlot, SurvivalItemId>>
   deployedHeroIds: SurvivalHeroId[]
 }
 
 const LOADOUT_KEY = 'arabic-survival-loadout-v1'
-export const emptySurvivalLoadout = (): SurvivalLoadout => ({ equippedItemId: null, deployedHeroIds: [] })
+export const emptySurvivalLoadout = (): SurvivalLoadout => ({ equippedItems: {}, deployedHeroIds: [] })
 
 export function readSurvivalLoadout(): SurvivalLoadout {
   try {
@@ -48,7 +49,12 @@ export function readSurvivalLoadout(): SurvivalLoadout {
     if (!raw) return emptySurvivalLoadout()
     const parsed = JSON.parse(raw) as Partial<SurvivalLoadout>
     return {
-      equippedItemId: survivalItems.some(item => item.id === parsed.equippedItemId) ? parsed.equippedItemId! : null,
+      equippedItems: Object.fromEntries(
+        Object.entries(parsed.equippedItems || {}).filter(([slot, id]) =>
+          ['weapon', 'ammo', 'armor', 'cloak', 'power'].includes(slot) &&
+          survivalItems.some(item => item.id === id && item.slot === slot),
+        ),
+      ) as SurvivalLoadout['equippedItems'],
       deployedHeroIds: Array.isArray(parsed.deployedHeroIds)
         ? parsed.deployedHeroIds.filter((id): id is SurvivalHeroId => survivalHeroes.some(hero => hero.id === id)).slice(0, 5)
         : [],
