@@ -140,3 +140,12 @@ Special ammunition is selected in the Ammunition Workshop and provides a limited
 5. **Content expansion and validation:** more reviewed Sarf, Nahw, vocabulary, and communication challenges; playtesting across desktop and mobile; progression balance testing.
 
 The sequence keeps each release testable while preserving the larger design. The architecture should be data-driven so new rooms, items, heroes, enemies, and reviewed Arabic content can be added without rewriting the core combat loop.
+
+
+## 12. Clarified unlock accounting and battlefield HUD (December 2026)
+
+Unlock credits are separate from spaced mastery. The first correct answer to a stable question ID counts once toward room, hero, and equipment unlock requirements; repeating the same question does not add credit. A later successful spaced review is tracked separately as mastery and contributes to the mastery record and learning points, but it does not delay an advertised room unlock. Each room, hero, and item displays its exact requirement and current progress. The Training Hall shows distinct correct credits and spaced mastery separately by skill.
+
+Current room thresholds: Armory—1 Vocabulary; Ammunition Workshop—1 Sarf; Armor Hall—1 Nahw; Cloak Chamber—1 Communication; Hero Hall—1 distinct correct question across any skill; Powers Sanctum—3 distinct correct questions across any skill. Gear and hero cards show their own requirements.
+
+The battlefield HUD (health, allies, ammunition, weapon power) and all five support slots are rendered inside the arena. Empty slots are explicitly labelled EMPTY. Future gear upgrade tiers must use a named skill, distinct-correct threshold, current/required counter, and persisted tier record; no hidden upgrade thresholds.
