@@ -121,5 +121,5 @@ export function nextSurvivalChallengeIndex(seenIds: string[], progress: Record<s
   const due = survivalChallenges.map((challenge, index) => ({ challenge, index, dueAt: progress[challenge.id]?.nextReviewAt ?? 0 }))
     .sort((a, b) => a.dueAt - b.dueAt)
   const ready = due.filter(item => item.dueAt <= currentTime)
-  return (ready.length ? ready : due)[0]?.index ?? 0
+  return ready[0]?.index ?? -1
 }
