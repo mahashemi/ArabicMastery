@@ -402,8 +402,7 @@ export default function ArabicSurvival() {
     setAnsweredChallenges(current => [...current, challenge.id])
     if (isCorrect) {
       setSoldiers(value => value + 3)
-      setAmmo(value => value + 15)
-      ammoRef.current += 15
+      setAmmoPower(value => Math.min(5, value + 1))
       setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current })
       setProfile(current => { const updated = awardSurvivalXp(current, 25, 12, 0); profileRef.current = updated; saveSurvivalProfile(updated); return updated })
       setScore(value => value + 150)
