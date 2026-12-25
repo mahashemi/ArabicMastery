@@ -197,7 +197,7 @@ export default function ArabicSurvival() {
   }
 
   function answer(option: string) {
-    if (!running || answered) return
+    if (answered) return
     const isCorrect = option === challenge.answer
     const updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
     setLearningProgress(updated); saveSurvivalProgress(updated)
@@ -208,7 +208,7 @@ export default function ArabicSurvival() {
       ammoRef.current += 15
       setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current })
       setScore(value => value + 150)
-      setFeedback(`Correct! ${challenge.explanation} Bonus: +3 soldiers, +15 ammo and a firepower upgrade.`)
+      setFeedback(`Correct! ${challenge.explanation} You earned ${updated.learningPoints - learningProgress.learningPoints} learning point(s). ${running ? 'Combat bonus: +3 soldiers, +15 ammo and a firepower upgrade.' : 'Keep learning to unlock heroes, rooms and equipment.'}`)
     } else {
       setFeedback(`No reward this time. ${challenge.explanation} The battle continues — no penalty.`)
     }
@@ -282,7 +282,7 @@ export default function ArabicSurvival() {
             <div className="challenge-meta"><span>{challenge.skill}</span><span>{learningProgress.seenChallengeIds.length.toLocaleString()} / {survivalChallenges.length.toLocaleString()} questions explored</span></div>
             <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
             <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={16}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
-            <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={!running || answered} onClick={() => answer(option)} lang={/[\\u0600-\\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\\u0600-\\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
+            <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={answered} onClick={() => answer(option)} lang={/[\\u0600-\\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\\u0600-\\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
             {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
             {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT QUESTION</button>}
             {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
@@ -291,7 +291,7 @@ export default function ArabicSurvival() {
 
         <section className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> OPTIONAL SPEAKING PRACTICE</span><strong>Say this aloud</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>Self-practice only; no automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></section>
 
-        <section className="survival-progress"><div className="progress-heading"><div><span className="challenge-tag">YOUR LEARNING RECORD</span><strong>Progress saved on this device</strong></div><span className="progress-due">{dueReviews} reviews due</span></div><div className="progress-metrics"><span><b>{learningProgress.totalCorrect}/{learningProgress.totalAttempts}</b> correct answers</span><span><b>{overallAccuracy}%</b> answer accuracy</span><span><b>{learningProgress.survivedRuns}/{learningProgress.completedRuns}</b> runs survived</span><span><b>{learningProgress.bestLevel}</b> best level</span></div><div className="progress-skills">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => { const stats = learningProgress.skills[skill]; const rate = stats.attempts ? Math.round(stats.correct / stats.attempts * 100) : 0; return <div key={skill}><span>{skill}</span><b>{stats.correct}/{stats.attempts}</b><i><em style={{ width: `${rate}%` }}/></i></div> })}</div><small>Practice records, not a certified proficiency assessment.</small></section>
+        <section className="survival-progress"><div className="progress-heading"><div><span className="challenge-tag">YOUR LEARNING RECORD</span><strong>Progress saved on this device</strong></div><span className="progress-due">{dueReviews} reviews due</span></div><div className="progress-metrics"><span><b>{learningProgress.totalCorrect}/{learningProgress.totalAttempts}</b> correct answers</span><span><b>{overallAccuracy}%</b> answer accuracy</span><span><b>{learningProgress.survivedRuns}/{learningProgress.completedRuns}</b> runs survived</span><span><b>{learningProgress.learningPoints}</b> learning points</span><span><b>{learningProgress.bestLevel}</b> best level</span></div><div className="progress-skills">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => { const stats = learningProgress.skills[skill]; const rate = stats.attempts ? Math.round(stats.correct / stats.attempts * 100) : 0; return <div key={skill}><span>{skill}</span><b>{stats.correct}/{stats.attempts}</b><i><em style={{ width: `${rate}%` }}/></i></div> })}</div><small>Practice records, not a certified proficiency assessment.</small></section>
         <div className="survival-disclaimer">Arabic quizzes and speaking practice are optional. The game can be completed entirely through movement and survival gameplay.</div>
         <div className="survival-footer"><span>ARABIC SURVIVAL · ARABICMASTERY</span><a href="#/">Return to learning path</a></div>
       </section>
