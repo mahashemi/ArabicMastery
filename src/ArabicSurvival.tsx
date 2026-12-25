@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Heart, Users, Crosshair, Timer, Volume2, RotateCcw, Zap, Trophy, Mic2 } from 'lucide-react'
 import './arabic-survival.css'
+import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 
 type Skill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
 type Challenge = {
@@ -60,6 +61,8 @@ export default function ArabicSurvival() {
   const [hintVisible, setHintVisible] = useState(false)
   const [modelPlayed, setModelPlayed] = useState(false)
   const [saidIt, setSaidIt] = useState(false)
+  const [learningProgress, setLearningProgress] = useState<SurvivalProgress>(readSurvivalProgress)
+  const runRecordedRef = useRef(false)
   const tickRef = useRef(0)
   const ammoRef = useRef(ammo)
   const shellRef = useRef(shellHp)
@@ -75,6 +78,8 @@ export default function ArabicSurvival() {
   const questionNumber = Math.floor(elapsed / 8)
   const challenge = challenges[questionNumber % challenges.length]
   const answered = answeredQuestion === questionNumber
+  const overallAccuracy = learningProgress.totalAttempts ? Math.round(learningProgress.totalCorrect / learningProgress.totalAttempts * 100) : 0
+  const dueReviews = countDueReviews(learningProgress)
   const statusLine = useMemo(() => {
     if (!running && !ended) return 'Your squad is ready. Start the run when you are ready.'
     if (ended === 'survived') return 'The timer is clear. Your squad survived this level.'
@@ -125,6 +130,14 @@ export default function ArabicSurvival() {
   }, [running, level])
 
   useEffect(() => {
+    if (!ended || runRecordedRef.current) return
+    runRecordedRef.current = true
+    const updated = recordSurvivalRun(learningProgress, ended === 'survived', level)
+    setLearningProgress(updated)
+    saveSurvivalProgress(updated)
+  }, [ended, level, learningProgress])
+
+  useEffect(() => {
     if (!running) return
     if (timeLeft <= 0) {
       setRunning(false)
@@ -137,6 +150,7 @@ export default function ArabicSurvival() {
 
   function startRun(advanceLevel = false) {
     if (advanceLevel) setLevel(value => value + 1)
+    runRecordedRef.current = false
     tickRef.current = 0
     ammoRef.current = 18
     shellRef.current = 8
@@ -162,7 +176,11 @@ export default function ArabicSurvival() {
   function answer(option: string) {
     if (!running || answered) return
     setAnsweredQuestion(questionNumber)
-    if (option === challenge.answer) {
+    const isCorrect = option === challenge.answer
+    const updatedProgress = recordSurvivalAnswer(learningProgress, questionNumber % challenges.length, challenge.skill, isCorrect)
+    setLearningProgress(updatedProgress)
+    saveSurvivalProgress(updatedProgress)
+    if (isCorrect) {
       setSoldiers(value => value + 2)
       setAmmo(value => value + 8)
       setHealth(value => Math.min(100, value + 3))
@@ -226,6 +244,18 @@ export default function ArabicSurvival() {
             {answered && feedback.startsWith('Correct') && <span className="challenge-earned"><Trophy size={13}/> REINFORCEMENTS EARNED</span>}
           </div>
           <div className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> SPEAKING PRACTICE</span><strong>Say this aloud before the next wave</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>This is self-practice, not an automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear the model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></div>
+          <section className="survival-progress">
+            <div className="progress-heading"><div><span className="challenge-tag">YOUR LEARNING RECORD</span><strong>Progress saved on this device</strong></div><span className="progress-due">{dueReviews} reviews due</span></div>
+            <div className="progress-metrics"><span><b>{learningProgress.totalCorrect}/{learningProgress.totalAttempts}</b> correct answers</span><span><b>{overallAccuracy}%</b> answer accuracy</span><span><b>{learningProgress.survivedRuns}/{learningProgress.completedRuns}</b> runs survived</span><span><b>{learningProgress.bestLevel}</b> best level</span></div>
+            <div className="progress-skills">
+              {(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => {
+                const stats = learningProgress.skills[skill]
+                const rate = stats.attempts ? Math.round(stats.correct / stats.attempts * 100) : 0
+                return <div key={skill}><span>{skill}</span><b>{stats.correct}/{stats.attempts}</b><i><em style={{ width: `${rate}%` }}/></i></div>
+              })}
+            </div>
+            <small>These are practice records, not a certified proficiency or mastery assessment.</small>
+          </section>
         </section>
 
         <div className="survival-disclaimer">Audio uses your device's computer-generated Arabic voice when available. It is not a verified recording or a pronunciation assessment. The current game is an early learning prototype.</div>
