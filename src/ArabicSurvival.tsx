@@ -4,7 +4,7 @@ import './arabic-survival.css'
 import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite, SupportHeroSprite } from './arabic-survival-art'
 import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
 import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
-import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
+import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, squadBaseDamage, squadVolleySize, sweptVerticalCollision } from './arabic-survival-engine'
 import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, learnedCounts, unlockProgress, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 import { awardSurvivalXp, readSurvivalProfile, saveSurvivalProfile, type SurvivalProfile } from './arabic-survival-profile'
 import { assetRank, assetStrength, assetUpgradeCost, assetUpgradeLabel, awardAssetCredits, readAssetProgress, saveAssetProgress, upgradeAsset, type AssetProgress } from './arabic-survival-asset-progression'
@@ -178,8 +178,8 @@ export default function ArabicSurvival() {
       }
 
       if (tick % 9 === 0) {
-        const volleySize = Math.min(6, Math.max(1, Math.ceil(soldiersRef.current / 2)) + Math.floor((weaponRef.current - 1) / 2))
-        const baseDamage = weaponRef.current + soldiersRef.current * 2 + profileRef.current.upgrades.power * 2 + Math.floor((profileRef.current.playerLevel - 1) / 3) + Math.floor((profileRef.current.soldierLevel - 1) / 2)
+        const volleySize = squadVolleySize(soldiersRef.current, weaponRef.current)
+        const baseDamage = squadBaseDamage(weaponRef.current, soldiersRef.current, profileRef.current.upgrades.power, profileRef.current.playerLevel, profileRef.current.soldierLevel)
         const weaponId = loadoutRef.current.equippedItems.weapon || 'rifle'
         const rifleBonus = (loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1) * (1 + assetStrength(assetRank(assetProgressRef.current, weaponId)))
         const special = loadoutRef.current.equippedItems.ammo
@@ -480,7 +480,7 @@ export default function ArabicSurvival() {
             <div className="survival-hud battlefield-hud">
               <div><span><Heart size={14}/> HEALTH</span><strong>{Math.round(health / maxHealth * 100)}%</strong><i><b style={{ width: `${health / maxHealth * 100}%` }}/></i></div>
               <div><span><Users size={14}/> ALLIES</span><strong>{soldiers}</strong><small>+{soldiers * 2} squad damage</small></div>
-              <div><span><Zap size={14}/> FIREPOWER</span><strong>{weaponLevel + soldiers * 2 + profile.upgrades.power * 2}</strong><small>{Math.min(6, Math.max(1, Math.ceil(soldiers / 2)) + Math.floor((weaponLevel - 1) / 2))} shots · ammo ∞ · ×{ammoPower}</small></div>
+              <div><span><Zap size={14}/> FIREPOWER</span><strong>{squadBaseDamage(weaponLevel, soldiers, profile.upgrades.power, profile.playerLevel, profile.soldierLevel)}</strong><small>{squadVolleySize(soldiers, weaponLevel)} shots · ammo ∞ · ×{ammoPower}</small></div>
               <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>weapon</small></div>
               <div><span><Sparkles size={14}/> YOU / SQUAD</span><strong>{profile.playerLevel} / {profile.soldierLevel}</strong><small>rank</small></div>
               {running && <button className="battle-console-button" onClick={pauseToConsole}><Pause size={13}/> PAUSE · CONSOLE</button>}
