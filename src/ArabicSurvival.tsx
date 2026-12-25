@@ -9,7 +9,7 @@ import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems
 
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
-type Enemy = { id: number; lane: number; y: number; previousY?: number; hp: number; maxHp: number; kind: 'walker' | 'runner' | 'armored' | 'ranger'; nextShotTick: number; dying?: number }
+type Enemy = { id: number; lane: number; y: number; previousY?: number; hp: number; maxHp: number; kind: 'walker' | 'runner' | 'armored' | 'ranger'; nextShotTick: number; hitFlash?: number; dying?: number }
 type Projectile = { id: number; lane: number; y: number; previousY?: number; offsetX?: number; damage: number; owner: 'player' | 'enemy'; special?: 'piercing' | 'burst' }
 
 const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Scheherazade New","Traditional Arabic",serif'
@@ -54,6 +54,7 @@ export default function ArabicSurvival() {
   const [selectedRoom, setSelectedRoom] = useState<SurvivalRoomId>('training')
   const [loadout, setLoadout] = useState<SurvivalLoadout>(readSurvivalLoadout)
   const [specialRounds, setSpecialRounds] = useState(8)
+  const [playerDamaged, setPlayerDamaged] = useState(false)
   const [challengeIndex, setChallengeIndex] = useState(() => { const progress = readSurvivalProgress(); return nextSurvivalChallengeIndex(progress.seenChallengeIds, progress.challenges) })
   const [answeredChallenges, setAnsweredChallenges] = useState<string[]>([])
   const [feedback, setFeedback] = useState('')
@@ -135,6 +136,7 @@ export default function ArabicSurvival() {
         ...enemy, previousY: enemy.y,
         y: enemy.y + (enemy.dying ? 0 : enemySpeedPercentPerSecond(enemy.kind, level) * PHYSICS_STEP_SECONDS),
         dying: enemy.dying ? enemy.dying - 1 : undefined,
+        hitFlash: enemy.hitFlash ? enemy.hitFlash - 1 : undefined,
       }))
       let nextProjectiles: Projectile[] = projectilesRef.current.map(shot => ({
         ...shot, previousY: shot.y,
@@ -159,7 +161,7 @@ export default function ArabicSurvival() {
         const special = loadoutRef.current.equippedItems.ammo
         const useSpecial = Boolean(special && specialRoundsRef.current > 0)
         const damage = Math.max(1, Math.round(baseDamage * rifleBonus * (useSpecial ? special === 'piercing-rounds' ? 1.5 : 1.15 : 1)))
-        const offsets = volleySize === 1 ? [0] : volleySize === 2 ? [-5, 5] : [-8, 0, 8]
+        const offsets = volleySize === 1 ? [0] : volleySize === 2 ? [-3.5, 3.5] : [-4, 0, 4]
         nextProjectiles.push(...Array.from({ length: volleySize }, (_, index) => ({
           id: tick * 10 + index, lane: laneRef.current, y: PLAYER_Y, previousY: PLAYER_Y,
           offsetX: offsets[index], damage, owner: 'player' as const,
@@ -213,8 +215,8 @@ export default function ArabicSurvival() {
         const isPiercingHit = piercingTargets.has(enemy.id)
         const effectiveDamage = enemy.kind === 'armored' && !isPiercingHit ? Math.max(1, Math.ceil(damage * 0.65)) : damage
         const hp = enemy.hp - effectiveDamage
-        if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12 } }
-        return { ...enemy, hp }
+        if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12, hitFlash: 0 } }
+        return { ...enemy, hp, hitFlash: 4 }
       }).filter(enemy => !enemy.dying || enemy.dying > 0)
       if (kills) setScore(value => value + kills * (35 + level * 5))
 
@@ -238,7 +240,7 @@ export default function ArabicSurvival() {
         const shieldActive = (loadoutRef.current.equippedItems.power === 'aegis-pulse' || loadoutRef.current.deployedHeroIds.includes('warden')) && tick % 400 < 60
         const powerFactor = shieldActive ? 0.65 : 1
         const damage = enemyHits.slice(absorbed).reduce((sum, shot) => sum + shot.damage, 0)
-        if (damage) setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * powerFactor)))
+        if (damage) { setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * powerFactor))); setPlayerDamaged(true); window.setTimeout(() => setPlayerDamaged(false), 180) }
       }
 
       const breached = nextEnemies.filter(enemy => !enemy.dying && crossedLine(enemy.previousY ?? enemy.y, enemy.y, 78))
@@ -414,11 +416,11 @@ export default function ArabicSurvival() {
             <div className="battle-horizon"/>
             <div className="battle-lanes"><i/><i/><i/></div>
             <div className="battle-status"><span className="live-dot"/>{running ? 'LIVE COMBAT' : ended ? 'RUN COMPLETE' : 'READY'}<small>{statusLine}</small></div>
-            {enemies.map(enemy => <div key={enemy.id} className={`battle-enemy-unit enemy-${enemy.kind} ${enemy.dying ? "enemy-dying" : ""}`} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite kind={enemy.kind}/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
+            {enemies.map(enemy => <div key={enemy.id} className={`battle-enemy-unit enemy-${enemy.kind} ${enemy.dying ? "enemy-dying" : ""} ${enemy.hitFlash ? "enemy-hit" : ""}`} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite kind={enemy.kind}/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
             {projectiles.map(shot => <i key={shot.id} className={`combat-projectile ${shot.owner === "enemy" ? "enemy-projectile" : "player-projectile"} ${shot.special ? "special-" + shot.special : ""}`} style={{ left: (shot.lane * 33.333 + 16.666 + (shot.offsetX || 0)) + "%", top: shot.y + "%" }} />)}
             {pickups.map(item => <div key={item.id} className={`battle-pickup pickup-${item.kind}`} style={{ left: `${item.lane * 33.333 + 16.666}%`, top: `${item.y}%` }}><b><PickupSprite kind={item.kind}/></b><small>{pickupInfo[item.kind].label}</small></div>)}
             {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><GuardianSprite/><small>GUARDIAN ALLY</small></> : <><ShellSprite/><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
-            <div className="battle-player-lane" style={{ left: `${lane * 33.333 + 16.666}%` }}>
+            <div className={`battle-player-lane ${playerDamaged ? 'player-damaged' : ''}`} style={{ left: `${lane * 33.333 + 16.666}%` }}>
               <div className="player-shots"><i/><i/><i/></div>
               <div className="battle-hero"><HeroSprite/><small>YOU</small></div>
               <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 5) }, (_, index) => <AllySprite key={index}/>)}</div>
