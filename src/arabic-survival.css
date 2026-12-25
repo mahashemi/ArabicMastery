@@ -236,3 +236,5 @@
 .challenge-empty h3{margin:10px 0;color:#f1e6cd;font:500 22px Georgia,serif}
 .challenge-empty p{max-width:580px;margin:0 auto;color:#aab8ad;font-size:14px;line-height:1.7}
 @media(max-width:700px){.battle-support-heroes{bottom:42%}.support-hero-sprite{width:22px}}
+
+.battle-player-lane{transition:left .05s linear}
