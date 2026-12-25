@@ -317,10 +317,10 @@ export default function ArabicSurvival() {
   }, [ended, level, learningProgress])
 
   useEffect(() => {
-    if (!running) return
+    if (!running || paused) return
     if (timeLeft <= 0) { setRunning(false); setEnded('survived') }
     else if (health <= 0) { setRunning(false); setEnded('defeated') }
-  }, [timeLeft, health, running])
+  }, [timeLeft, health, running, paused])
 
   function startRun(advanceLevel = false) {
     if (advanceLevel) setLevel(value => value + 1)
@@ -532,9 +532,9 @@ export default function ArabicSurvival() {
                   const unlocked = roomUnlocks.has(room.id)
                   const progress = unlockProgress(learningProgress, room.rule)
                   const requirement = room.rule.skill || 'ALL SKILLS'
-                  return <button key={room.id} className={`${selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} ${!unlocked ? 'hub-room-locked' : ''}`} onClick={() => setSelectedRoom(room.id)}>
+                  return <div key={room.id} className="hub-room-wrap"><button className={`${selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} ${!unlocked ? 'hub-room-locked' : ''}`} onClick={() => setSelectedRoom(room.id)}>
                     <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${requirement} ${progress.current}/${progress.target} distinct correct`}</small>
-                  </button>
+                  </button>{!unlocked && <button className="info-icon room-info-icon" aria-label={`How to unlock ${room.name}`} onClick={() => showUnlockInfo(room.name, `${progress.current}/${progress.target} distinct ${requirement} correct answers`, room.description, 'Open the Training Hall and answer new questions in the required skill. Each unique question counts once; this room opens as soon as the threshold is met.')}><Info size={14}/></button>}</div>
                 })}
               </nav>
               <div className="hub-content">
@@ -545,6 +545,7 @@ export default function ArabicSurvival() {
                     const deployed = loadout.deployedHeroIds.includes(hero.id)
                     return <article key={hero.id} className={`hub-hero-card ${deployed ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
                       <div className="hero-portrait">{hero.name.slice(0,1)}</div><div><h4>{hero.name}</h4><small>{hero.role}</small><p>{hero.ability}</p></div>
+                      {!unlocked && <button className="info-icon" aria-label={`How to unlock ${hero.name}`} onClick={() => { const p = unlockProgress(learningProgress, hero.rule); showUnlockInfo(hero.name, `${p.current}/${p.target} distinct ${p.skill || 'all skills'} correct answers`, hero.ability, 'Earn the required distinct correct Arabic answers, then return to Hero Hall to deploy this companion.') }}><Info size={14}/></button>}
                       <button disabled={!unlocked || (!deployed && loadout.deployedHeroIds.length >= 5)} onClick={() => toggleHero(hero.id)}>{!unlocked ? (() => { const p = unlockProgress(learningProgress, hero.rule); return `${p.current}/${p.target} ${p.skill || 'all skills'} correct` })() : deployed ? 'REMOVE' : 'DEPLOY'}</button>
                     </article>
                   })}</div>
@@ -558,7 +559,7 @@ export default function ArabicSurvival() {
                     const unlocked = roomUnlocks.has(item.room) && itemUnlocks.has(item.id)
                     const equipped = loadout.equippedItems[item.slot] === item.id
                     return <article key={item.id} className={`hub-item-card ${equipped ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
-                      <span className="item-type">{item.type}</span><h4>{item.name}</h4><p>{item.description}</p><small>{item.effect}</small>
+                      <div className="inventory-card-top"><span className="item-type">{item.type}</span>{!unlocked && <button className="info-icon" aria-label={`How to unlock ${item.name}`} onClick={() => { const p = unlockProgress(learningProgress, item.rule); showUnlockInfo(item.name, `${p.current}/${p.target} distinct ${p.skill || 'all skills'} correct answers`, item.description, 'Complete the required Arabic questions, then return to this room to equip it.') }}><Info size={14}/></button>}</div><h4>{item.name}</h4><p>{item.description}</p><small>{item.effect}</small>
                       <div className="unlock-progress-label">{(() => { const p = unlockProgress(learningProgress, item.rule); return unlocked ? 'UNLOCKED · READY TO EQUIP' : `${p.current}/${p.target} distinct ${p.skill || 'total'} correct answers` })()}</div>
                       <button disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : unlocked ? 'EQUIP' : 'LOCKED'}</button>
                     </article>
