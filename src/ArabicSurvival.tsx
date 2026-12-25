@@ -1,36 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeft as Left, ArrowRight, Heart, Users, Crosshair, Volume2, RotateCcw, Zap, Mic2, ChevronDown, Gift } from 'lucide-react'
 import './arabic-survival.css'
-import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite } from './arabic-survival-art'
-import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
+import { AllySprite, EnemySprite, GuardianSprite, HeroSprite, PickupSprite, ShellSprite, SupportHeroSprite } from './arabic-survival-art'
+import { countDueReviews, readSurvivalProgress, recordSurvivalAnswer, recordSurvivalChallengeSeen, recordSurvivalRun, saveSurvivalProgress, type SurvivalProgress } from './arabic-survival-progress'
+import { nextSurvivalChallengeIndex, survivalChallenges } from './arabic-survival-challenges'
+import { crossedLine, enemySpeedPercentPerSecond, PHYSICS_STEP_SECONDS, PLAYER_Y, SHELL_Y, segmentCrossesBand, sweptVerticalCollision } from './arabic-survival-engine'
+import { readSurvivalLoadout, saveSurvivalLoadout, survivalHeroes, survivalItems, survivalRooms, unlockedHeroIds, unlockedItemIds, unlockedRoomIds, masteredCounts, type SurvivalLoadout, type SurvivalRoomId } from './arabic-survival-loadout'
 
-type Skill = 'VOCABULARY' | 'SARF' | 'NAHW' | 'COMMUNICATION'
-type Challenge = { skill: Skill; prompt: string; hint: string; answer: string; options: string[]; explanation: string; audio?: string }
 type PickupKind = 'soldiers' | 'ammo' | 'weapon' | 'health'
 type Pickup = { id: number; lane: number; y: number; kind: PickupKind }
-type Enemy = { id: number; lane: number; y: number; hp: number; maxHp: number; dying?: number }
-type Projectile = { id: number; lane: number; y: number; damage: number; owner: 'player' | 'enemy' }
-
-const challenges: Challenge[] = [
-  { skill: 'VOCABULARY', prompt: 'What does كِتَابٌ mean?', audio: 'كِتَابٌ', hint: 'Something you read.', answer: 'A book', options: ['A house', 'A book', 'A door'], explanation: 'كِتَابٌ means “a book”.' },
-  { skill: 'VOCABULARY', prompt: 'Choose the Arabic word for “water”.', audio: 'مَاءٌ', hint: 'You drink it.', answer: 'مَاءٌ', options: ['مَاءٌ', 'بَابٌ', 'قَلَمٌ'], explanation: 'مَاءٌ means “water”.' },
-  { skill: 'COMMUNICATION', prompt: 'Someone says السَّلَامُ عَلَيْكُمْ. How do you reply?', audio: 'السَّلَامُ عَلَيْكُمْ', hint: 'Return the greeting.', answer: 'وَعَلَيْكُمُ السَّلَامُ', options: ['صَبَاحُ الْخَيْرِ', 'وَعَلَيْكُمُ السَّلَامُ', 'مَعَ السَّلَامَةِ'], explanation: 'وَعَلَيْكُمُ السَّلَامُ is the conventional reply.' },
-  { skill: 'SARF', prompt: 'Complete: هُوَ ___ الدَّرْسَ (He writes the lesson).', audio: 'هُوَ يَكْتُبُ الدَّرْسَ', hint: 'Third-person masculine singular, present tense.', answer: 'يَكْتُبُ', options: ['أَكْتُبُ', 'تَكْتُبُ', 'يَكْتُبُ'], explanation: 'يَكْتُبُ is the third-person masculine singular المضارع form.' },
-  { skill: 'VOCABULARY', prompt: 'What does مَدْرَسَةٌ mean?', audio: 'مَدْرَسَةٌ', hint: 'A place where students learn.', answer: 'A school', options: ['A school', 'A mosque', 'A market'], explanation: 'مَدْرَسَةٌ means “a school”.' },
-  { skill: 'NAHW', prompt: 'In جَاءَ الطَّالِبُ, which word is the فَاعِلُ?', audio: 'جَاءَ الطَّالِبُ', hint: 'Who performed the action?', answer: 'الطَّالِبُ', options: ['جَاءَ', 'الطَّالِبُ', 'Neither'], explanation: 'الطَّالِبُ is the فَاعِلُ and is مَرْفُوعٌ.' },
-  { skill: 'SARF', prompt: 'What is the مَاضِي form matching يَذْهَبُ?', audio: 'ذَهَبَ، يَذْهَبُ', hint: 'He went.', answer: 'ذَهَبَ', options: ['ذَهَبَ', 'اِذْهَبْ', 'يَذْهَبُ'], explanation: 'ذَهَبَ is the past-tense form; يَذْهَبُ is the present tense.' },
-  { skill: 'NAHW', prompt: 'Choose the correct completion: الْكِتَابُ ___', audio: 'الْكِتَابُ جَدِيدٌ', hint: 'The book is new.', answer: 'جَدِيدٌ', options: ['جَدِيدٌ', 'جَدِيدًا', 'جَدِيدٍ'], explanation: 'جَدِيدٌ is the nominative predicate (خَبَرٌ) in this nominal sentence.' },
-  { skill: 'COMMUNICATION', prompt: 'How do you say “I do not understand”?', audio: 'لَا أَفْهَمُ', hint: 'Start with لَا.', answer: 'لَا أَفْهَمُ', options: ['لَا أَفْهَمُ', 'أَنَا أَفْهَمُ', 'هَلْ تَفْهَمُ؟'], explanation: 'لَا أَفْهَمُ means “I do not understand”.' },
-  { skill: 'SARF', prompt: 'Choose the imperative of كَتَبَ (to write).', audio: 'كَتَبَ، يَكْتُبُ، اُكْتُبْ', hint: 'The command is: write!', answer: 'اُكْتُبْ', options: ['كَتَبَ', 'يَكْتُبُ', 'اُكْتُبْ'], explanation: 'اُكْتُبْ is the imperative (فِعْلُ الْأَمْرِ) of كَتَبَ.' },
-  { skill: 'NAHW', prompt: 'In قَرَأَ عَلِيٌّ كِتَابًا, what is كِتَابًا?', audio: 'قَرَأَ عَلِيٌّ كِتَابًا', hint: 'What was read?', answer: 'مَفْعُولٌ بِهِ', options: ['فَاعِلٌ', 'مَفْعُولٌ بِهِ', 'مُبْتَدَأٌ'], explanation: 'كِتَابًا is the direct object (مَفْعُولٌ بِهِ), so it is مَنْصُوبٌ.' },
-  { skill: 'VOCABULARY', prompt: 'What does مَكْتَبَةٌ mean?', audio: 'مَكْتَبَةٌ', hint: 'A place with books.', answer: 'A library', options: ['A library', 'A kitchen', 'A garden'], explanation: 'مَكْتَبَةٌ means “a library”.' },
-]
+type Enemy = { id: number; lane: number; y: number; previousY?: number; hp: number; maxHp: number; kind: 'walker' | 'runner' | 'armored' | 'ranger'; nextShotTick: number; hitFlash?: number; dying?: number }
+type Projectile = { id: number; lane: number; y: number; previousY?: number; offsetX?: number; damage: number; owner: 'player' | 'enemy'; special?: 'piercing' | 'burst' }
 
 const arabicFont = '"UthmanicHafs","KFGQPC Uthman Taha Naskh","Amiri Quran","Scheherazade New","Traditional Arabic",serif'
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
 const pickupInfo: Record<PickupKind, { icon: string; label: string }> = {
   soldiers: { icon: '✚', label: '+2 SOLDIERS' },
-  ammo: { icon: '▰', label: '+12 AMMO' },
+  ammo: { icon: '▰', label: '+24 AMMO' },
   weapon: { icon: '⚡', label: 'FIREPOWER' },
   health: { icon: '♥', label: '+15 HEALTH' },
 }
@@ -64,8 +50,13 @@ export default function ArabicSurvival() {
   const [projectiles, setProjectiles] = useState<Projectile[]>([])
   const [pickupNotice, setPickupNotice] = useState('')
   const [quizOpen, setQuizOpen] = useState(false)
-  const [challengeIndex, setChallengeIndex] = useState(0)
-  const [answeredChallenges, setAnsweredChallenges] = useState<number[]>([])
+  const [hubOpen, setHubOpen] = useState(false)
+  const [selectedRoom, setSelectedRoom] = useState<SurvivalRoomId>('training')
+  const [loadout, setLoadout] = useState<SurvivalLoadout>(readSurvivalLoadout)
+  const [specialRounds, setSpecialRounds] = useState(8)
+  const [playerDamaged, setPlayerDamaged] = useState(false)
+  const [challengeIndex, setChallengeIndex] = useState(() => { const progress = readSurvivalProgress(); return nextSurvivalChallengeIndex(progress.seenChallengeIds, progress.challenges) })
+  const [answeredChallenges, setAnsweredChallenges] = useState<string[]>([])
   const [feedback, setFeedback] = useState('')
   const [hintVisible, setHintVisible] = useState(false)
   const [ended, setEnded] = useState<'survived' | 'defeated' | null>(null)
@@ -83,6 +74,10 @@ export default function ArabicSurvival() {
   const releasedRef = useRef(monsterReleased)
   const soldiersRef = useRef(soldiers)
   const weaponRef = useRef(weaponLevel)
+  const loadoutRef = useRef(loadout)
+  const guardianBlockReadyRef = useRef(0)
+  const medicReadyRef = useRef(0)
+  const specialRoundsRef = useRef(8)
   laneRef.current = lane
   pickupsRef.current = pickups
   enemiesRef.current = enemies
@@ -92,11 +87,18 @@ export default function ArabicSurvival() {
   releasedRef.current = monsterReleased
   soldiersRef.current = soldiers
   weaponRef.current = weaponLevel
+  loadoutRef.current = loadout
+  specialRoundsRef.current = specialRounds
 
-  const challenge = challenges[challengeIndex % challenges.length]
-  const answered = answeredChallenges.includes(challengeIndex)
+  const challengeAvailable = challengeIndex >= 0
+  const challenge = survivalChallenges[challengeIndex] || survivalChallenges[0]
+  const answered = challengeAvailable && answeredChallenges.includes(challenge.id)
   const overallAccuracy = learningProgress.totalAttempts ? Math.round(learningProgress.totalCorrect / learningProgress.totalAttempts * 100) : 0
   const dueReviews = countDueReviews(learningProgress)
+  const roomUnlocks = new Set(unlockedRoomIds(learningProgress))
+  const itemUnlocks = new Set(unlockedItemIds(learningProgress))
+  const heroUnlocks = new Set(unlockedHeroIds(learningProgress))
+  const masteryBySkill = masteredCounts(learningProgress)
   const statusLine = useMemo(() => {
     if (!running && !ended) return 'Choose a lane and collect supplies. The squad fires automatically.'
     if (ended === 'survived') return 'The timer is clear. Your squad survived this level.'
@@ -128,56 +130,164 @@ export default function ArabicSurvival() {
     const timer = window.setInterval(() => {
       tickRef.current += 1
       const tick = tickRef.current
-      if (tick % 7 === 0) { setElapsed(value => value + 1); setTimeLeft(value => Math.max(0, value - 1)) }
-      let nextEnemies: Enemy[] = enemiesRef.current.map(enemy => ({ ...enemy, y: enemy.y + (enemy.dying ? 0 : 0.62 + level * 0.025), dying: enemy.dying ? enemy.dying - 1 : undefined }))
-      let nextProjectiles: Projectile[] = projectilesRef.current.map(shot => ({ ...shot, y: shot.y + (shot.owner === 'player' ? -7.5 : 4.2) }))
+      if (tick % 20 === 0) { setElapsed(value => value + 1); setTimeLeft(value => Math.max(0, value - 1)) }
+
+      // Fixed 50 ms simulation step. Velocities are arena-height percentages per second.
+      let nextEnemies: Enemy[] = enemiesRef.current.map(enemy => ({
+        ...enemy, previousY: enemy.y,
+        y: enemy.y + (enemy.dying ? 0 : enemySpeedPercentPerSecond(enemy.kind, level) * PHYSICS_STEP_SECONDS),
+        dying: enemy.dying ? enemy.dying - 1 : undefined,
+        hitFlash: enemy.hitFlash ? enemy.hitFlash - 1 : undefined,
+      }))
+      let nextProjectiles: Projectile[] = projectilesRef.current.map(shot => ({
+        ...shot, previousY: shot.y,
+        y: shot.y + (shot.owner === 'player' ? -50 : 28) * PHYSICS_STEP_SECONDS,
+      }))
       let nextPickups = pickupsRef.current
-      if (tick % 12 === 1) { const hp = 1 + Math.floor((level - 1) / 2); nextEnemies = [...nextEnemies, { id: tick, lane: Math.floor(Math.random() * 3), y: 18, hp, maxHp: hp }] }
-      if (tick % 3 === 0 && ammoRef.current > 0) {
-        const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
-        const damage = weaponRef.current + Math.floor(soldiersRef.current / 4)
-        nextProjectiles = [...nextProjectiles, ...Array.from({ length: volleySize }, (_, index) => ({ id: tick * 10 + index, lane: laneRef.current, y: 77, damage, owner: 'player' as const }))]
-        ammoRef.current = Math.max(0, ammoRef.current - 1); setAmmo(ammoRef.current)
+
+      if (tick % 36 === 1) {
+        const ordinal = Math.floor(tick / 36)
+        const kind: Enemy['kind'] = level >= 4 && ordinal % 7 === 0 ? 'ranger'
+          : level >= 3 && ordinal % 5 === 0 ? 'armored'
+            : level >= 2 && ordinal % 3 === 0 ? 'runner' : 'walker'
+        const baseHp = 1 + Math.floor((level - 1) / 2)
+        const hp = baseHp + (kind === 'armored' ? 3 : kind === 'ranger' ? 1 : 0)
+        nextEnemies.push({ id: tick, lane: Math.floor(Math.random() * 3), y: 18, previousY: 18, hp, maxHp: hp, kind, nextShotTick: tick + (kind === 'ranger' ? 36 : 72) })
       }
-      if (releasedRef.current && tick % 8 === 0) { const target = nextEnemies.find(enemy => !enemy.dying); if (target) nextProjectiles = [...nextProjectiles, { id: tick * 100, lane: target.lane, y: 77, damage: 4 + weaponRef.current, owner: 'player' }] }
-      const shooter = nextEnemies.find(enemy => !enemy.dying && tick % 24 === enemy.id % 24)
-      if (shooter) nextProjectiles = [...nextProjectiles, { id: tick * 1000 + shooter.id, lane: shooter.lane, y: shooter.y + 5, damage: 7 + level, owner: 'enemy' }]
+
+      if (tick % 9 === 0 && ammoRef.current > 0) {
+        const volleySize = Math.min(3, 1 + Math.floor(Math.max(0, soldiersRef.current - 1) / 3) + Math.floor((weaponRef.current - 1) / 2))
+        const baseDamage = weaponRef.current + Math.floor(soldiersRef.current / 4)
+        const rifleBonus = loadoutRef.current.equippedItems.weapon === 'rifle' ? 1.2 : 1
+        const special = loadoutRef.current.equippedItems.ammo
+        const useSpecial = Boolean(special && specialRoundsRef.current > 0)
+        const damage = Math.max(1, Math.round(baseDamage * rifleBonus * (useSpecial ? special === 'piercing-rounds' ? 1.5 : 1.15 : 1)))
+        const offsets = volleySize === 1 ? [0] : volleySize === 2 ? [-3.5, 3.5] : [-4, 0, 4]
+        nextProjectiles.push(...Array.from({ length: volleySize }, (_, index) => ({
+          id: tick * 10 + index, lane: laneRef.current, y: PLAYER_Y, previousY: PLAYER_Y,
+          offsetX: offsets[index], damage, owner: 'player' as const,
+          special: useSpecial ? (special === 'piercing-rounds' ? 'piercing' as const : 'burst' as const) : undefined,
+        })))
+        ammoRef.current = Math.max(0, ammoRef.current - 1); setAmmo(ammoRef.current)
+        if (useSpecial) { specialRoundsRef.current -= 1; setSpecialRounds(specialRoundsRef.current) }
+      }
+
+      if (loadoutRef.current.deployedHeroIds.includes('ranger') && tick % 20 === 0) {
+        const target = nextEnemies.find(enemy => !enemy.dying)
+        if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current, owner: 'player' })
+      }
+      if (releasedRef.current && tick % 24 === 0) {
+        const target = nextEnemies.find(enemy => !enemy.dying)
+        if (target) nextProjectiles.push({ id: tick * 10000 + 12, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 4 + weaponRef.current, owner: 'player' })
+      }
+
+      nextEnemies.forEach(enemy => {
+        if (enemy.dying || enemy.kind === 'runner' || tick < enemy.nextShotTick) return
+        nextProjectiles.push({ id: tick * 1000 + enemy.id, lane: enemy.lane, y: enemy.y + 5, previousY: enemy.y + 5, damage: 7 + level, owner: 'enemy' })
+        enemy.nextShotTick = tick + Math.round((enemy.kind === 'ranger' ? 48 : 84) * (loadoutRef.current.equippedItems.cloak === 'shadow-cloak' ? 1.4 : 1))
+      })
+
       let shellDamage = 0
       const consumedShots = new Set<number>()
       const damagedEnemies = new Map<number, number>()
+      const piercingTargets = new Set<number>()
       nextProjectiles.forEach(shot => {
         if (shot.owner !== 'player') return
-        const target = nextEnemies.find(enemy => !enemy.dying && enemy.lane === shot.lane && Math.abs(enemy.y - shot.y) < 8 && !consumedShots.has(shot.id))
-        if (target) { consumedShots.add(shot.id); damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage) }
-        else if (tick >= 105 && !releasedRef.current && shot.lane === 1 && Math.abs(shot.y - 53) < 8) { consumedShots.add(shot.id); shellDamage += shot.damage }
+        const previousShotY = shot.previousY ?? shot.y
+        const target = nextEnemies.find(enemy => !enemy.dying && enemy.lane === shot.lane &&
+          sweptVerticalCollision(previousShotY, shot.y, enemy.previousY ?? enemy.y, enemy.y, 3.8) && !consumedShots.has(shot.id))
+        if (target) {
+          consumedShots.add(shot.id)
+          damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage)
+          if (shot.special === 'piercing') piercingTargets.add(target.id)
+          if (shot.special === 'burst') nextEnemies
+            .filter(enemy => !enemy.dying && enemy.id !== target.id && Math.abs(enemy.lane - target.lane) === 1 && Math.abs(enemy.y - target.y) < 8)
+            .forEach(enemy => damagedEnemies.set(enemy.id, (damagedEnemies.get(enemy.id) || 0) + Math.ceil(shot.damage * 0.5)))
+        } else if (tick >= 300 && !releasedRef.current && shot.lane === 1 &&
+          segmentCrossesBand(previousShotY, shot.y, SHELL_Y - 3, SHELL_Y + 3)) {
+          consumedShots.add(shot.id); shellDamage += shot.damage
+        }
       })
+
       let kills = 0
-      nextEnemies = nextEnemies.map(enemy => { const damage = damagedEnemies.get(enemy.id) || 0; if (!damage || enemy.dying) return enemy; const hp = enemy.hp - damage; if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 4 } } return { ...enemy, hp } }).filter(enemy => !enemy.dying || enemy.dying > 0)
+      nextEnemies = nextEnemies.map(enemy => {
+        const damage = damagedEnemies.get(enemy.id) || 0
+        if (!damage || enemy.dying) return enemy
+        const isPiercingHit = piercingTargets.has(enemy.id)
+        const effectiveDamage = enemy.kind === 'armored' && !isPiercingHit ? Math.max(1, Math.ceil(damage * 0.65)) : damage
+        const hp = enemy.hp - effectiveDamage
+        if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12, hitFlash: 0 } }
+        return { ...enemy, hp, hitFlash: 4 }
+      }).filter(enemy => !enemy.dying || enemy.dying > 0)
       if (kills) setScore(value => value + kills * (35 + level * 5))
-      if (shellDamage && shellRef.current > 0) { shellRef.current = Math.max(0, shellRef.current - shellDamage); setShellHp(shellRef.current); if (shellRef.current === 0 && !releasedRef.current) { releasedRef.current = true; setMonsterReleased(true); setPickupNotice('GUARDIAN FREED · ALLY JOINED'); setScore(value => value + 250) } }
-      const hits = nextProjectiles.filter(shot => shot.owner === 'enemy' && shot.lane === laneRef.current && shot.y >= 75 && shot.y <= 84)
-      let remainingProjectiles = nextProjectiles.filter(shot => !consumedShots.has(shot.id) && shot.y > -5 && shot.y < 90 && !hits.includes(shot))
-      if (hits.length) setHealth(value => Math.max(0, value - hits.reduce((sum, shot) => sum + shot.damage, 0)))
-      const breached = nextEnemies.filter(enemy => !enemy.dying && enemy.y >= 78)
-      if (breached.length) { setHealth(value => Math.max(0, value - breached.filter(enemy => enemy.lane === laneRef.current).length * (10 + level))); nextEnemies = nextEnemies.filter(enemy => enemy.y < 84) }
-      enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles; setEnemies(nextEnemies); setProjectiles(remainingProjectiles)
-      if (tick % 18 === 1) { const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']; nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 3), y: 18, kind: kinds[Math.floor(tick / 18) % kinds.length] }] }
-      const moved = nextPickups.map(item => ({ ...item, y: item.y + 2.2 }))
-      const collected = moved.filter(item => item.y >= 72 && item.y <= 84 && item.lane === laneRef.current)
+
+      if (shellDamage && shellRef.current > 0) {
+        shellRef.current = Math.max(0, shellRef.current - shellDamage); setShellHp(shellRef.current)
+        if (shellRef.current === 0 && !releasedRef.current) {
+          releasedRef.current = true; setMonsterReleased(true); setPickupNotice('GUARDIAN FREED · ALLY JOINED'); setScore(value => value + 250)
+        }
+      }
+
+      const enemyHits = nextProjectiles.filter(shot => shot.owner === 'enemy' && shot.lane === laneRef.current &&
+        segmentCrossesBand(shot.previousY ?? shot.y, shot.y, PLAYER_Y - 2, PLAYER_Y + 7))
+      const remainingProjectiles = nextProjectiles.filter(shot =>
+        !consumedShots.has(shot.id) && shot.y > -5 && shot.y < 90 && !enemyHits.includes(shot))
+      if (enemyHits.length) {
+        let absorbed = 0
+        if (loadoutRef.current.deployedHeroIds.includes('guardian') && tick >= guardianBlockReadyRef.current) {
+          absorbed = 1; guardianBlockReadyRef.current = tick + 120; setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
+        }
+        const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
+        const shieldActive = (loadoutRef.current.equippedItems.power === 'aegis-pulse' || loadoutRef.current.deployedHeroIds.includes('warden')) && tick % 400 < 60
+        const powerFactor = shieldActive ? 0.65 : 1
+        const damage = enemyHits.slice(absorbed).reduce((sum, shot) => sum + shot.damage, 0)
+        if (damage) { setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * powerFactor))); setPlayerDamaged(true); window.setTimeout(() => setPlayerDamaged(false), 180) }
+      }
+
+      const breached = nextEnemies.filter(enemy => !enemy.dying && crossedLine(enemy.previousY ?? enemy.y, enemy.y, 78))
+      if (breached.length) {
+        const contactDamage = breached.filter(enemy => enemy.lane === laneRef.current).length * (10 + level)
+        if (contactDamage) {
+          const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
+          setHealth(value => Math.max(0, value - Math.ceil(contactDamage * armorFactor)))
+        }
+        const ids = new Set(breached.map(enemy => enemy.id))
+        nextEnemies = nextEnemies.filter(enemy => !ids.has(enemy.id))
+      }
+
+      if (loadoutRef.current.deployedHeroIds.includes('medic') && tick >= medicReadyRef.current) {
+        medicReadyRef.current = tick + 200
+        setHealth(value => Math.min(100, value + 5)); setPickupNotice('MEDIC · +5 HEALTH')
+      }
+
+      enemiesRef.current = nextEnemies; projectilesRef.current = remainingProjectiles
+      setEnemies(nextEnemies); setProjectiles(remainingProjectiles)
+
+      if (tick % 54 === 1) {
+        const kinds: PickupKind[] = ['soldiers', 'ammo', 'weapon', 'health']
+        nextPickups = [...nextPickups, { id: tick + 100000, lane: Math.floor(Math.random() * 3), y: 18, kind: kinds[Math.floor(tick / 54) % kinds.length] }]
+      }
+      const moved = nextPickups.map(item => ({ ...item, y: item.y + 14.7 * PHYSICS_STEP_SECONDS }))
+      const collected = moved.filter(item => item.lane === laneRef.current &&
+        crossedLine(item.y - 14.7 * PHYSICS_STEP_SECONDS, item.y, PLAYER_Y))
       const collectedIds = new Set(collected.map(item => item.id))
       const remainingPickups = moved.filter(item => item.y < 92 && !collectedIds.has(item.id))
       pickupsRef.current = remainingPickups; setPickups(remainingPickups)
       collected.forEach(item => {
         if (item.kind === 'soldiers') { setSoldiers(value => { soldiersRef.current = value + 2; return soldiersRef.current }); setScore(value => value + 25); setPickupNotice('+2 SOLDIERS RECRUITED') }
-        if (item.kind === 'ammo') { ammoRef.current += 12; setAmmo(ammoRef.current); setScore(value => value + 15); setPickupNotice('+12 AMMUNITION') }
+        if (item.kind === 'ammo') { ammoRef.current += 24; setAmmo(ammoRef.current); setScore(value => value + 15); setPickupNotice('+24 AMMUNITION') }
         if (item.kind === 'weapon') { setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current }); setScore(value => value + 40); setPickupNotice('FIREPOWER UPGRADED') }
         if (item.kind === 'health') { setHealth(value => Math.min(100, value + 15)); setScore(value => value + 20); setPickupNotice('HEALTH RESTORED') }
       })
-      if (tick % 42 === 0) setPickupNotice('')
-      if (tick % 7 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
-    }, 150)
+      if (tick % 100 === 0) setPickupNotice('')
+      if (tick % 20 === 0 && ammoRef.current === 0) setPickupNotice('OUT OF AMMO · COLLECT SUPPLIES')
+    }, 50)
     return () => window.clearInterval(timer)
   }, [running, level])
+
+  useEffect(() => {
+    if (ended === 'survived') setHubOpen(true)
+  }, [ended])
 
   useEffect(() => {
     if (!ended || runRecordedRef.current) return
@@ -196,6 +306,7 @@ export default function ArabicSurvival() {
   function startRun(advanceLevel = false) {
     if (advanceLevel) setLevel(value => value + 1)
     runRecordedRef.current = false
+    setHubOpen(false)
     tickRef.current = 0
     laneRef.current = 1
     pickupsRef.current = []
@@ -206,25 +317,51 @@ export default function ArabicSurvival() {
     releasedRef.current = false
     soldiersRef.current = 1
     weaponRef.current = 1
+    specialRoundsRef.current = 8; setSpecialRounds(8)
+    guardianBlockReadyRef.current = 0; medicReadyRef.current = 200
     setRunning(true); setElapsed(0); setTimeLeft(75); setHealth(100); setAmmo(24); setSoldiers(1)
     setWeaponLevel(1); setShellHp(8); setMonsterReleased(false); setScore(0); setLane(1); setPickups([]); setEnemies([]); setProjectiles([])
-    setPickupNotice(''); setQuizOpen(false); setAnsweredChallenges([]); setChallengeIndex(0); setFeedback(''); setEnded(null)
+    setPickupNotice(''); setQuizOpen(false); setHubOpen(false); setAnsweredChallenges([]); setChallengeIndex(nextSurvivalChallengeIndex(learningProgress.seenChallengeIds, learningProgress.challenges)); setFeedback(''); setEnded(null)
     setHintVisible(false); setModelPlayed(false); setSaidIt(false)
   }
 
+  function equipItem(itemId: typeof survivalItems[number]['id']) {
+    const item = survivalItems.find(candidate => candidate.id === itemId)
+    if (!item || !itemUnlocks.has(item.id) || !roomUnlocks.has(item.room)) return
+    setLoadout(current => {
+      const updated = { ...current, equippedItems: { ...current.equippedItems, [item.slot]: item.id } }
+      saveSurvivalLoadout(updated)
+      return updated
+    })
+  }
+
+  function toggleHero(heroId: typeof survivalHeroes[number]['id']) {
+    if (!heroUnlocks.has(heroId)) return
+    setLoadout(current => {
+      const deployed = current.deployedHeroIds.includes(heroId)
+        ? current.deployedHeroIds.filter(id => id !== heroId)
+        : current.deployedHeroIds.length < 5 ? [...current.deployedHeroIds, heroId] : current.deployedHeroIds
+      const updated = { ...current, deployedHeroIds: deployed }
+      saveSurvivalLoadout(updated)
+      return updated
+    })
+  }
+
   function answer(option: string) {
-    if (!running || answered) return
+    if (!challengeAvailable || answered) return
     const isCorrect = option === challenge.answer
-    const updated = recordSurvivalAnswer(learningProgress, challengeIndex, challenge.skill, isCorrect)
+    let updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
+    const newlyMastered = updated.masteredChallengeIds.includes(challenge.id) && !learningProgress.masteredChallengeIds.includes(challenge.id)
+    if (newlyMastered && loadout.deployedHeroIds.includes('scholar')) updated = { ...updated, learningPoints: updated.learningPoints + 1 }
     setLearningProgress(updated); saveSurvivalProgress(updated)
-    setAnsweredChallenges(current => [...current, challengeIndex])
+    setAnsweredChallenges(current => [...current, challenge.id])
     if (isCorrect) {
       setSoldiers(value => value + 3)
       setAmmo(value => value + 15)
       ammoRef.current += 15
       setWeaponLevel(value => { weaponRef.current = Math.min(5, value + 1); return weaponRef.current })
       setScore(value => value + 150)
-      setFeedback(`Correct! ${challenge.explanation} Bonus: +3 soldiers, +15 ammo and a firepower upgrade.`)
+      setFeedback(`Correct! ${challenge.explanation} You earned ${updated.learningPoints - learningProgress.learningPoints} learning point(s). ${running ? 'Combat bonus: +3 soldiers, +15 ammo and a firepower upgrade.' : 'Keep learning to unlock heroes, rooms and equipment.'}`)
     } else {
       setFeedback(`No reward this time. ${challenge.explanation} The battle continues — no penalty.`)
     }
@@ -232,7 +369,12 @@ export default function ArabicSurvival() {
   }
 
   function nextChallenge() {
-    setChallengeIndex(value => (value + 1) % challenges.length)
+    if (!challengeAvailable) return
+    const updated = recordSurvivalChallengeSeen(learningProgress, challenge.id)
+    setLearningProgress(updated)
+    saveSurvivalProgress(updated)
+    setChallengeIndex(nextSurvivalChallengeIndex(updated.seenChallengeIds, updated.challenges))
+    setAnsweredChallenges([])
     setFeedback('')
     setHintVisible(false)
   }
@@ -255,9 +397,20 @@ export default function ArabicSurvival() {
         <div className="survival-hud">
           <div><span><Heart size={14}/> HEALTH</span><strong>{health}%</strong><i><b style={{ width: `${health}%` }}/></i></div>
           <div><span><Users size={14}/> ALLIES</span><strong>{soldiers}</strong><small>fighters</small></div>
-          <div><span><Zap size={14}/> AMMO</span><strong>{ammo}</strong><small>rounds</small></div>
+          <div><span><Zap size={14}/> AMMO</span><strong>{ammo}</strong><small>{loadout.equippedItems.ammo ? `${specialRounds} special · ${loadout.equippedItems.ammo}` : 'standard rounds'}</small></div>
           <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>level</small></div>
         </div>
+
+        <section className="hero-formation">
+          <div className="hero-formation-heading"><div><span className="challenge-tag">SUPPORT FORMATION</span><strong>Choose up to five companions</strong></div><button disabled={running} onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>MANAGE HEROES</button></div>
+          <div className="hero-slot-grid">{Array.from({ length: 5 }, (_, index) => {
+            const heroId = loadout.deployedHeroIds[index]
+            const hero = survivalHeroes.find(candidate => candidate.id === heroId)
+            return <button key={index} className={hero ? 'hero-slot hero-slot-filled' : 'hero-slot'} disabled={running} onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>
+              <span className="hero-slot-number">SLOT {index + 1}</span><b>{hero ? hero.name : heroUnlocks.size ? 'Choose hero' : 'Locked'}</b><small>{hero ? hero.role : heroUnlocks.size ? 'Open Hero Hall' : 'Master Arabic to recruit'}</small>
+            </button>
+          })}</div>
+        </section>
 
         <div className="game-layout">
           <section className={`battlefield ${running ? 'battlefield-live' : ''} ${ended ? 'battlefield-ended' : ''}`} aria-label="Portrait survival battlefield">
@@ -265,43 +418,97 @@ export default function ArabicSurvival() {
             <div className="battle-horizon"/>
             <div className="battle-lanes"><i/><i/><i/></div>
             <div className="battle-status"><span className="live-dot"/>{running ? 'LIVE COMBAT' : ended ? 'RUN COMPLETE' : 'READY'}<small>{statusLine}</small></div>
-            {enemies.map(enemy => <div key={enemy.id} className={"battle-enemy-unit " + (enemy.dying ? "enemy-dying" : "")} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
-            {projectiles.map(shot => <i key={shot.id} className={"combat-projectile " + (shot.owner === "enemy" ? "enemy-projectile" : "player-projectile")} style={{ left: (shot.lane * 33.333 + 16.666) + "%", top: shot.y + "%" }} />)}
+            {enemies.map(enemy => <div key={enemy.id} className={`battle-enemy-unit enemy-${enemy.kind} ${enemy.dying ? "enemy-dying" : ""} ${enemy.hitFlash ? "enemy-hit" : ""}`} style={{ left: (enemy.lane * 33.333 + 16.666) + "%", top: enemy.y + "%" }}><EnemySprite kind={enemy.kind}/><i className="enemy-health"><b style={{ width: Math.max(0, enemy.hp / enemy.maxHp * 100) + "%" }}/></i></div>)}
+            {projectiles.map(shot => <i key={shot.id} className={`combat-projectile ${shot.owner === "enemy" ? "enemy-projectile" : "player-projectile"} ${shot.special ? "special-" + shot.special : ""}`} style={{ left: (shot.lane * 33.333 + 16.666 + (shot.offsetX || 0)) + "%", top: shot.y + "%" }} />)}
             {pickups.map(item => <div key={item.id} className={`battle-pickup pickup-${item.kind}`} style={{ left: `${item.lane * 33.333 + 16.666}%`, top: `${item.y}%` }}><b><PickupSprite kind={item.kind}/></b><small>{pickupInfo[item.kind].label}</small></div>)}
             {elapsed >= 15 && <div className={`monster-shell ${monsterReleased ? 'monster-free' : ''}`}>{monsterReleased ? <><GuardianSprite/><small>GUARDIAN ALLY</small></> : <><ShellSprite/><small>SEALED GUARDIAN · {shellHp}/8</small></>}</div>}
-            <div className="battle-player-lane" style={{ left: `${lane * 33.333 + 16.666}%` }}>
+            <div className={`battle-player-lane ${playerDamaged ? 'player-damaged' : ''}`} style={{ left: `${lane * 33.333 + 16.666}%` }}>
               <div className="player-shots"><i/><i/><i/></div>
+              <div className="battle-support-heroes">{loadout.deployedHeroIds.map(heroId => <SupportHeroSprite key={heroId} heroId={heroId}/>)}</div>
               <div className="battle-hero"><HeroSprite/><small>YOU</small></div>
               <div className="battle-allies">{Array.from({ length: Math.min(soldiers, 5) }, (_, index) => <AllySprite key={index}/>)}</div>
             </div>
             {pickupNotice && <div className="pickup-notice" aria-live="polite">{pickupNotice}</div>}
             <div className="battle-level"><span>LEVEL {String(level).padStart(2, '0')}</span><b>{formatTime(timeLeft)}</b></div>
+            {running && <div className="battle-touch-controls"><button aria-label="Move left" disabled={lane === 0} onClick={() => movePlayer(-1)}><Left size={24}/></button><button aria-label="Move right" disabled={lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={24}/></button></div>}
             {!running && !ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">⚔️</span><strong>Ready to deploy?</strong><p>Use ← and → to switch lanes. Collect soldiers, ammunition, firepower and health. Shooting is automatic. Arabic challenges are optional bonus rewards.</p><button onClick={() => startRun()}>START RUN <Crosshair size={15}/></button></div></div>}
             {ended && <div className="battle-overlay"><div className="overlay-card"><span className="overlay-icon">{ended === 'survived' ? '🏆' : '🛡️'}</span><strong>{ended === 'survived' ? `Level ${level} survived!` : 'Your run has ended'}</strong><p>{ended === 'survived' ? 'You survived the full timer. Your next level is ready.' : 'Regroup and try another run.'}</p><div className="run-result"><span>Score <b>{score}</b></span><span>Allies <b>{soldiers}</b></span><span>Power <b>{weaponLevel}</b></span></div><button onClick={() => startRun(ended === 'survived')}>{ended === 'survived' ? <><Crosshair size={15}/> NEXT LEVEL</> : <><RotateCcw size={15}/> TRY AGAIN</>}</button></div></div>}
           </section>
-          <aside className="game-side">
-            <div className="control-card"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div><small>On mobile, use these buttons.</small></div>
-            <div className="control-card"><span className="challenge-tag">BATTLE RULES</span><strong>Automatic combat</strong><ul><li>Your squad fires continuously.</li><li>Collect supplies by entering their lane.</li><li>More soldiers and weapon power increase damage.</li><li>Free the sealed guardian to gain an ally.</li></ul></div>
-            <div className="control-card bonus-card"><span className="challenge-tag"><Gift size={12}/> OPTIONAL LEARNING</span><strong>Arabic bonus challenge</strong><p>Answer whenever you like. Correct answers grant extra resources. Skip it and keep playing normally.</p><button className="bonus-open" onClick={() => setQuizOpen(value => !value)}>{quizOpen ? 'CLOSE CHALLENGE' : 'OPEN BONUS CHALLENGE'} <ChevronDown size={14}/></button></div>
-            {quizOpen && <section className="survival-learning">
-          <div className="challenge-heading"><div><span className="survival-eyebrow">OPTIONAL · NEVER REQUIRED</span><h2>Earn an Arabic bonus</h2></div><span className="challenge-count">{challenge.skill}</span></div>
-          <div className="challenge-card">
-            <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
-            <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={14}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
-            <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={!running || answered} onClick={() => answer(option)} lang={/[\u0600-\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\u0600-\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
-            {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
-            {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT OPTIONAL CHALLENGE</button>}
-            {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
-          </div>
-        </section>}
-          </aside>
         </div>
 
+        <div className="hub-launch-row"><button disabled={running} onClick={() => { setSelectedRoom('training'); setHubOpen(true) }}>OPEN INTERMISSION HUB <span>Rooms · Equipment · Heroes</span></button><span>{learningProgress.masteredChallengeIds.length} concepts mastered</span></div>
 
+        <section className="game-actions" aria-label="Game controls and optional learning">
+          <div className="action-panel"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →. On mobile, use the battlefield arrows.</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div></div>
+          <div className="action-panel"><span className="challenge-tag">BATTLE RULES</span><strong>Automatic combat</strong><p>Your squad fires continuously. Collect supplies by entering their lane. Soldiers and weapon upgrades strengthen volleys. Free the guardian to gain an ally.</p></div>
+          <div className="action-panel action-learning"><span className="challenge-tag"><Gift size={12}/> OPTIONAL LEARNING</span><strong>Arabic unlocks your future arsenal</strong><p>Practice whenever you like. Correct answers earn learning points; gameplay never waits for a response.</p><button className="bonus-open" onClick={() => setQuizOpen(true)}>OPEN ARABIC CHALLENGE <ChevronDown size={14}/></button></div>
+        </section>
+
+        {hubOpen && <section className="intermission-hub" role="dialog" aria-modal="true" aria-labelledby="hub-title">
+          <div className="hub-shell">
+            <header className="hub-header"><div><span className="challenge-tag">BETWEEN THE BATTLES</span><h2 id="hub-title">Intermission Command</h2><p>Prepare your squad. Arabic mastery opens new rooms and equipment.</p></div><button onClick={() => setHubOpen(false)} aria-label="Close intermission hub">×</button></header>
+            <div className="hub-layout">
+              <nav className="hub-rooms" aria-label="Intermission rooms">
+                {survivalRooms.map(room => {
+                  const unlocked = roomUnlocks.has(room.id)
+                  return <button key={room.id} className={`${selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} ${!unlocked ? 'hub-room-locked' : ''}`} onClick={() => setSelectedRoom(room.id)}>
+                    <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${room.rule.mastered} ${room.rule.skill || 'total'} mastery`}</small>
+                  </button>
+                })}
+              </nav>
+              <div className="hub-content">
+                {selectedRoom === 'heroes' ? <>
+                  <div className="hub-section-heading"><div><h3>Hero Hall</h3><p>Deploy no more than five companions. Each has a distinct automatic role.</p></div><span>{loadout.deployedHeroIds.length}/5 deployed</span></div>
+                  <div className="hub-hero-grid">{survivalHeroes.map(hero => {
+                    const unlocked = roomUnlocks.has('heroes') && heroUnlocks.has(hero.id)
+                    const deployed = loadout.deployedHeroIds.includes(hero.id)
+                    return <article key={hero.id} className={`hub-hero-card ${deployed ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                      <div className="hero-portrait">{hero.name.slice(0,1)}</div><div><h4>{hero.name}</h4><small>{hero.role}</small><p>{hero.ability}</p></div>
+                      <button disabled={!unlocked || (!deployed && loadout.deployedHeroIds.length >= 5)} onClick={() => toggleHero(hero.id)}>{!unlocked ? `Master ${hero.rule.mastered} ${hero.rule.skill || 'concepts'}` : deployed ? 'REMOVE' : 'DEPLOY'}</button>
+                    </article>
+                  })}</div>
+                </> : selectedRoom === 'training' ? <>
+                  <div className="hub-section-heading"><div><h3>Training Hall</h3><p>Your learning record determines what becomes available. Reviews build mastery; repeated guesses do not.</p></div><span>{learningProgress.learningPoints} points</span></div>
+                  <div className="mastery-grid">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => <div key={skill}><small>{skill}</small><b>{masteryBySkill[skill]}</b><span>mastered concepts</span></div>)}</div>
+                  <div className="hub-guidance"><b>How unlocks work</b><p>Answer a distinct question correctly, then return to it after its review interval and retrieve it correctly again. Only spaced mastery unlocks rooms, heroes and equipment.</p><button onClick={() => { setHubOpen(false); setQuizOpen(true) }}>PRACTISE ARABIC</button></div>
+                </> : <>
+                  <div className="hub-section-heading"><div><h3>{survivalRooms.find(room => room.id === selectedRoom)?.name}</h3><p>{survivalRooms.find(room => room.id === selectedRoom)?.description}</p></div><span>{roomUnlocks.has(selectedRoom) ? 'ROOM UNLOCKED' : 'ROOM LOCKED · PREVIEW'}</span></div>
+                  <div className="hub-item-grid">{survivalItems.filter(item => item.room === selectedRoom).map(item => {
+                    const unlocked = roomUnlocks.has(item.room) && itemUnlocks.has(item.id)
+                    const equipped = loadout.equippedItems[item.slot] === item.id
+                    return <article key={item.id} className={`hub-item-card ${equipped ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                      <span className="item-type">{item.type}</span><h4>{item.name}</h4><p>{item.description}</p><small>{item.effect}</small>
+                      <button disabled={!unlocked} onClick={() => equipItem(item.id)}>{equipped ? 'EQUIPPED' : unlocked ? 'EQUIP' : `MASTER ${item.rule.mastered} ${item.rule.skill || 'concepts'}`}</button>
+                    </article>
+                  })}</div>
+                  <div className="hub-guidance"><b>Skill mastery</b><p>Vocabulary: {masteryBySkill.VOCABULARY} · Sarf: {masteryBySkill.SARF} · Nahw: {masteryBySkill.NAHW} · Communication: {masteryBySkill.COMMUNICATION}</p></div>
+                </>}
+              </div>
+            </div>
+            <footer className="hub-footer"><span>Equipped: {Object.values(loadout.equippedItems).join(' · ') || 'Starter gear'} · {loadout.deployedHeroIds.length} support heroes</span>
+              {ended === 'survived' ? <button onClick={() => startRun(true)}>DEPLOY TO LEVEL {level + 1} <Crosshair size={15}/></button> : <button onClick={() => setHubOpen(false)}>RETURN TO BATTLEFIELD</button>}
+            </footer>
+          </div>
+        </section>}
+
+        {quizOpen && <section className="survival-learning survival-learning-modal" role="dialog" aria-modal="true" aria-labelledby="survival-challenge-title">
+          <div className="challenge-card">
+            <div className="challenge-heading"><div><span className="survival-eyebrow">OPTIONAL · NEVER REQUIRED</span><h2 id="survival-challenge-title">Earn an Arabic bonus</h2></div><button className="challenge-close" onClick={() => setQuizOpen(false)} aria-label="Close challenge">×</button></div>
+            {challengeAvailable ? <>
+              <div className="challenge-meta"><span>{challenge.skill}</span><span>{learningProgress.seenChallengeIds.length.toLocaleString()} / {survivalChallenges.length.toLocaleString()} questions explored</span></div>
+              <div className="challenge-prompt"><h3>{challenge.prompt}</h3>{hintVisible && <p className="challenge-hint">{challenge.hint}</p>}</div>
+              <div className="challenge-tools"><button onClick={() => speakArabic(challenge.audio || '')}><Volume2 size={16}/> Listen</button><button onClick={() => setHintVisible(value => !value)}>{hintVisible ? 'Hide hint' : 'Need a hint?'}</button></div>
+              <div className="challenge-options">{challenge.options.map(option => <button key={option} disabled={answered} onClick={() => answer(option)} lang={/[\\u0600-\\u06FF]/.test(option) ? 'ar' : 'en'} style={{ fontFamily: /[\\u0600-\\u06FF]/.test(option) ? arabicFont : undefined }}>{option}</button>)}</div>
+              {feedback && <p className={`challenge-feedback ${feedback.startsWith('Correct') ? 'is-correct' : 'is-incorrect'}`} aria-live="polite">{feedback}</p>}
+              {answered && <button className="next-challenge" onClick={nextChallenge}>NEXT QUESTION</button>}
+              {!answered && <button className="next-challenge" onClick={nextChallenge}>SKIP · KEEP PLAYING</button>}
+            </> : <div className="challenge-empty"><span>✦</span><h3>You have explored every available question.</h3><p>No review is due yet. We will bring questions back only when their spaced-review interval arrives, rather than repeating them early. Keep playing; new curriculum batches can expand the bank.</p></div>}
+          </div>
+        </section>}
 
         <section className="speaking-practice"><div><span className="challenge-tag"><Mic2 size={12}/> OPTIONAL SPEAKING PRACTICE</span><strong>Say this aloud</strong><p lang="ar" dir="rtl">أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.</p><small>Self-practice only; no automated pronunciation score.</small></div><button onClick={() => { speakArabic('أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ.'); setModelPlayed(true) }}><Volume2 size={15}/> {modelPlayed ? 'Listen again' : 'Hear model'}</button><button className={saidIt ? 'practice-done' : ''} onClick={() => setSaidIt(value => !value)}>{saidIt ? 'Practised ✓' : 'I said it'}</button></section>
 
-        <section className="survival-progress"><div className="progress-heading"><div><span className="challenge-tag">YOUR LEARNING RECORD</span><strong>Progress saved on this device</strong></div><span className="progress-due">{dueReviews} reviews due</span></div><div className="progress-metrics"><span><b>{learningProgress.totalCorrect}/{learningProgress.totalAttempts}</b> correct answers</span><span><b>{overallAccuracy}%</b> answer accuracy</span><span><b>{learningProgress.survivedRuns}/{learningProgress.completedRuns}</b> runs survived</span><span><b>{learningProgress.bestLevel}</b> best level</span></div><div className="progress-skills">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => { const stats = learningProgress.skills[skill]; const rate = stats.attempts ? Math.round(stats.correct / stats.attempts * 100) : 0; return <div key={skill}><span>{skill}</span><b>{stats.correct}/{stats.attempts}</b><i><em style={{ width: `${rate}%` }}/></i></div> })}</div><small>Practice records, not a certified proficiency assessment.</small></section>
+        <section className="survival-progress"><div className="progress-heading"><div><span className="challenge-tag">YOUR LEARNING RECORD</span><strong>Progress saved on this device</strong></div><span className="progress-due">{dueReviews} reviews due</span></div><div className="progress-metrics"><span><b>{learningProgress.totalCorrect}/{learningProgress.totalAttempts}</b> correct answers</span><span><b>{overallAccuracy}%</b> answer accuracy</span><span><b>{learningProgress.survivedRuns}/{learningProgress.completedRuns}</b> runs survived</span><span><b>{learningProgress.learningPoints}</b> learning points</span><span><b>{learningProgress.bestLevel}</b> best level</span></div><div className="progress-skills">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => { const stats = learningProgress.skills[skill]; const rate = stats.attempts ? Math.round(stats.correct / stats.attempts * 100) : 0; return <div key={skill}><span>{skill}</span><b>{stats.correct}/{stats.attempts}</b><i><em style={{ width: `${rate}%` }}/></i></div> })}</div><small>Practice records, not a certified proficiency assessment.</small></section>
         <div className="survival-disclaimer">Arabic quizzes and speaking practice are optional. The game can be completed entirely through movement and survival gameplay.</div>
         <div className="survival-footer"><span>ARABIC SURVIVAL · ARABICMASTERY</span><a href="#/">Return to learning path</a></div>
       </section>

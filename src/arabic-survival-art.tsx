@@ -20,9 +20,10 @@ export function HeroSprite() {
   </Svg>
 }
 
-export function EnemySprite() {
-  return <Svg className="game-sprite game-enemy">
+export function EnemySprite({ kind = 'walker' }: { kind?: 'walker' | 'runner' | 'armored' | 'ranger' }) {
+  return <Svg className={`game-sprite game-enemy enemy-sprite-${kind}`}>
     <ellipse cx="32" cy="58" rx="20" ry="4" fill="#071513" opacity=".5"/>
+    {kind === 'runner' && <path d="M5 18 16 22M2 28 14 31M50 18 61 14M51 29 63 25" stroke="#d7a26c" strokeWidth="2.5" strokeLinecap="round" opacity=".9"/>}
     <path d="M13 55 17 34 25 27 42 27 49 37 52 55Z" fill="#526b54" stroke="#9ab18a" strokeWidth="2"/>
     <path d="M19 38 8 48m37-9 10 8" stroke="#6e8b68" strokeWidth="6" strokeLinecap="round"/>
     <path d="M19 24Q17 9 32 8Q48 10 46 27L42 39H20Z" fill="#82956b" stroke="#c2c99a" strokeWidth="2"/>
@@ -30,6 +31,8 @@ export function EnemySprite() {
     <circle cx="27" cy="25" r="2" fill="#f3bd72"/><circle cx="38" cy="25" r="2" fill="#f3bd72"/>
     <path d="M27 33q5-5 10 0" fill="none" stroke="#26372c" strokeWidth="3" strokeLinecap="round"/>
     <path d="m24 54-3 8m18-8 4 8" stroke="#273b31" strokeWidth="6" strokeLinecap="round"/>
+    {kind === 'armored' && <><path d="M16 35 32 29 48 35 45 52 32 58 19 52Z" fill="#75858b" stroke="#d3d9d4" strokeWidth="2.5"/><path d="m25 39 7-5 7 5-2 10h-10Z" fill="#c6a86e" stroke="#f0d7a0" strokeWidth="1.5"/></>}
+    {kind === 'ranger' && <><path d="M49 32Q63 43 50 55" fill="none" stroke="#d8b46b" strokeWidth="3"/><path d="m50 43 12-8m-12 8 12 8" stroke="#e4d7b6" strokeWidth="1.5"/></>}
   </Svg>
 }
 
@@ -58,6 +61,19 @@ export function GuardianSprite() {
     <path d="M30 43q6 5 12 0" fill="none" stroke="#183b39" strokeWidth="3" strokeLinecap="round"/>
     <path d="m16 48-7 8m39-8 7 8" stroke="#c0d29a" strokeWidth="5" strokeLinecap="round"/>
   </Svg>
+}
+
+
+export function SupportHeroSprite({ heroId }: { heroId: 'guardian' | 'ranger' | 'medic' | 'scholar' | 'warden' }) {
+  const tones = { guardian: '#4c7770', ranger: '#7b8d61', medic: '#a65f68', scholar: '#766b9b', warden: '#a47a49' }
+  return <svg className={`support-hero-sprite support-${heroId}`} viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="21" fill={tones[heroId]} stroke="#e5d19b" strokeWidth="2"/>
+    {heroId === 'guardian' && <path d="M24 7 37 12 35 28 24 40 13 28 11 12Z" fill="none" stroke="#f4e4bc" strokeWidth="3" strokeLinejoin="round"/>}
+    {heroId === 'ranger' && <><path d="M12 35 34 13M26 13h8v8" stroke="#f5e6bf" strokeWidth="3" strokeLinecap="round"/><path d="M11 24Q22 6 37 24" fill="none" stroke="#f5e6bf" strokeWidth="2"/></>}
+    {heroId === 'medic' && <path d="M20 10h8v10h10v8H28v10h-8V28H10v-8h10Z" fill="#fff0d6"/>}
+    {heroId === 'scholar' && <><path d="M10 13Q18 10 24 16Q30 10 38 13V34Q30 31 24 37Q18 31 10 34Z" fill="none" stroke="#f4e8cf" strokeWidth="2.5"/><path d="M24 16v21" stroke="#f4e8cf" strokeWidth="2"/></>}
+    {heroId === 'warden' && <path d="m24 7 5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2Z" fill="#f3dfb2"/>}
+  </svg>
 }
 
 export function PickupSprite({ kind }: { kind: 'soldiers' | 'ammo' | 'weapon' | 'health' }) {
