@@ -21,6 +21,15 @@ const pickupInfo: Record<PickupKind, { icon: string; label: string }> = {
   weapon: { icon: '⚡', label: 'FIREPOWER' },
   health: { icon: '♥', label: '+15 HEALTH' },
 }
+const roomExamples: Record<SurvivalRoomId, string> = {
+  training: 'Review a new word, then retrieve it again after its review interval.',
+  armory: 'The Pathfinder Rifle adds projectile damage to your automatic volleys.',
+  ammunition: 'Piercing rounds counter armored enemies; burst rounds damage nearby enemies.',
+  armor: 'Field Armor reduces incoming projectile damage.',
+  cloak: 'Shadow Cloak slows ranged enemy firing frequency.',
+  heroes: 'The Ranger adds automatic support fire beside your own squad.',
+  powers: 'Aegis Pulse creates a temporary damage-reduction window.',
+}
 
 function speakArabic(text: string) {
   if (!('speechSynthesis' in window)) return
@@ -405,6 +414,17 @@ export default function ArabicSurvival() {
   function showUnlockInfo(title: string, requirement: string, example: string, where: string) {
     setUnlockInfo({ title, requirement, example, where })
   }
+  function upgradePlayer(key: 'power' | 'vitality' | 'command') {
+    if (profileRef.current.upgradePoints < 1) return
+    setProfile(current => {
+      if (current.upgradePoints < 1) return current
+      const updated = { ...current, upgradePoints: current.upgradePoints - 1, upgrades: { ...current.upgrades, [key]: current.upgrades[key] + 1 } }
+      profileRef.current = updated
+      saveSurvivalProfile(updated)
+      return updated
+    })
+    if (key === 'vitality') setHealth(current => current + 10)
+  }
   function nextChallenge() {
     if (!challengeAvailable) return
     const updated = recordSurvivalChallengeSeen(learningProgress, challenge.id)
@@ -496,7 +516,7 @@ export default function ArabicSurvival() {
                 <article><span>UPGRADE POINTS</span><strong>{profile.upgradePoints}</strong><small>Spend points on your player</small></article>
               </div>
               <div className="console-upgrades"><h3>Player upgrades</h3><p>Each level earned grants one point. Upgrades persist between runs.</p>
-                {(['power','vitality','command'] as const).map(key => <div key={key}><span>{key.toUpperCase()} · LEVEL {profile.upgrades[key]}</span><small>{key === 'power' ? 'Increase your squad weapon damage.' : key === 'vitality' ? 'Increase maximum health by 10.' : 'Recruit one extra soldier from each squad pickup.'}</small><button disabled={profile.upgradePoints < 1} onClick={() => setProfile(current => { const updated = {...current, upgradePoints: current.upgradePoints - 1, upgrades:{...current.upgrades,[key]:current.upgrades[key]+1}}; profileRef.current=updated; saveSurvivalProfile(updated); return updated })}>UPGRADE</button></div>)}
+                {(['power','vitality','command'] as const).map(key => <div key={key}><span>{key.toUpperCase()} · LEVEL {profile.upgrades[key]}</span><small>{key === 'power' ? 'Increase your squad weapon damage.' : key === 'vitality' ? 'Increase maximum health by 10.' : 'Recruit one extra soldier from each squad pickup.'}</small><button disabled={profile.upgradePoints < 1} onClick={() => upgradePlayer(key)}>UPGRADE</button></div>)}
               </div>
               <div className="console-actions"><button onClick={() => { setConsoleTab('inventory'); setInventoryDetailId(null) }}><Package size={15}/> OPEN INVENTORY</button>{running ? <button onClick={quitToConsole}><LogOut size={15}/> QUIT RUN</button> : <button onClick={() => { setHubOpen(false); setPaused(false) }}><Play size={15}/> RESUME / RETURN</button>}</div>
             </div> : consoleTab === 'inventory' ? <div className="console-inventory">
@@ -520,7 +540,7 @@ export default function ArabicSurvival() {
                   const equipped = loadout.equippedItems[item.slot] === item.id
                   const p = unlockProgress(learningProgress, item.rule)
                   return <article key={item.id} className={`inventory-card ${unlocked ? 'is-unlocked' : 'is-locked'} ${equipped ? 'is-equipped' : ''}`}>
-                    <div className="inventory-card-top"><span className="item-type">{item.type}</span>{!unlocked && <button aria-label={`How to unlock ${item.name}`} className="info-icon" onClick={() => showUnlockInfo(item.name, `${p.current}/${p.target} distinct ${p.skill || 'total'} correct answers`, item.description, 'Open the relevant equipment room, then answer new questions in the required skill. Each distinct question counts once.') }><Info size={15}/></button>}</div>
+                    <div className="inventory-card-top"><span className="item-type">{item.type}</span>{!unlocked && <button aria-label={`How to unlock ${item.name}`} className="info-icon" onClick={() => showUnlockInfo(item.name, `${p.current}/${p.target} distinct ${p.skill || 'total'} correct answers`, item.description, 'Find it in ' + (survivalRooms.find(room => room.id === item.room)?.name || 'its equipment room') + '. Answer new questions in ' + (p.skill || 'any skill') + '; each distinct question counts once.') }><Info size={15}/></button>}</div>
                     <h4>{item.name}</h4><p>{item.effect}</p><small>{unlocked ? equipped ? 'EQUIPPED' : 'OWNED · READY TO EQUIP' : `LOCKED · ${p.current}/${p.target}`}</small>
                     <button className="inventory-open-item" onClick={() => setInventoryDetailId(item.id)}>INSPECT ITEM <ChevronLeft size={13}/></button>
                   </article>
@@ -534,7 +554,7 @@ export default function ArabicSurvival() {
                   const requirement = room.rule.skill || 'ALL SKILLS'
                   return <div key={room.id} className="hub-room-wrap"><button className={`${selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} ${!unlocked ? 'hub-room-locked' : ''}`} onClick={() => setSelectedRoom(room.id)}>
                     <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${requirement} ${progress.current}/${progress.target} distinct correct`}</small>
-                  </button>{!unlocked && <button className="info-icon room-info-icon" aria-label={`How to unlock ${room.name}`} onClick={() => showUnlockInfo(room.name, `${progress.current}/${progress.target} distinct ${requirement} correct answers`, room.description, 'Open the Training Hall and answer new questions in the required skill. Each unique question counts once; this room opens as soon as the threshold is met.')}><Info size={14}/></button>}</div>
+                  </button>{!unlocked && <button className="info-icon room-info-icon" aria-label={`How to unlock ${room.name}`} onClick={() => showUnlockInfo(room.name, `${progress.current}/${progress.target} distinct ${requirement} correct answers`, roomExamples[room.id], 'Open the Training Hall, answer new questions in the required skill, then return to this room. Each unique question counts once.')}><Info size={14}/></button>}</div>
                 })}
               </nav>
               <div className="hub-content">
