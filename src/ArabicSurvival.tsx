@@ -171,22 +171,23 @@ export default function ArabicSurvival() {
 
       if (loadoutRef.current.deployedHeroIds.includes('ranger') && tick % 20 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
-        if (target) nextProjectiles.push({ id: tick * 100 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current, owner: 'player' })
+        if (target) nextProjectiles.push({ id: tick * 10000 + 11, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 2 + weaponRef.current, owner: 'player' })
       }
       if (releasedRef.current && tick % 24 === 0) {
         const target = nextEnemies.find(enemy => !enemy.dying)
-        if (target) nextProjectiles.push({ id: tick * 100 + 12, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 4 + weaponRef.current, owner: 'player' })
+        if (target) nextProjectiles.push({ id: tick * 10000 + 12, lane: target.lane, y: PLAYER_Y, previousY: PLAYER_Y, damage: 4 + weaponRef.current, owner: 'player' })
       }
 
       nextEnemies.forEach(enemy => {
         if (enemy.dying || enemy.kind === 'runner' || tick < enemy.nextShotTick) return
         nextProjectiles.push({ id: tick * 1000 + enemy.id, lane: enemy.lane, y: enemy.y + 5, previousY: enemy.y + 5, damage: 7 + level, owner: 'enemy' })
-        enemy.nextShotTick = tick + (enemy.kind === 'ranger' ? 48 : 84)
+        enemy.nextShotTick = tick + Math.round((enemy.kind === 'ranger' ? 48 : 84) * (loadoutRef.current.equippedItems.cloak === 'shadow-cloak' ? 1.4 : 1))
       })
 
       let shellDamage = 0
       const consumedShots = new Set<number>()
       const damagedEnemies = new Map<number, number>()
+      const piercingTargets = new Set<number>()
       nextProjectiles.forEach(shot => {
         if (shot.owner !== 'player') return
         const previousShotY = shot.previousY ?? shot.y
@@ -195,6 +196,7 @@ export default function ArabicSurvival() {
         if (target) {
           consumedShots.add(shot.id)
           damagedEnemies.set(target.id, (damagedEnemies.get(target.id) || 0) + shot.damage)
+          if (shot.special === 'piercing') piercingTargets.add(target.id)
           if (shot.special === 'burst') nextEnemies
             .filter(enemy => !enemy.dying && enemy.id !== target.id && Math.abs(enemy.lane - target.lane) === 1 && Math.abs(enemy.y - target.y) < 8)
             .forEach(enemy => damagedEnemies.set(enemy.id, (damagedEnemies.get(enemy.id) || 0) + Math.ceil(shot.damage * 0.5)))
@@ -208,7 +210,7 @@ export default function ArabicSurvival() {
       nextEnemies = nextEnemies.map(enemy => {
         const damage = damagedEnemies.get(enemy.id) || 0
         if (!damage || enemy.dying) return enemy
-        const isPiercingHit = nextProjectiles.some(shot => shot.special === 'piercing' && consumedShots.has(shot.id))
+        const isPiercingHit = piercingTargets.has(enemy.id)
         const effectiveDamage = enemy.kind === 'armored' && !isPiercingHit ? Math.max(1, Math.ceil(damage * 0.65)) : damage
         const hp = enemy.hp - effectiveDamage
         if (hp <= 0) { kills += 1; return { ...enemy, hp: 0, dying: 12 } }
@@ -233,11 +235,10 @@ export default function ArabicSurvival() {
           absorbed = 1; guardianBlockReadyRef.current = tick + 120; setPickupNotice('GUARDIAN BLOCKED AN ATTACK')
         }
         const armorFactor = loadoutRef.current.equippedItems.armor === 'field-armor' ? 0.85 : 1
-        const cloakFactor = loadoutRef.current.equippedItems.cloak === 'shadow-cloak' ? 0.9 : 1
-        const aegisActive = loadoutRef.current.equippedItems.power === 'aegis-pulse' && tick % 400 < 60
-        const powerFactor = aegisActive ? 0.65 : 1
+        const shieldActive = (loadoutRef.current.equippedItems.power === 'aegis-pulse' || loadoutRef.current.deployedHeroIds.includes('warden')) && tick % 400 < 60
+        const powerFactor = shieldActive ? 0.65 : 1
         const damage = enemyHits.slice(absorbed).reduce((sum, shot) => sum + shot.damage, 0)
-        if (damage) setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * cloakFactor * powerFactor)))
+        if (damage) setHealth(value => Math.max(0, value - Math.ceil(damage * armorFactor * powerFactor)))
       }
 
       const breached = nextEnemies.filter(enemy => !enemy.dying && crossedLine(enemy.previousY ?? enemy.y, enemy.y, 78))
@@ -346,7 +347,9 @@ export default function ArabicSurvival() {
   function answer(option: string) {
     if (answered) return
     const isCorrect = option === challenge.answer
-    const updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
+    let updated = recordSurvivalAnswer(learningProgress, challenge.id, challenge.skill, isCorrect)
+    const newlyMastered = updated.masteredChallengeIds.includes(challenge.id) && !learningProgress.masteredChallengeIds.includes(challenge.id)
+    if (newlyMastered && loadout.deployedHeroIds.includes('scholar')) updated = { ...updated, learningPoints: updated.learningPoints + 1 }
     setLearningProgress(updated); saveSurvivalProgress(updated)
     setAnsweredChallenges(current => [...current, challenge.id])
     if (isCorrect) {
@@ -390,16 +393,16 @@ export default function ArabicSurvival() {
         <div className="survival-hud">
           <div><span><Heart size={14}/> HEALTH</span><strong>{health}%</strong><i><b style={{ width: `${health}%` }}/></i></div>
           <div><span><Users size={14}/> ALLIES</span><strong>{soldiers}</strong><small>fighters</small></div>
-          <div><span><Zap size={14}/> AMMO</span><strong>{ammo}</strong><small>rounds</small></div>
+          <div><span><Zap size={14}/> AMMO</span><strong>{ammo}</strong><small>{loadout.equippedItems.ammo ? `${specialRounds} special · ${loadout.equippedItems.ammo}` : 'standard rounds'}</small></div>
           <div><span><Crosshair size={14}/> POWER</span><strong>{weaponLevel}</strong><small>level</small></div>
         </div>
 
         <section className="hero-formation">
-          <div className="hero-formation-heading"><div><span className="challenge-tag">SUPPORT FORMATION</span><strong>Choose up to five companions</strong></div><button onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>MANAGE HEROES</button></div>
+          <div className="hero-formation-heading"><div><span className="challenge-tag">SUPPORT FORMATION</span><strong>Choose up to five companions</strong></div><button disabled={running} onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>MANAGE HEROES</button></div>
           <div className="hero-slot-grid">{Array.from({ length: 5 }, (_, index) => {
             const heroId = loadout.deployedHeroIds[index]
             const hero = survivalHeroes.find(candidate => candidate.id === heroId)
-            return <button key={index} className={hero ? 'hero-slot hero-slot-filled' : 'hero-slot'} onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>
+            return <button key={index} className={hero ? 'hero-slot hero-slot-filled' : 'hero-slot'} disabled={running} onClick={() => { setSelectedRoom('heroes'); setHubOpen(true) }}>
               <span className="hero-slot-number">SLOT {index + 1}</span><b>{hero ? hero.name : heroUnlocks.size ? 'Choose hero' : 'Locked'}</b><small>{hero ? hero.role : heroUnlocks.size ? 'Open Hero Hall' : 'Master Arabic to recruit'}</small>
             </button>
           })}</div>
@@ -428,7 +431,7 @@ export default function ArabicSurvival() {
           </section>
         </div>
 
-        <div className="hub-launch-row"><button onClick={() => { setSelectedRoom('training'); setHubOpen(true) }}>OPEN INTERMISSION HUB <span>Rooms · Equipment · Heroes</span></button><span>{learningProgress.masteredChallengeIds.length} concepts mastered</span></div>
+        <div className="hub-launch-row"><button disabled={running} onClick={() => { setSelectedRoom('training'); setHubOpen(true) }}>OPEN INTERMISSION HUB <span>Rooms · Equipment · Heroes</span></button><span>{learningProgress.masteredChallengeIds.length} concepts mastered</span></div>
 
         <section className="game-actions" aria-label="Game controls and optional learning">
           <div className="action-panel"><span className="challenge-tag">MOVEMENT</span><strong>Choose your lane</strong><p>Keyboard: ← / →. On mobile, use the battlefield arrows.</p><div className="lane-controls"><button aria-label="Move left" disabled={!running || lane === 0} onClick={() => movePlayer(-1)}><Left size={22}/></button><button aria-label="Move right" disabled={!running || lane === 2} onClick={() => movePlayer(1)}><ArrowRight size={22}/></button></div></div>
@@ -443,7 +446,7 @@ export default function ArabicSurvival() {
               <nav className="hub-rooms" aria-label="Intermission rooms">
                 {survivalRooms.map(room => {
                   const unlocked = roomUnlocks.has(room.id)
-                  return <button key={room.id} disabled={!unlocked} className={selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} onClick={() => setSelectedRoom(room.id)}>
+                  return <button key={room.id} className={`${selectedRoom === room.id ? 'hub-room hub-room-active' : 'hub-room'} ${!unlocked ? 'hub-room-locked' : ''}`} onClick={() => setSelectedRoom(room.id)}>
                     <b>{room.name}</b><small>{unlocked ? room.subtitle : `Locked · ${room.rule.mastered} mastery`}</small>
                   </button>
                 })}
@@ -452,7 +455,7 @@ export default function ArabicSurvival() {
                 {selectedRoom === 'heroes' ? <>
                   <div className="hub-section-heading"><div><h3>Hero Hall</h3><p>Deploy no more than five companions. Each has a distinct automatic role.</p></div><span>{loadout.deployedHeroIds.length}/5 deployed</span></div>
                   <div className="hub-hero-grid">{survivalHeroes.map(hero => {
-                    const unlocked = heroUnlocks.has(hero.id)
+                    const unlocked = roomUnlocks.has('heroes') && heroUnlocks.has(hero.id)
                     const deployed = loadout.deployedHeroIds.includes(hero.id)
                     return <article key={hero.id} className={`hub-hero-card ${deployed ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
                       <div className="hero-portrait">{hero.name.slice(0,1)}</div><div><h4>{hero.name}</h4><small>{hero.role}</small><p>{hero.ability}</p></div>
@@ -464,9 +467,9 @@ export default function ArabicSurvival() {
                   <div className="mastery-grid">{(['VOCABULARY','SARF','NAHW','COMMUNICATION'] as const).map(skill => <div key={skill}><small>{skill}</small><b>{masteryBySkill[skill]}</b><span>mastered concepts</span></div>)}</div>
                   <div className="hub-guidance"><b>How unlocks work</b><p>Answer a distinct question correctly, then return to it after its review interval and retrieve it correctly again. Only spaced mastery unlocks rooms, heroes and equipment.</p><button onClick={() => { setHubOpen(false); setQuizOpen(true) }}>PRACTISE ARABIC</button></div>
                 </> : <>
-                  <div className="hub-section-heading"><div><h3>{survivalRooms.find(room => room.id === selectedRoom)?.name}</h3><p>{survivalRooms.find(room => room.id === selectedRoom)?.description}</p></div><span>LEARNING UNLOCKS</span></div>
+                  <div className="hub-section-heading"><div><h3>{survivalRooms.find(room => room.id === selectedRoom)?.name}</h3><p>{survivalRooms.find(room => room.id === selectedRoom)?.description}</p></div><span>{roomUnlocks.has(selectedRoom) ? 'ROOM UNLOCKED' : 'ROOM LOCKED · PREVIEW'}</span></div>
                   <div className="hub-item-grid">{survivalItems.filter(item => item.room === selectedRoom).map(item => {
-                    const unlocked = itemUnlocks.has(item.id)
+                    const unlocked = roomUnlocks.has(item.room) && itemUnlocks.has(item.id)
                     const equipped = loadout.equippedItems[item.slot] === item.id
                     return <article key={item.id} className={`hub-item-card ${equipped ? 'is-equipped' : ''} ${!unlocked ? 'is-locked' : ''}`}>
                       <span className="item-type">{item.type}</span><h4>{item.name}</h4><p>{item.description}</p><small>{item.effect}</small>
