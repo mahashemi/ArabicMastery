@@ -24,8 +24,6 @@ export function EnemySprite({ kind = 'walker' }: { kind?: 'walker' | 'runner' | 
   return <Svg className={`game-sprite game-enemy enemy-sprite-${kind}`}>
     <ellipse cx="32" cy="58" rx="20" ry="4" fill="#071513" opacity=".5"/>
     {kind === 'runner' && <path d="M5 18 16 22M2 28 14 31M50 18 61 14M51 29 63 25" stroke="#d7a26c" strokeWidth="2.5" strokeLinecap="round" opacity=".9"/>}
-    {kind === 'armored' && <><path d="M16 35 32 29 48 35 45 52 32 58 19 52Z" fill="#75858b" stroke="#d3d9d4" strokeWidth="2.5"/><path d="m25 39 7-5 7 5-2 10h-10Z" fill="#c6a86e" stroke="#f0d7a0" strokeWidth="1.5"/></>}
-    {kind === 'ranger' && <><path d="M49 32Q63 43 50 55" fill="none" stroke="#d8b46b" strokeWidth="3"/><path d="m50 43 12-8m-12 8 12 8" stroke="#e4d7b6" strokeWidth="1.5"/></>}
     <path d="M13 55 17 34 25 27 42 27 49 37 52 55Z" fill="#526b54" stroke="#9ab18a" strokeWidth="2"/>
     <path d="M19 38 8 48m37-9 10 8" stroke="#6e8b68" strokeWidth="6" strokeLinecap="round"/>
     <path d="M19 24Q17 9 32 8Q48 10 46 27L42 39H20Z" fill="#82956b" stroke="#c2c99a" strokeWidth="2"/>
@@ -33,6 +31,8 @@ export function EnemySprite({ kind = 'walker' }: { kind?: 'walker' | 'runner' | 
     <circle cx="27" cy="25" r="2" fill="#f3bd72"/><circle cx="38" cy="25" r="2" fill="#f3bd72"/>
     <path d="M27 33q5-5 10 0" fill="none" stroke="#26372c" strokeWidth="3" strokeLinecap="round"/>
     <path d="m24 54-3 8m18-8 4 8" stroke="#273b31" strokeWidth="6" strokeLinecap="round"/>
+    {kind === 'armored' && <><path d="M16 35 32 29 48 35 45 52 32 58 19 52Z" fill="#75858b" stroke="#d3d9d4" strokeWidth="2.5"/><path d="m25 39 7-5 7 5-2 10h-10Z" fill="#c6a86e" stroke="#f0d7a0" strokeWidth="1.5"/></>}
+    {kind === 'ranger' && <><path d="M49 32Q63 43 50 55" fill="none" stroke="#d8b46b" strokeWidth="3"/><path d="m50 43 12-8m-12 8 12 8" stroke="#e4d7b6" strokeWidth="1.5"/></>}
   </Svg>
 }
 
