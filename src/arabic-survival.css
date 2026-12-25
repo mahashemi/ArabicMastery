@@ -200,3 +200,24 @@
 @media(prefers-reduced-motion:reduce){
   .battle-enemy-unit,.combat-projectile,.battle-player-lane{transition:none!important}
 }
+
+.enemy-sprite-armored{filter:saturate(.55) brightness(1.12)}
+.enemy-sprite-runner{filter:hue-rotate(320deg) saturate(1.35)}
+.enemy-sprite-ranger{filter:hue-rotate(165deg) saturate(1.2)}
+.special-piercing{background:linear-gradient(180deg,#e4ffff,#54d8e6);box-shadow:0 0 11px 4px #5fe4e688}
+.special-burst{background:linear-gradient(180deg,#fff1ce,#f58b47);box-shadow:0 0 11px 4px #f58b4788}
+.hero-slot:disabled,.hero-formation-heading button:disabled,.hub-launch-row>button:disabled{opacity:.55;cursor:not-allowed}
+.hub-room-locked{border-color:#ffffff12;background:#1a2724}
+.hub-room-locked small{color:#bc9f68}
+@media(max-width:480px){
+  .hub-header{padding:16px}
+  .hub-header p{font-size:11px}
+  .hub-section-heading{flex-direction:column}
+  .hub-section-heading>span{font-size:9px}
+  .hub-launch-row>button{width:100%;justify-content:space-between}
+  .hero-formation{padding:12px}
+  .hero-formation-heading strong{font-size:15px}
+  .hero-formation-heading button{font-size:8px;padding:8px}
+  .hero-slot{min-height:74px;padding:8px}
+  .hero-slot b{font-size:14px}
+}
